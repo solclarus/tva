@@ -7,7 +7,7 @@ import { NOT_ON_THE_MAP, type OffMapReason } from "@/data/not-on-the-map";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-const REPO_URL = "https://github.com/solclarus/marvel-timeline";
+const REPO_URL = "https://github.com/solclarus/tva";
 const COFFEE_URL = "https://buymeacoffee.com/solclarus";
 const TAGLINE = "For all titles. Always.";
 

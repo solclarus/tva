@@ -1,6 +1,7 @@
 // Lists Marvel Studios works and seasons on TMDB, out recently or coming,
 // that are neither on the map nor in `src/data/reviewed-on-tmdb.ts`. Needs a
-// TMDB API read access token: TMDB_TOKEN=... pnpm check:new
+// TMDB API read access token in TMDB_TOKEN (from 1Password via `op run`):
+// pnpm check:new
 // Exits 1 when there's anything to look at.
 import { REVIEWED } from "../src/data/reviewed-on-tmdb.ts";
 import { WORKS } from "../src/data/works.ts";

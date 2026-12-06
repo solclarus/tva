@@ -95,23 +95,3 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-
-  # The old GitHub Pages address forwards to the new domain.
-  pages-redirect:
-    if: github.event_name != 'pull_request'
-    needs: deploy
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v7
-      - run: cp .github/pages-redirect/index.html .github/pages-redirect/404.html
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: .github/pages-redirect
-      - id: deployment
-        uses: actions/deploy-pages@v5

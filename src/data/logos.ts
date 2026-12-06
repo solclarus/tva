@@ -23,7 +23,7 @@ export const LOGOS: Record<string, string> = {
   "avengers-infinity-war": "/iiFFPJduveJnb6D2TYKL4AFJIFn.png",
   "ant-man-and-the-wasp": "/uHaVcGYwgchi4sYIADiGyEMtVH0.png",
   "captain-marvel": "/93xWYZfgqcFE1svEgSlBBXS5Zlm.png",
-  "avengers-endgame": "/gvGe333uy5FynrYAtGuQwlzzxku.png",
+  "avengers-endgame": "/g9ceyt6lxZwHgzdhgqrzy3WmZBB.png",
   "spider-man-far-from-home": "/lAEaCmWwqkZSp8lAw6F7CfPkA9N.png",
   "black-widow": "/zvA336zpabTaFKfgdQc3rmWx3KD.png",
   "shang-chi": "/fzeo6tseRbmjlhjrZbtuwr8Ygyn.png",

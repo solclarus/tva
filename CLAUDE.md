@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-TVA — a static Vite + React 19 SPA mapping Marvel viewing order. README.md is the spec: what every screen does, and how the data is kept. Read the part for what you're changing.
+TVA — a static Vite + React 19 SPA mapping Marvel viewing order. `docs/guide.md` is the spec for what every screen does, and `docs/data.md` covers how the data is kept. Read the part for what you're changing. README.md stays a short front page.
 
 ## Commands
 
@@ -10,7 +10,7 @@ TVA — a static Vite + React 19 SPA mapping Marvel viewing order. README.md is 
 - `pnpm lint` / `pnpm format` — oxlint / oxfmt. The pre-commit hook runs both on staged files; `pnpm fix` fixes what it can.
 - `pnpm test:e2e e2e/<spec>.e2e.ts` — Playwright against a fresh production build.
 - `pnpm run deploy` — build and deploy with `cf` (Cloudflare's CLI, not wrangler) to tva.solclarus.me; CI does this from main.
-- TMDB scripts (`check:*`, `fetch:*`) read `TMDB_TOKEN` from `.env.local`; generated files in `src/data/` are never edited by hand (see README → Data).
+- TMDB scripts (`check:*`, `fetch:*`) get `TMDB_TOKEN` from 1Password via `op run --env-file .env.tpl` (`op://Dev/TMDB API/credential`); generated files in `src/data/` are never edited by hand (see `docs/data.md`).
 
 ## Checking a change
 
@@ -39,11 +39,11 @@ E2E runs with reduced motion (the globes' animation loops off) and two workers l
 - Strings shown to people go through `src/lib/i18n.tsx`, in English and Japanese both.
 - Animation durations go through `motionMs` (`src/lib/motion.ts`) so reduced motion gets 0.
 - three.js (globe, space) loads only when its view is first shown; keep it out of the main chunk.
-- Behavior changes update README.md's matching paragraph in the same commit.
+- Behavior changes update the matching paragraph of `docs/guide.md` in the same commit. README.md changes only when a whole screen comes or goes.
 
 ## Comments
 
-Few, and only for what the code can't say: why it's done this way, a constraint, a unit, an approach that took finding. Not what the next line does, not what a name already says, and not the feature description (that's README's). Write them, and commit messages, in plain English prose.
+Few, and only for what the code can't say: why it's done this way, a constraint, a unit, an approach that took finding. Not what the next line does, not what a name already says, and not the feature description (that's `docs/guide.md`'s). Write them, and commit messages, in plain English prose.
 
 ## Git
 

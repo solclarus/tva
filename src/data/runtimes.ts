@@ -85,7 +85,7 @@ export const RUNTIMES: Record<string, Runtime> = {
   "venom-the-last-dance": { minutes: 109 },
   "fantastic-four-first-steps": { minutes: 115 },
   "spider-man-brand-new-day": { minutes: 145 },
-  "avengers-doomsday": { minutes: 151 },
+  "avengers-doomsday": { minutes: 152 },
   "wonder-man": { minutes: 267, episodes: 8 },
   "daredevil-born-again-s2": { minutes: 413, episodes: 8 },
   "punisher-one-last-kill": { minutes: 51 },

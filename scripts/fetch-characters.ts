@@ -1,8 +1,8 @@
 // Fetches every work's cast from TMDB, finds the characters in
 // src/data/characters.ts in it, and rewrites src/data/appearances.ts. Then
 // lists the actors in many works who play no character yet, as candidates
-// to add. Needs a TMDB API read access token, from the environment or
-// `.env.local` (TMDB_TOKEN=...): pnpm fetch:characters
+// to add. Needs a TMDB API read access token in TMDB_TOKEN (from 1Password
+// via `op run`): pnpm fetch:characters
 import { writeFileSync } from "node:fs";
 
 import { CHARACTERS } from "../src/data/characters.ts";

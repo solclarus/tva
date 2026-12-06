@@ -1,6 +1,6 @@
 // Lists works whose release date differs from TMDB, or whose poster TMDB no
 // longer lists, so `src/data/works.ts` can be updated by hand. Needs a TMDB API read access
-// token: TMDB_TOKEN=... pnpm check:tmdb
+// token in TMDB_TOKEN (from 1Password via `op run`): pnpm check:tmdb
 // Exits 1 when anything differs or a request fails. Works TMDB doesn't list
 // yet (404, e.g. an announced season) are only noted.
 import { WORKS } from "../src/data/works.ts";

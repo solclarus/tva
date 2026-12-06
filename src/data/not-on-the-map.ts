@@ -1,5 +1,5 @@
-// Works left off the map, and what would bring each in; the README's Data
-// section has the rules. Shown in the About dialog. When a new work ties
+// Works left off the map, and what would bring each in; docs/data.md
+// has the rules. Shown in the About dialog. When a new work ties
 // one of these to the map, move it into works.ts.
 
 // Which rule keeps a work off: no line to the MCU, no official title or

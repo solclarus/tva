@@ -1,6 +1,6 @@
 // Fetches every work's running time from TMDB and rewrites
 // `src/data/runtimes.ts`. Needs a TMDB API read access token, from the
-// environment or `.env.local` (TMDB_TOKEN=...): pnpm fetch:runtimes
+// TMDB_TOKEN (from 1Password via `op run`): pnpm fetch:runtimes
 import { writeFileSync } from "node:fs";
 
 import { WORKS } from "../src/data/works.ts";
