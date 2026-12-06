@@ -5,7 +5,7 @@
 // headless browser: the share of the ink that has color); a logo already
 // chosen stays while TMDB still lists it and nothing more colorful has come.
 // Set PLAYWRIGHT_CHANNEL=chrome to use an installed Chrome. Needs a TMDB API read access
-// token, from the environment or `.env.local` (TMDB_TOKEN=...):
+// token in TMDB_TOKEN (from 1Password via `op run`):
 // pnpm fetch:logos
 import { writeFileSync } from "node:fs";
 

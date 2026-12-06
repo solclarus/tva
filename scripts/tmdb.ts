@@ -1,6 +1,7 @@
 // What every TMDB script shares: the token, a request, and going through
 // the works a few at a time. Needs a TMDB API read access token, from the
-// environment or `.env.local` (TMDB_TOKEN=...); a script importing this
+// environment (TMDB_TOKEN; `pnpm` scripts get it from 1Password via
+// `op run --env-file .env.tpl`); a script importing this
 // exits at once without one.
 import { WORKS, type WorkNode } from "../src/data/works.ts";
 
