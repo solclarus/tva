@@ -51,7 +51,6 @@ export function ViewToolbar({
           <span aria-hidden className="h-5 w-px bg-border/60" />
           <Segmented
             inline
-            compact
             label={t.layoutLabel}
             value={display}
             onChange={onDisplayChange}

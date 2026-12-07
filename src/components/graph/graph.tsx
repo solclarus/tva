@@ -61,6 +61,7 @@ import { GroupHoverChip } from "./group-hover-chip";
 import { HomeView } from "./home/home-view";
 import { ListView } from "./list-view";
 import { MapBackdrop } from "./map-backdrop";
+import { MapLegend } from "./map-legend";
 import { TimelineLabels } from "./timeline-labels";
 import { useCard } from "./use-card";
 import { DEVICE_DISPLAY, useDisplay } from "./use-display";
@@ -484,7 +485,10 @@ export function Graph() {
           }}
         />
       ) : display === "map" ? (
-        map
+        <>
+          {map}
+          {mode === "recommended" && card.current === null && <MapLegend />}
+        </>
       ) : display === "places" ? (
         <Suspense fallback={null}>
           <PlacesView

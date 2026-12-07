@@ -25,6 +25,11 @@ const en = {
   palettePlaceholder: "Type a command or a title",
   noMatches: "No matches",
   viewLabel: (mode: string) => `View: ${mode}`,
+  // The bar's View button, named under its icon.
+  viewButton: "View",
+  // Under the name, on home: what the app is.
+  brandTagline: "An unofficial map of Marvel watch order",
+  brandHome: "TVA: home",
   modeRecommended: "Recommended",
   modeConnections: "Connections",
   modeRelease: "Release",
@@ -190,6 +195,15 @@ const en = {
   collapseCard: "Smaller card",
   expandCard: "Larger card",
   shareProgress: "Share your progress",
+  share: "Share",
+  shareWork: (title: string) => `Share ${title}`,
+  postOnX: "Post on X",
+  copyLink: "Copy link",
+  workShareText: (title: string, before: number) =>
+    before > 0
+      ? `${before} ${before === 1 ? "work" : "works"} to watch before ${title}`
+      : `${title}: you can start right here`,
+  shareHashtags: "Marvel,MCU",
   progressShareText: (watched: number, total: number, percent: number, time: string) =>
     `I've watched ${watched} of the ${total} Marvel works out so far (${percent}%, ${time}).`,
   copied: "Copied",
@@ -198,6 +212,9 @@ const en = {
   copyText: "Copy text",
   showDetails: (title: string) => `Show what to watch before ${title}`,
   watchFirst: "Watch first",
+  // The card's two fold-outs, named beside their counts.
+  tabWatchFirst: "Watch first",
+  tabCast: "Cast",
   watchFirstCount: (n: number) => `${n} ${n === 1 ? "work" : "works"}, in order`,
   startHere: "Start here",
   duration: (minutes: number) => {
@@ -281,6 +298,9 @@ const ja: Messages = {
   palettePlaceholder: "コマンドか作品名を入力",
   noMatches: "見つかりません",
   viewLabel: (mode) => `表示: ${mode}`,
+  viewButton: "表示",
+  brandTagline: "マーベル作品の視聴順マップ（非公式）",
+  brandHome: "TVA：ホーム",
   modeRecommended: "おすすめ順",
   modeConnections: "つながり",
   modeRelease: "公開順",
@@ -440,6 +460,13 @@ const ja: Messages = {
   collapseCard: "カードを小さくする",
   expandCard: "カードを大きくする",
   shareProgress: "視聴記録を共有",
+  share: "共有",
+  shareWork: (title) => `${title} を共有`,
+  postOnX: "X でポスト",
+  copyLink: "リンクをコピー",
+  workShareText: (title, before) =>
+    before > 0 ? `「${title}」の前に観ておきたい${before}作品` : `「${title}」はここから観られます`,
+  shareHashtags: "マーベル,MCU",
   progressShareText: (watched, total, percent, time) =>
     `マーベル作品 公開済み${total}本中 ${watched}本を観ました（${percent}%・${time}）`,
   copied: "コピーしました",
@@ -448,6 +475,8 @@ const ja: Messages = {
   copyText: "文面をコピー",
   showDetails: (title) => `${title} の前に観る作品を表示`,
   watchFirst: "先に観る作品",
+  tabWatchFirst: "先に観る",
+  tabCast: "出演",
   watchFirstCount: (n) => `観る順に ${n} 作品`,
   startHere: "ここから観られます",
   duration: (minutes) => {
@@ -539,15 +568,25 @@ function earthLabelJa(earth: EarthId): string {
   return `アース${earth}`;
 }
 
-// First visit: the browser's language; afterwards, the viewer's last choice.
+// The language a link names (`/ja`, `/en`), if any.
+export function pathLocale(pathname: string): Locale | null {
+  const match = /^\/(ja|en)(?:\.html)?\/?$/.exec(pathname);
+  return match ? (match[1] as Locale) : null;
+}
+
+// The viewer's last choice; else, on a first visit, the language of the
+// link they came by, then the browser's.
 function detectLocale(): Locale {
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
     if (saved === "en" || saved === "ja") return saved;
   } catch {
-    // Storage blocked: fall through to the browser's language.
+    // Storage blocked: fall through to the link's or the browser's language.
   }
-  return navigator.language.toLowerCase().startsWith("ja") ? "ja" : "en";
+  return (
+    pathLocale(window.location.pathname) ??
+    (navigator.language.toLowerCase().startsWith("ja") ? "ja" : "en")
+  );
 }
 
 interface I18n {

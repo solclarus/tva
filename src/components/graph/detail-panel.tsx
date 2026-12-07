@@ -42,7 +42,7 @@ import { useWide } from "@/lib/use-wide";
 import { cn } from "@/lib/utils";
 import { useWatched } from "@/lib/watched";
 
-import { BulkWatched, ICON_BUTTON, ShareProgress, WatchedToggle } from "./card-buttons";
+import { BulkWatched, ICON_BUTTON, ShareProgress, ShareWork, WatchedToggle } from "./card-buttons";
 import { MEDIUM_META } from "./medium-badge";
 import { Portrait } from "./portrait";
 import { Poster } from "./poster";
@@ -142,12 +142,14 @@ export function DetailPanel({
         </span>
       )}
       {progress && !compact && <ShareProgress progress={progress} />}
+      {work && !compact && <ShareWork work={work} before={steps.length} />}
       <button
         type="button"
         onClick={() => onResize(-1)}
         disabled={compact}
         className={cn(ICON_BUTTON, "disabled:opacity-30")}
         aria-label={t.collapseCard}
+        title={t.collapseCard}
       >
         <ChevronUp className="size-4" />
       </button>
@@ -157,10 +159,17 @@ export function DetailPanel({
         disabled={size === "large"}
         className={cn(ICON_BUTTON, "disabled:opacity-30")}
         aria-label={t.expandCard}
+        title={t.expandCard}
       >
         <ChevronDown className="size-4" />
       </button>
-      <button type="button" onClick={onClose} className={ICON_BUTTON} aria-label={t.clearSelection}>
+      <button
+        type="button"
+        onClick={onClose}
+        className={ICON_BUTTON}
+        aria-label={t.clearSelection}
+        title={t.close}
+      >
         <X className="size-4" />
       </button>
     </m.div>
@@ -450,23 +459,27 @@ function WorkHeader({
         variants={ITEM}
         className="col-span-2 flex items-center justify-between gap-3 border-t border-tint/10 pt-3"
       >
-        <WorkTabs work={work} before={before} panel={panel} onTogglePanel={onTogglePanel} />
-        <WatchedToggle work={work} />
+        <WorkTabs work={work} before={before} panel={panel} onTogglePanel={onTogglePanel} labeled />
+        <WatchedToggle work={work} labeled />
       </m.div>
     </m.div>
   );
 }
 
+// The full card names each fold-out beside its count; beside a poster
+// there's room for the counts alone.
 function WorkTabs({
   work,
   before,
   panel,
   onTogglePanel,
+  labeled = false,
 }: {
   work: WorkNode;
   before: number;
   panel: WorkPanel | null;
   onTogglePanel: (panel: WorkPanel) => void;
+  labeled?: boolean;
 }) {
   const { t, titleOf } = useI18n();
   const open = panel === "before";
@@ -478,17 +491,23 @@ function WorkTabs({
           type="button"
           onClick={() => onTogglePanel("before")}
           aria-expanded={open}
-          // The name holds the count it shows, for voice control.
-          aria-label={`${open ? t.hideWatchFirst : t.showDetails(titleOf(work))}: ${t.watchFirstCount(before)}`}
+          // The name starts with what the button shows, for voice control.
+          aria-label={`${labeled ? `${t.tabWatchFirst} ${before}: ` : ""}${open ? t.hideWatchFirst : t.showDetails(titleOf(work))}: ${t.watchFirstCount(before)}`}
           title={`${t.watchFirst} · ${t.watchFirstCount(before)}`}
           className={TAB}
         >
           <ListOrdered className="size-4 text-marquee" aria-hidden />
-          <span className="tabular-nums">{before}</span>
+          {/* One run of text, "Watch first 21", as its name begins. */}
+          <span>
+            {labeled && `${t.tabWatchFirst} `}
+            <span className="tabular-nums">{before}</span>
+          </span>
           <ChevronDown
             className={cn(
               "size-4 text-muted-foreground transition-transform duration-300",
               open && "rotate-180",
+              // A phone's card fits the named tabs and the eye only without it.
+              labeled && "max-sm:hidden",
             )}
             aria-hidden
           />
@@ -504,16 +523,21 @@ function WorkTabs({
           type="button"
           onClick={() => onTogglePanel("cast")}
           aria-expanded={panel === "cast"}
-          aria-label={`${panel === "cast" ? t.hideCast : t.showCast(titleOf(work))}: ${castCount}`}
+          aria-label={`${labeled ? `${t.tabCast} ${castCount}: ` : ""}${panel === "cast" ? t.hideCast : t.showCast(titleOf(work))}: ${castCount}`}
           title={`${t.characters} · ${castCount}`}
           className={TAB}
         >
           <Users className="size-4 text-marquee" aria-hidden />
-          <span className="tabular-nums">{castCount}</span>
+          {/* One run of text, "Watch first 21", as its name begins. */}
+          <span>
+            {labeled && `${t.tabCast} `}
+            <span className="tabular-nums">{castCount}</span>
+          </span>
           <ChevronDown
             className={cn(
               "size-4 text-muted-foreground transition-transform duration-300",
               panel === "cast" && "rotate-180",
+              labeled && "max-sm:hidden",
             )}
             aria-hidden
           />

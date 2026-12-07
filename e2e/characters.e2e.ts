@@ -7,15 +7,15 @@ test("a work's characters open their own card, which lights their works and lead
 }) => {
   await page.goto("./?view=map&work=avengers");
   // The characters fold out like the watch-first list, one tab at a time.
-  await page.getByRole("button", { name: /^Show the characters in The Avengers: \d+$/ }).click();
-  await expect(page.getByRole("button", { name: /^Hide the characters: \d+$/ })).toHaveAttribute(
+  await page.getByRole("button", { name: /Show the characters in The Avengers: \d+$/ }).click();
+  await expect(page.getByRole("button", { name: /Hide the characters: \d+$/ })).toHaveAttribute(
     "aria-expanded",
     "true",
   );
   const characters = page.getByRole("list", { name: "The characters in The Avengers" });
-  await page.getByRole("button", { name: /^Show what to watch before The Avengers/ }).click();
+  await page.getByRole("button", { name: /Show what to watch before The Avengers/ }).click();
   await expect(characters).toHaveCount(0);
-  await page.getByRole("button", { name: /^Show the characters in The Avengers/ }).click();
+  await page.getByRole("button", { name: /Show the characters in The Avengers/ }).click();
   await characters.getByRole("button", { name: /^Tony Stark \/ Iron Man/ }).click();
 
   const title = page.locator("[data-slot=detail-title]");

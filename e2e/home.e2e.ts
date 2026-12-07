@@ -133,12 +133,13 @@ test("home and the works keep links of their own", async ({ page }) => {
 
 test("every screen but home names itself in the link", async ({ page }) => {
   await page.goto("./");
-  await expect(page).toHaveURL(/\/$/);
+  // The address is the viewer's language; home adds nothing to it.
+  await expect(page).toHaveURL(/\/en$/);
   const views = page.getByRole("group", { name: "Show" });
   await views.getByRole("button", { name: "Works" }).click();
   await expect(page).toHaveURL(/view=map/);
   await views.getByRole("button", { name: "Characters" }).click();
   await expect(page).toHaveURL(/view=characters/);
   await views.getByRole("button", { name: "Home" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/en$/);
 });

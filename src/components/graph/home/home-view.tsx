@@ -21,6 +21,7 @@ import { progressOf } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 import { useWatched } from "@/lib/watched";
 
+import { Brand } from "../brand";
 import type { DisplayTarget } from "../views";
 import { Horizon } from "./horizon";
 import { Coming, Recent, RouteRows } from "./lists";
@@ -74,6 +75,12 @@ export function HomeView({
         animate="shown"
         className="mx-auto flex max-w-[120rem] flex-col gap-8 lg:grid lg:h-full lg:grid-cols-[17rem_minmax(0,1fr)_16rem] lg:gap-6 xl:grid-cols-[20rem_minmax(0,1fr)_19rem] xl:gap-10"
       >
+        {/* What this is, above everything on a phone; a computer has it in
+            the bar along the top, and in between it sits over the left
+            column. */}
+        <header className="order-0 lg:absolute lg:top-6 lg:left-6 xl:hidden">
+          <Brand tagline />
+        </header>
         <Column>
           <Widget
             icon={Play}
