@@ -1,0 +1,32 @@
+name: Data correction / データの修正
+description: A work, its order, a line, a character or a place that's wrong or missing. 作品・順番・つながり・キャラクター・舞台の誤りや抜け。
+title: "data: "
+labels: ["data"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What's it about? / 何について？
+      options:
+        - A work is missing / 作品が載っていない
+        - What to watch first is wrong / 先に観る作品が違う
+        - A date, runtime or streaming service / 公開日・時間・配信先
+        - A character / キャラクター
+        - A place / 舞台
+        - Something else / その他
+    validations:
+      required: true
+  - type: input
+    id: work
+    attributes:
+      label: Which work, character or place? / 対象の作品・キャラクター・舞台
+      description: A link from the site works best (the address keeps what you were looking at). サイトのリンクを貼ってもらえると確実です。
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What should it be? / 正しくはどうなるべき？
+      description: And how you know, if you can (a scene, an interview, the studio's page). 根拠があれば（どの場面か、公式の情報など）。
+    validations:
+      required: true

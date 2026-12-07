@@ -1,0 +1,21 @@
+name: Something doesn't work / 不具合
+description: A screen or a control that misbehaves. 画面や操作がおかしいとき。
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect? / 何が起きて、どうなるはずだった？
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to the screen / 画面のリンク
+      description: The address keeps the screen's state. アドレスに画面の状態が残ります。
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser / 端末とブラウザ
+      placeholder: iPhone 16, Safari · Windows, Chrome …
