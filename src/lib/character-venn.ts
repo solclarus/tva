@@ -314,6 +314,23 @@ function weight(character: Character): number {
   return (LEADS[character.id] ?? 0) * 1000 + (BILLING[character.id] ?? 0);
 }
 
+// Who stands out on the diagram: each Earth's lead (the one in its middle)
+// and, on the MCU's crowded Earth, the next most central few. The rest
+// stay quieter until looked at closely.
+const MCU_MAJORS = 6;
+export function standouts(): Map<string, "lead" | "major"> {
+  const by = new Map<string, "lead" | "major">();
+  for (const earth of new Set(CHARACTERS.map((c) => c.earth))) {
+    const ranked = CHARACTERS.filter((c) => c.earth === earth).sort(
+      (a, b) => weight(b) - weight(a) || a.id.localeCompare(b.id),
+    );
+    ranked.slice(0, earth === "616" ? MCU_MAJORS + 1 : 1).forEach((c, i) => {
+      by.set(c.id, i === 0 ? "lead" : "major");
+    });
+  }
+  return by;
+}
+
 export interface Placed {
   character: Character;
   // Where they crossed to, if they did: one for each Earth.
