@@ -217,7 +217,7 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
                   aria-pressed={on}
                   className={cn(SIDE_ROW, PRESSED)}
                 >
-                  <Thumb work={work} poster="h-8 w-5.5" logo="h-6 w-11" />
+                  <Thumb work={work} poster="h-11 w-7.5" logo="h-7 w-13" />
                   <span className="min-w-0 flex-1 truncate">{titleOf(work)}</span>
                   <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
                     {work.releaseDate.slice(0, 4)}
@@ -297,7 +297,7 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
                           aria-label={titleOf(work)}
                           className="block rounded-xs transition hover:brightness-125 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
                         >
-                          <Thumb work={work} poster="h-9 w-6" logo="h-6 w-11" />
+                          <Thumb work={work} poster="h-12 w-8" logo="h-7 w-13" />
                         </button>
                       </li>
                     );
