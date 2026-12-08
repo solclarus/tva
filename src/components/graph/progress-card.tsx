@@ -1,5 +1,4 @@
-import { ChartColumnBig, ChevronRight } from "lucide-react";
-import * as m from "motion/react-m";
+import { ChevronRight } from "lucide-react";
 
 import { ROUTES } from "@/data/routes";
 import { FRANCHISE_META } from "@/data/works";
@@ -9,57 +8,8 @@ import { useI18n } from "@/lib/i18n";
 import type { Progress, Tally } from "@/lib/progress";
 import { totalRuntime } from "@/lib/runtime";
 
-const ITEM = {
-  hidden: { opacity: 0, y: 6 },
-  shown: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 200, damping: 24 } },
-} as const;
-
-export function ProgressHeader() {
-  const { t } = useI18n();
-  return (
-    <m.div
-      variants={{ shown: { transition: { staggerChildren: 0.06 } } }}
-      initial="hidden"
-      animate="shown"
-      className="flex items-start gap-3 sm:gap-4"
-    >
-      <m.span
-        variants={ITEM}
-        className="flex size-11 shrink-0 items-center justify-center rounded-item bg-marquee/15 text-marquee ring-1 ring-marquee/30"
-      >
-        <ChartColumnBig className="size-5" aria-hidden />
-      </m.span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-24">
-        <m.span
-          variants={ITEM}
-          data-slot="detail-title"
-          className="block text-base/snug font-semibold sm:text-xl/snug lg:text-lg/snug"
-        >
-          {t.progress}
-        </m.span>
-        <m.span variants={ITEM} className="text-xs text-muted-foreground">
-          {t.progressNote}
-        </m.span>
-      </span>
-    </m.div>
-  );
-}
-
 const percent = ({ watched, total }: Tally) =>
   total > 0 ? Math.round((watched / total) * 100) : 0;
-
-// A headline number with its label underneath.
-function Stat({ label, value, detail }: { label: string; value: string; detail?: string }) {
-  return (
-    <div className="flex min-w-0 flex-col gap-0.5 rounded-item bg-tint/5 px-3 py-2.5">
-      <span className="truncate text-xs text-muted-foreground">{label}</span>
-      <span className="text-base font-semibold whitespace-nowrap tabular-nums sm:text-xl">
-        {value}
-      </span>
-      {detail && <span className="text-xs text-muted-foreground tabular-nums">{detail}</span>}
-    </div>
-  );
-}
 
 // One named ratio: a name, a bar, and the figure. The bar's track is a light
 // step of its fill, so the whole length reads as the whole.
@@ -94,27 +44,11 @@ function MeterList({ title, children }: { title: string; children: React.ReactNo
   );
 }
 
-// The headline numbers: how much of what's out is watched.
-export function ProgressStats({ progress }: { progress: Progress }) {
-  const { t } = useI18n();
-  const { works, minutes } = progress;
-  return (
-    <div className="flex flex-col gap-2 px-2 pt-3">
-      <div className="grid grid-cols-3 gap-2">
-        <Stat label={t.statWatched} value={t.worksOf(works.watched, works.total)} />
-        <Stat label={t.statTime} value={t.duration(minutes.watched)} />
-        <Stat label={t.statShare} value={`${percent(works)}%`} />
-      </div>
-      {works.watched === 0 && <p className="text-xs text-muted-foreground">{t.nothingWatched}</p>}
-    </div>
-  );
-}
-
 // The breakdown: the MCU phase by phase, and every franchise.
 export function ProgressBreakdown({ progress }: { progress: Progress }) {
   const { t, franchiseLabel } = useI18n();
   return (
-    <div className="grid gap-4 px-2 pt-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-1 lg:gap-4">
+    <div className="grid gap-6 sm:grid-cols-2 sm:gap-10">
       <MeterList title={t.byPhase}>
         {progress.phases.map((p) => (
           <MeterRow key={p.phase} name={t.phase(p.phase)} tally={p} />

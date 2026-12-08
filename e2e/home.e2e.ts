@@ -128,21 +128,33 @@ test("a route shows how far through it the viewer is", async ({ page }) => {
   await page.goto("./");
   const home = page.getByRole("main", { name: "Home" });
   await expect(
-    home.getByRole("button", { name: "The MCU's Spider-Man: 2 of 7 watched" }),
+    home.getByRole("button", { name: "The MCU's Spider-Man (2 of 7 watched)" }),
   ).toBeVisible();
 });
 
 test("home and the works keep links of their own", async ({ page }) => {
   await page.goto("./?view=map&mode=release");
   await page.getByRole("button", { name: "TVA: home" }).click();
-  // Home with an order set elsewhere still names itself, so a reload stays.
-  await expect(page).toHaveURL(/view=home/);
+  // The works' order isn't home's: home's address leaves it out, bare.
+  await expect(page).toHaveURL(/\/en$/);
   await page.reload();
   await expect(page.getByRole("main", { name: "Home" })).toBeVisible();
+  // Back on the works, their order comes back into the address.
   await page.getByRole("group", { name: "Show" }).getByRole("button", { name: "Works" }).click();
-  await expect(page).not.toHaveURL(/view=home/);
+  await expect(page).toHaveURL(/view=map/);
   await page.reload();
   await expect(page.getByRole("main", { name: "Home" })).toHaveCount(0);
+});
+
+test("only the works' screens carry the works' order and filters in the address", async ({
+  page,
+}) => {
+  await page.goto("./?view=map&mode=release&media=movie");
+  await expect(page).toHaveURL(/mode=release/);
+  for (const view of ["Characters", "Places", "Watching"]) {
+    await page.getByRole("group", { name: "Show" }).getByRole("button", { name: view }).click();
+    await expect(page).not.toHaveURL(/mode=|media=/);
+  }
 });
 
 test("every screen but home names itself in the link", async ({ page }) => {

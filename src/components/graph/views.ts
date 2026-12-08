@@ -1,5 +1,6 @@
 import {
   CalendarDays,
+  ChartColumnBig,
   Earth,
   Gauge,
   GitFork,
@@ -24,7 +25,7 @@ import type { Display } from "@/lib/url-state";
 // The view controls' model, rendered by the View panel, the top bar and the
 // palette alike.
 
-export type View = "home" | "works" | "characters" | "places";
+export type View = "home" | "works" | "characters" | "places" | "records";
 export type WorksDisplay = Extract<Display, "map" | "list">;
 
 interface Choice<T> {
@@ -38,6 +39,7 @@ export const VIEWS: Choice<View>[] = [
   { value: "works", label: "displayWorks", icon: LayoutGrid },
   { value: "characters", label: "displayCharacters", icon: Users },
   { value: "places", label: "displayPlaces", icon: Earth },
+  { value: "records", label: "displayRecords", icon: ChartColumnBig },
 ];
 
 export const LAYOUTS: Choice<WorksDisplay>[] = [

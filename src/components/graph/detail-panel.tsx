@@ -37,18 +37,16 @@ import { characterWorks, charactersIn, peopleOf } from "@/lib/characters";
 import { WORK_BY_ID, WORK_GRAPHS, type WorkGraph } from "@/lib/graph/relations";
 import { routeWorks, watchFirst } from "@/lib/graph/watch-order";
 import { useI18n } from "@/lib/i18n";
-import { progressOf } from "@/lib/progress";
 import { daysUntil, formatRelease } from "@/lib/release-date";
 import { runtimeOf, totalRuntime } from "@/lib/runtime";
 import { useWide } from "@/lib/use-wide";
 import { cn } from "@/lib/utils";
 import { useWatched } from "@/lib/watched";
 
-import { BulkWatched, ICON_BUTTON, ShareProgress, ShareWork, WatchedToggle } from "./card-buttons";
+import { BulkWatched, ICON_BUTTON, ShareWork, WatchedToggle } from "./card-buttons";
 import { MEDIUM_META } from "./medium-badge";
 import { Portrait } from "./portrait";
 import { Poster } from "./poster";
-import { ProgressBreakdown, ProgressHeader, ProgressStats } from "./progress-card";
 import { SideCount } from "./side-list";
 import type { CardSize, CardView, WorkPanel } from "./use-card";
 import { WorkRow } from "./work-row";
@@ -98,14 +96,11 @@ export function DetailPanel({
   const work = view?.kind === "work" ? WORK_BY_ID.get(view.id) : undefined;
   const route = view?.kind === "route" ? ROUTES.find((r) => r.id === view.id) : undefined;
   const ja = locale === "ja";
-  const watched = useWatched();
-  const progress = view?.kind === "progress" ? progressOf(watched) : null;
   const character = view?.kind === "character" ? CHARACTER_BY_ID.get(view.id) : undefined;
   const earth = view?.kind === "earth" ? view.id : undefined;
   const labelOf = (card: CardView) => {
     if (card.kind === "work") return titleOf(WORK_BY_ID.get(card.id)!);
     if (card.kind === "earth") return t.earthHome[card.id] ?? earthLabel(card.id);
-    if (card.kind === "progress") return t.progress;
     if (card.kind === "character") {
       const { name, nameJa } = CHARACTER_BY_ID.get(card.id)!;
       return ja ? nameJa : name;
@@ -133,9 +128,9 @@ export function DetailPanel({
     : work && view?.kind === "work" && view.panel === "cast"
       ? charactersIn(work.id)
       : null;
-  const cardKey = view ? (view.kind === "progress" ? view.kind : `${view.kind}:${view.id}`) : "";
+  const cardKey = view ? `${view.kind}:${view.id}` : "";
 
-  // Along the card's top right: share (progress), a step smaller or larger,
+  // Along the card's top right: share (a work), a step smaller or larger,
   // and ✕ (the titles keep clear of all three). Folded to a bar, a work's
   // watched toggle comes up beside them.
   const controls = view && (
@@ -150,7 +145,6 @@ export function DetailPanel({
           <WatchedToggle work={work} />
         </span>
       )}
-      {progress && !compact && <ShareProgress progress={progress} />}
       {work && !compact && <ShareWork work={work} before={steps.length} />}
       <button
         type="button"
@@ -194,7 +188,7 @@ export function DetailPanel({
       {/* The card floats in and out once; moving to another work or route
             only replays its contents, so it stays in place. */}
       <AnimatePresence>
-        {view && (work || route || character || earth || progress) && (
+        {view && (work || route || character || earth) && (
           <m.div
             key="detail-panel"
             initial={wide ? { x: -24, opacity: 0 } : { y: -16, scale: 0.96 }}
@@ -279,61 +273,51 @@ export function DetailPanel({
                         count={items?.length ?? 0}
                       />
                     )}
-                    {progress && <ProgressHeader />}
                   </div>
                   <div className="absolute top-0 right-0 z-20 lg:static lg:self-end">
                     {controls}
                   </div>
                 </div>
 
-                {progress && !brief && (
-                  <div className="relative -mx-2 min-h-0 overflow-y-auto overscroll-contain pb-1 lg:flex-1">
-                    <ProgressStats progress={progress} />
-                    <ProgressBreakdown progress={progress} />
-                  </div>
-                )}
-
                 <AnimatePresence initial={false}>
-                  {!progress &&
-                    !brief &&
-                    ((items && items.length > 0) || (cast && cast.length > 0)) && (
-                      <m.div
-                        // Switching tabs replays the fold.
-                        key={`${cardKey}:${cast ? "cast" : "list"}`}
-                        // A list of a few keeps at least 10rem as the card
-                        // shortens, so it never folds to nothing; closing takes
-                        // that floor down with it, at once.
-                        initial={{ height: 0, minHeight: 0, opacity: 0 }}
-                        animate={{
-                          height: "auto",
-                          minHeight: (cast ?? items ?? []).length > 2 ? 160 : 0,
-                          opacity: 1,
-                        }}
-                        exit={{
-                          height: 0,
-                          minHeight: 0,
-                          opacity: 0,
-                          transition: { duration: 0.2, ease: "easeIn" },
-                        }}
-                        transition={{ ...FLOAT, opacity: { duration: 0.2 } }}
-                        className="relative -mx-2 flex flex-col overflow-hidden"
-                      >
-                        {cast ? (
-                          <CastList
-                            cast={cast}
-                            label={work ? t.charactersIn(titleOf(work)) : labelOf(view)}
-                            onPick={onCharacter}
-                          />
-                        ) : (
-                          <CardList
-                            items={items!}
-                            label={work ? t.watchBefore(titleOf(work)) : labelOf(view)}
-                            showTotal={!!work || !!character}
-                            onPick={onPick}
-                          />
-                        )}
-                      </m.div>
-                    )}
+                  {!brief && ((items && items.length > 0) || (cast && cast.length > 0)) && (
+                    <m.div
+                      // Switching tabs replays the fold.
+                      key={`${cardKey}:${cast ? "cast" : "list"}`}
+                      // A list of a few keeps at least 10rem as the card
+                      // shortens, so it never folds to nothing; closing takes
+                      // that floor down with it, at once.
+                      initial={{ height: 0, minHeight: 0, opacity: 0 }}
+                      animate={{
+                        height: "auto",
+                        minHeight: (cast ?? items ?? []).length > 2 ? 160 : 0,
+                        opacity: 1,
+                      }}
+                      exit={{
+                        height: 0,
+                        minHeight: 0,
+                        opacity: 0,
+                        transition: { duration: 0.2, ease: "easeIn" },
+                      }}
+                      transition={{ ...FLOAT, opacity: { duration: 0.2 } }}
+                      className="relative -mx-2 flex flex-col overflow-hidden"
+                    >
+                      {cast ? (
+                        <CastList
+                          cast={cast}
+                          label={work ? t.charactersIn(titleOf(work)) : labelOf(view)}
+                          onPick={onCharacter}
+                        />
+                      ) : (
+                        <CardList
+                          items={items!}
+                          label={work ? t.watchBefore(titleOf(work)) : labelOf(view)}
+                          showTotal={!!work || !!character}
+                          onPick={onPick}
+                        />
+                      )}
+                    </m.div>
+                  )}
                 </AnimatePresence>
               </div>
             )}

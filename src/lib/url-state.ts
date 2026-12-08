@@ -30,11 +30,10 @@ export type ListFocus =
   | { kind: "before"; id: string }
   | { kind: "route"; id: string }
   | { kind: "character"; id: string }
-  | { kind: "progress" }
   | { kind: "earth"; id: EarthId };
 
-export type Display = "home" | "map" | "list" | "characters" | "places";
-const DISPLAYS: readonly Display[] = ["home", "map", "list", "characters", "places"];
+export type Display = "home" | "map" | "list" | "characters" | "places" | "records";
+const DISPLAYS: readonly Display[] = ["home", "map", "list", "characters", "places", "records"];
 
 const GROUP_BYS: readonly GroupBy[] = ["franchise", "earth"];
 const VIEW_MODES: readonly ViewMode[] = ["recommended", "release", "chronology"];
@@ -50,10 +49,8 @@ export const DEFAULT_URL_STATE: UrlState = {
 };
 
 // `list=before:thor-ragnarok`, `list=route:fox-x-men`,
-// `list=character:tony-stark`, `list=earth:96283` (an Earth's people) or
-// `list=progress`.
+// `list=character:tony-stark`, or `list=earth:96283` (an Earth's people).
 function parseListFocus(value: string | null): ListFocus | null {
-  if (value === "progress") return { kind: "progress" };
   const [kind, id] = (value ?? "").split(":");
   if (kind === "before" && id && WORK_BY_ID.has(id)) return { kind, id };
   if (kind === "route" && id && ROUTES.some((r) => r.id === id)) return { kind, id };
@@ -96,9 +93,13 @@ export function parseUrlState(search: string): UrlState {
     groupBy,
     visibleGroups,
     media,
-    display: (DISPLAYS as readonly string[]).includes(params.get("view") ?? "")
-      ? (params.get("view") as Display)
-      : null,
+    // `list=progress`, from when the progress was a card, opens its page.
+    display:
+      params.get("list") === "progress"
+        ? "records"
+        : (DISPLAYS as readonly string[]).includes(params.get("view") ?? "")
+          ? (params.get("view") as Display)
+          : null,
     listFocus,
   };
 }
@@ -115,7 +116,7 @@ export function serializeUrlState(state: UrlState): string {
   if (state.display) params.set("view", state.display);
   if (state.listFocus) {
     const focus = state.listFocus;
-    params.set("list", focus.kind === "progress" ? focus.kind : `${focus.kind}:${focus.id}`);
+    params.set("list", `${focus.kind}:${focus.id}`);
   }
   if (state.mode !== DEFAULT_URL_STATE.mode) params.set("mode", state.mode);
 

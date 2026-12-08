@@ -79,25 +79,27 @@ test("watched works are marked, leave time left, and are remembered", async ({ p
   await expect(page.getByText(/ left$/)).toHaveCount(0);
 });
 
-test("a whole list is marked at once, and the progress card counts it", async ({ page }) => {
+test("a whole list is marked at once, and Your watching counts it", async ({ page }) => {
   // The Avengers' five prerequisites, marked together.
   await page.goto("./?work=avengers&list=before:avengers");
   await page.getByRole("button", { name: "Mark all watched" }).click();
   await expect(page.getByRole("button", { name: "Unmark all" })).toBeVisible();
   await expect(page.locator("#card-thor")).toContainText("(watched)");
 
-  // The progress card, from the menu: five works, Phase 1 five in.
+  // Your watching, from the menu, is a page of its own: five works,
+  // Phase 1 five in, and the five among the works watched.
   await page.getByRole("button", { name: /^Menu( \(filtered\))?$/ }).click();
   await page.getByRole("button", { name: "Your watching" }).click();
-  await expect(page).toHaveURL(/list=progress/);
-  await expect(page.getByText(/^5 of \d+$/).first()).toBeVisible();
-  const phases = page.locator("section", {
+  await expect(page).toHaveURL(/view=records/);
+  const records = page.getByRole("main", { name: "Your watching" });
+  await expect(records.getByText(/^5 \/ \d+$/)).toBeVisible();
+  const phases = records.locator("section", {
     has: page.getByRole("heading", { name: "The MCU by phase" }),
   });
   await expect(phases.locator("li").first()).toContainText("Phase 15 of 6");
-  // Just the numbers: no routes or list of works on it.
-  await expect(page.getByRole("button", { name: /The Defenders Saga/ })).toHaveCount(0);
-  await expect(page.locator("#card-avengers")).toHaveCount(0);
+  await expect(
+    records.getByRole("heading", { name: /^Every work · 5 of \d+ watched$/ }),
+  ).toBeVisible();
 
   // In the list, a section's "Select all" picks the saga to unmark at once.
   await page.goto("./?view=list");
@@ -105,8 +107,11 @@ test("a whole list is marked at once, and the progress card counts it", async ({
   await page.getByRole("button", { name: "Select", exact: true }).click();
   await page.getByRole("button", { name: "Select all: The Infinity Saga" }).click();
   await page.getByRole("toolbar").getByRole("button", { name: "Not watched" }).click();
+  // An old link to the progress card opens the page.
   await page.goto("./?list=progress");
-  await expect(page.getByText(/^0 of \d+$/).first()).toBeVisible();
+  await expect(
+    page.getByRole("main", { name: "Your watching" }).getByText(/^0 \/ \d+$/),
+  ).toBeVisible();
 });
 
 test("picking several works in the list marks them together", async ({ page }) => {

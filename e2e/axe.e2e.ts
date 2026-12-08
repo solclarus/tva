@@ -62,8 +62,11 @@ test("the command palette", async ({ page }) => {
 });
 
 test("your watching", async ({ page }) => {
-  await page.goto("./?list=progress");
-  await expect(page.locator("[data-slot=detail-title]").first()).toBeVisible();
+  await page.addInitScript(() =>
+    localStorage.setItem("marvel-timeline:watched", JSON.stringify(["iron-man", "thor"])),
+  );
+  await page.goto("./?view=records");
+  await expect(page.getByRole("main", { name: "Your watching" })).toBeVisible();
   await page.waitForTimeout(800);
   expect(await violations(page)).toEqual([]);
 });

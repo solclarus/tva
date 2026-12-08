@@ -62,6 +62,7 @@ import { HomeView } from "./home/home-view";
 import { ListView } from "./list-view";
 import { MapBackdrop } from "./map-backdrop";
 import { MapLegend } from "./map-legend";
+import { RecordsView } from "./records-view";
 import { TimelineLabels } from "./timeline-labels";
 import { useCard } from "./use-card";
 import { DEVICE_DISPLAY, useDisplay } from "./use-display";
@@ -473,7 +474,7 @@ export function Graph() {
         <HomeView
           selectedId={selectedId}
           onOpenWork={(id) => handleSearchSelect(id)}
-          onOpenProgress={() => card.openProgress()}
+          onOpenProgress={() => showDisplay("records")}
           onOpenRoute={(id) => card.openRoute(id)}
           onOpenCharacter={(id) => card.openCharacter(id, "search")}
           onExplore={(target, order) => {
@@ -495,6 +496,17 @@ export function Graph() {
           {map}
           {mode === "recommended" && card.current === null && <MapLegend />}
         </>
+      ) : display === "records" ? (
+        <RecordsView
+          onOpenWork={(id) => handleSearchSelect(id)}
+          onOpenRoute={(id) => card.openRoute(id)}
+          onOpenCharacter={(id) => card.openCharacter(id, "search")}
+          onOpenPlaces={() => showDisplay("places")}
+          onMarkInList={() => {
+            showDisplay("list");
+            setListSelecting(true);
+          }}
+        />
       ) : display === "places" ? (
         <Suspense fallback={null}>
           <PlacesView
@@ -547,7 +559,7 @@ export function Graph() {
         selectedId={selectedId}
         display={display}
         onDisplayChange={showDisplay}
-        onProgressOpen={() => card.openProgress()}
+        onProgressOpen={() => showDisplay("records")}
         onRouteOpen={(id) => card.openRoute(id)}
         onCharacterOpen={(id) => card.openCharacter(id, "search")}
         onSearchSelect={(id) => handleSearchSelect(id)}

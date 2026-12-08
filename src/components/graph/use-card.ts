@@ -5,7 +5,7 @@ import type { ListFocus } from "@/lib/url-state";
 
 // What the card at the top shows: a work (with its watch-first list or its
 // characters folded out, or neither), a route or a character (their works
-// always listed), or the viewer's progress.
+// always listed). The viewer's progress is a page of its own (records).
 export type WorkPanel = "before" | "cast";
 export type CardSize = "small" | "medium" | "large";
 export const CARD_SIZES: CardSize[] = ["small", "medium", "large"];
@@ -13,7 +13,6 @@ export type CardView =
   | { kind: "work"; id: string; panel: WorkPanel | null }
   | { kind: "route"; id: string }
   | { kind: "character"; id: string }
-  | { kind: "progress" }
   // An Earth's people, from the characters view; the Earth is focused there.
   | { kind: "earth"; id: EarthId };
 
@@ -27,7 +26,6 @@ export function useCard(initial: { selectedId: string | null; listFocus: ListFoc
     const focus = initial.listFocus;
     if (focus?.kind === "route") return { kind: "route", id: focus.id };
     if (focus?.kind === "character") return { kind: "character", id: focus.id };
-    if (focus?.kind === "progress") return { kind: "progress" };
     if (focus?.kind === "earth") return { kind: "earth", id: focus.id };
     if (focus?.kind === "before") return { kind: "work", id: focus.id, panel: "before" };
     return initial.selectedId ? { kind: "work", id: initial.selectedId, panel: null } : null;
@@ -48,7 +46,6 @@ export function useCard(initial: { selectedId: string | null; listFocus: ListFoc
     // From the map, the list or search: a fresh card, or none.
     select: (id: string | null) => startOver(id ? { kind: "work", id, panel: null } : null),
     openRoute: (id: string) => startOver({ kind: "route", id }),
-    openProgress: () => startOver({ kind: "progress" }),
     openEarth: (id: EarthId) => startOver({ kind: "earth", id }),
     // From search, a fresh card; from a work's card, one ‹ leads back from.
     openCharacter: (id: string, from: "search" | "card") => {
@@ -79,15 +76,13 @@ export function useCard(initial: { selectedId: string | null; listFocus: ListFoc
       if (current?.kind === "work" && current.panel) setCurrent({ ...current, panel: null });
       else startOver(null);
     },
-    // For the URL: an open list, a route or the progress card, as before.
+    // For the URL: an open list or a route, as before.
     listFocus: (current?.kind === "route" || current?.kind === "character"
       ? { kind: current.kind, id: current.id }
-      : current?.kind === "progress"
-        ? { kind: "progress" }
-        : current?.kind === "earth"
-          ? { kind: "earth", id: current.id }
-          : current?.kind === "work" && current.panel === "before"
-            ? { kind: "before", id: current.id }
-            : null) satisfies ListFocus | null,
+      : current?.kind === "earth"
+        ? { kind: "earth", id: current.id }
+        : current?.kind === "work" && current.panel === "before"
+          ? { kind: "before", id: current.id }
+          : null) satisfies ListFocus | null,
   };
 }

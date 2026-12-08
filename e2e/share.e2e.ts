@@ -27,7 +27,7 @@ test("Your watching shares a picture of the progress, with a line and the site's
   await expect(page.getByRole("status")).toHaveText("Copied");
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text).toMatch(
-    /^I've watched 2 of the \d+ Marvel works out so far \(\d+%, .+\)\. http:\/\/localhost:4173\/en$/,
+    /^I've watched 2 of the \d+ Marvel works out so far \(\d+%, .+\)\. http:\/\/localhost:\d+\/en$/,
   );
 
   // A work's card shares its watch-first list, on X or as a link.
@@ -37,7 +37,7 @@ test("Your watching shares a picture of the progress, with a line and the site's
   const post = new URL((await page.getByRole("link", { name: "Post on X" }).getAttribute("href"))!);
   expect(post.origin + post.pathname).toBe("https://x.com/intent/post");
   expect(post.searchParams.get("text")).toMatch(/^\d+ works to watch before The Avengers$/);
-  expect(post.searchParams.get("url")).toBe(
-    "http://localhost:4173/en?work=avengers&list=before%3Aavengers",
+  expect(post.searchParams.get("url")).toMatch(
+    /^http:\/\/localhost:\d+\/en\?work=avengers&list=before%3Aavengers$/,
   );
 });
