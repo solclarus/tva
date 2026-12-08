@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { isUpcoming, type WorkNode } from "@/data/works";
+import { metCharacters } from "@/lib/characters";
 import { WORK_BY_ID } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
 import { RECOMMENDED } from "@/lib/next-up";
 import { useOverlay } from "@/lib/overlay";
-import type { Progress } from "@/lib/progress";
+import { visitedPlaces, type Progress } from "@/lib/progress";
 import { progressImage } from "@/lib/progress-image";
 import { cn } from "@/lib/utils";
 import { setWatched, toggleWatched, useWatched } from "@/lib/watched";
@@ -75,7 +76,17 @@ export function ShareProgress({
   const share = async () => {
     const watched = [...watchedIds].reverse().flatMap((id) => WORK_BY_ID.get(id) ?? []);
     const next = RECOMMENDED.filter((w) => !watchedIds.has(w.id));
-    const blob = await progressImage(progress, t, site, { watched, next });
+    const visited = visitedPlaces(watchedIds);
+    const blob = await progressImage(
+      progress,
+      t,
+      site,
+      { watched, next },
+      {
+        characters: metCharacters(watchedIds).size,
+        places: visited.earth.length + visited.space,
+      },
+    );
     const file = new File([blob], "tva-progress.png", { type: "image/png" });
     if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
       // Dismissing the sheet rejects; nothing to do then.

@@ -100,6 +100,12 @@ const en = {
   displayRecords: "Watching",
   recordsSeen: (n: number) => `Watched · ${n}`,
   homeOpenRecords: "Your watching",
+  recordsMet: (n: number, total: number) => `Characters met · ${n} of ${total}`,
+  recordsVisited: (n: number) => `Places visited · ${n}`,
+  recordsOnGlobe: "See them on the globe",
+  recordsInSpace: (n: number) => `and ${n} ${n === 1 ? "world" : "worlds"} in space`,
+  shareMet: (characters: number, places: number) =>
+    `${characters} characters met · ${places} places visited`,
   recordsStartWith: (title: string) => `Start with ${title}`,
   // Home
   displayHome: "Home",
@@ -394,6 +400,12 @@ const ja: Messages = {
   displayRecords: "記録",
   recordsSeen: (n) => `観た作品 · ${n}`,
   homeOpenRecords: "記録を見る",
+  recordsMet: (n, total) => `出会ったキャラクター · ${n} / ${total}`,
+  recordsVisited: (n) => `訪れた舞台 · ${n}か所`,
+  recordsOnGlobe: "地球儀で見る",
+  recordsInSpace: (n) => `宇宙の${n}か所も`,
+  shareMet: (characters, places) =>
+    `出会ったキャラクター ${characters}人 · 訪れた舞台 ${places}か所`,
   recordsStartWith: (title) => `${title} から観はじめる`,
   displayHome: "ホーム",
   displayWorks: "作品",

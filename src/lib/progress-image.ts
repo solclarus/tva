@@ -60,6 +60,8 @@ export async function progressImage(
   site: string,
   // Watched works, newest first, then the next ones to watch.
   wall: { watched: WorkNode[]; next: WorkNode[] },
+  // Characters met and places visited in them.
+  met: { characters: number; places: number },
 ): Promise<Blob> {
   const fonts = Promise.all(
     ["400", "600", "700"].map((weight) => document.fonts.load(`${weight} 40px "Geist Variable"`)),
@@ -173,27 +175,31 @@ export async function progressImage(
   ctx.fillStyle = COLORS.muted;
   ctx.font = `400 24px ${FONT}`;
   ctx.fillText(`${t.statTime}  ${t.duration(minutes.watched)}`, left, 400);
+  if (met.characters > 0) {
+    ctx.font = `400 20px ${FONT}`;
+    ctx.fillText(t.shareMet(met.characters, met.places), left, 434);
+  }
 
   // The MCU phase by phase, as small columns that fill.
   ctx.fillStyle = COLORS.muted;
   ctx.font = `400 18px ${FONT}`;
-  ctx.fillText(t.byPhase, left, 458);
+  ctx.fillText(t.byPhase, left, 470);
   const colW = 52;
   phases.forEach((phase, i) => {
     const x = left + i * (colW + 10);
     const filled = phase.total > 0 ? phase.watched / phase.total : 0;
     ctx.fillStyle = COLORS.track;
-    roundedRect(ctx, x, 474, colW, 44, 4);
+    roundedRect(ctx, x, 484, colW, 40, 4);
     ctx.fill();
     if (filled > 0) {
       ctx.fillStyle = COLORS.accent;
-      roundedRect(ctx, x, 474 + 44 * (1 - filled), colW, 44 * filled, 4);
+      roundedRect(ctx, x, 484 + 40 * (1 - filled), colW, 40 * filled, 4);
       ctx.fill();
     }
     ctx.fillStyle = filled > 0.5 ? COLORS.ground : COLORS.text;
     ctx.font = `600 15px ${MONO}`;
     ctx.textAlign = "center";
-    ctx.fillText(String(phase.phase), x + colW / 2, 502);
+    ctx.fillText(String(phase.phase), x + colW / 2, 510);
     ctx.textAlign = "left";
   });
 

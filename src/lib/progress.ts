@@ -1,3 +1,4 @@
+import { EARTH, SPACE, SPOTS } from "@/data/locations";
 import { FRANCHISE_META, isUpcoming, WORKS, type Franchise, type WorkNode } from "@/data/works";
 import { runtimeOf } from "@/lib/runtime";
 
@@ -54,4 +55,18 @@ export function progressOf(watched: ReadonlySet<string>, today = new Date()): Pr
     .filter((t) => t.total > 0);
 
   return { works: tally(out, watched), minutes, phases, franchises };
+}
+
+// The places the works watched are set in, busiest first, and how many
+// worlds off Earth.
+export function visitedPlaces(watched: ReadonlySet<string>) {
+  const earth = SPOTS.filter((spot) => spot.works.some((id) => watched.has(id))).sort(
+    (a, b) =>
+      b.works.filter((id) => watched.has(id)).length -
+      a.works.filter((id) => watched.has(id)).length,
+  );
+  const space = SPACE.filter(
+    (world) => world.key !== EARTH && world.works.some((id) => watched.has(id)),
+  ).length;
+  return { earth, space };
 }

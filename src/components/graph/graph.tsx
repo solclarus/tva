@@ -500,6 +500,8 @@ export function Graph() {
         <RecordsView
           onOpenWork={(id) => handleSearchSelect(id)}
           onOpenRoute={(id) => card.openRoute(id)}
+          onOpenCharacter={(id) => card.openCharacter(id, "search")}
+          onOpenPlaces={() => showDisplay("places")}
           onMarkInList={() => {
             showDisplay("list");
             setListSelecting(true);

@@ -3,17 +3,22 @@ import {
   Check,
   ChevronRight,
   ListChecks,
+  MapPin,
   Play,
   Route as RouteIcon,
+  Users,
 } from "lucide-react";
 import * as m from "motion/react-m";
 import { useMemo } from "react";
 
+import { CHARACTER_BY_ID, CHARACTERS } from "@/data/characters";
+import { placeLabel } from "@/data/locations";
+import { metCharacters, worksCount } from "@/lib/characters";
 import { WORK_BY_ID } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
 import { journeyIndex, RECOMMENDED } from "@/lib/next-up";
 import { useNodeArt } from "@/lib/node-art";
-import { progressOf, type Tally } from "@/lib/progress";
+import { progressOf, visitedPlaces, type Tally } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 import { useWatched } from "@/lib/watched";
 
@@ -21,28 +26,50 @@ import { ShareProgress } from "./card-buttons";
 import { RouteRows } from "./home/lists";
 import { FOCUS, ITEM } from "./home/shared";
 import { Logo } from "./logo";
+import { Portrait } from "./portrait";
 import { Poster } from "./poster";
 import { ProgressBreakdown } from "./progress-card";
 
 interface Props {
   onOpenWork: (id: string) => void;
   onOpenRoute: (id: string) => void;
+  onOpenCharacter: (id: string) => void;
+  onOpenPlaces: () => void;
   onMarkInList: () => void;
 }
+
+// How many faces and places the page names before "+N".
+const FACES = 18;
+const PLACE_CHIPS = 10;
 
 const share = ({ watched, total }: Tally) => (total > 0 ? watched / total : 0);
 
 // The viewer's own page: how far through they are, the MCU phase by phase
 // and every franchise, the routes, and every work they've watched, newest
 // first; and the picture to share it. Home keeps a summary that leads here.
-export function RecordsView({ onOpenWork, onOpenRoute, onMarkInList }: Props) {
-  const { t, titleOf } = useI18n();
+export function RecordsView({
+  onOpenWork,
+  onOpenRoute,
+  onOpenCharacter,
+  onOpenPlaces,
+  onMarkInList,
+}: Props) {
+  const { t, titleOf, locale } = useI18n();
   const watched = useWatched();
   const progress = useMemo(() => progressOf(watched), [watched]);
   const next = RECOMMENDED[journeyIndex(watched)];
   // Marked in order, so the newest is last; shown newest first.
   const seen = [...watched].reverse().flatMap((id) => WORK_BY_ID.get(id) ?? []);
   const none = progress.works.watched === 0;
+  // Everyone met in what's watched, the most widely seen first.
+  const met = useMemo(
+    () =>
+      [...metCharacters(watched)]
+        .flatMap((id) => CHARACTER_BY_ID.get(id) ?? [])
+        .sort((a, b) => worksCount(b.id) - worksCount(a.id)),
+    [watched],
+  );
+  const visited = useMemo(() => visitedPlaces(watched), [watched]);
 
   return (
     <main
@@ -150,6 +177,79 @@ export function RecordsView({ onOpenWork, onOpenRoute, onMarkInList }: Props) {
         <m.section variants={ITEM}>
           <ProgressBreakdown progress={progress} />
         </m.section>
+
+        {met.length > 0 && (
+          <m.section variants={ITEM} aria-labelledby="records-met">
+            <Heading id="records-met" icon={Users}>
+              {t.recordsMet(met.length, CHARACTERS.length)}
+            </Heading>
+            <ul className="flex flex-wrap items-center gap-2">
+              {met.slice(0, FACES).map((character) => {
+                const name = locale === "ja" ? character.nameJa : character.name;
+                return (
+                  <li key={character.id}>
+                    <button
+                      type="button"
+                      onClick={() => onOpenCharacter(character.id)}
+                      title={name}
+                      aria-label={name}
+                      className={cn(
+                        "block size-11 overflow-hidden rounded-full ring-1 ring-marquee/40 transition hover:ring-2 hover:ring-marquee",
+                        FOCUS,
+                      )}
+                    >
+                      <Portrait character={character} className="size-full" />
+                    </button>
+                  </li>
+                );
+              })}
+              {met.length > FACES && (
+                <li className="pl-1 font-mono text-xs text-muted-foreground tabular-nums">
+                  +{met.length - FACES}
+                </li>
+              )}
+            </ul>
+          </m.section>
+        )}
+
+        {visited.earth.length + visited.space > 0 && (
+          <m.section variants={ITEM} aria-labelledby="records-visited">
+            <Heading id="records-visited" icon={MapPin}>
+              {t.recordsVisited(visited.earth.length + visited.space)}
+            </Heading>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {visited.earth.slice(0, PLACE_CHIPS).map((spot) => (
+                <span
+                  key={spot.key}
+                  className="rounded-full border border-tint/15 bg-tint/5 px-2.5 py-1 text-xs"
+                >
+                  {placeLabel(spot, locale === "ja")}
+                </span>
+              ))}
+              {visited.earth.length > PLACE_CHIPS && (
+                <span className="px-1 font-mono text-xs text-muted-foreground tabular-nums">
+                  +{visited.earth.length - PLACE_CHIPS}
+                </span>
+              )}
+              {visited.space > 0 && (
+                <span className="px-1 text-xs text-muted-foreground">
+                  {t.recordsInSpace(visited.space)}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={onOpenPlaces}
+                className={cn(
+                  "ml-auto inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs text-marquee transition-colors hover:bg-marquee/10",
+                  FOCUS,
+                )}
+              >
+                {t.recordsOnGlobe}
+                <ChevronRight className="size-3.5" aria-hidden />
+              </button>
+            </div>
+          </m.section>
+        )}
 
         <m.section variants={ITEM} aria-labelledby="records-routes">
           <Heading id="records-routes" icon={RouteIcon}>
