@@ -194,12 +194,15 @@ export function Globe({
   onPin,
   size,
   still = false,
+  interactive = true,
 }: {
   pins: Pin[];
   target: GlobeView;
-  onPin: (key: string) => void;
+  onPin?: (key: string) => void;
   size: number;
   still?: boolean;
+  // Off, it's a picture: no dragging, and its pins are marks, not buttons.
+  interactive?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pinsRef = useRef<HTMLDivElement>(null);
@@ -370,12 +373,14 @@ export function Globe({
     <div
       // In the hologram's cyan, for the instruments round it and the pins.
       className={cn(
-        "relative cursor-grab touch-none text-marquee transition-opacity duration-700 select-none active:cursor-grabbing",
+        "relative text-marquee transition-opacity duration-700 select-none",
+        interactive ? "cursor-grab touch-none active:cursor-grabbing" : "pointer-events-none",
         drawn ? "opacity-100" : "opacity-0",
       )}
       style={{ width: size, height: size }}
+      aria-hidden={interactive ? undefined : true}
       onPointerDown={(event) => {
-        if ((event.target as HTMLElement).closest("button")) return;
+        if (!interactive || (event.target as HTMLElement).closest("button")) return;
         event.currentTarget.setPointerCapture(event.pointerId);
         drag.current = { x: event.clientX, y: event.clientY, from: { ...facing.current } };
       }}
@@ -404,9 +409,11 @@ export function Globe({
             type="button"
             data-lat={pin.lat}
             data-lon={pin.lon}
-            onClick={() => onPin(pin.key)}
+            onClick={() => onPin?.(pin.key)}
+            disabled={!interactive}
+            tabIndex={interactive ? undefined : -1}
             aria-label={pin.label}
-            title={pin.label}
+            title={interactive ? pin.label : undefined}
             className={cn(
               "group pointer-events-auto absolute top-0 left-0 -mt-3 -ml-3 flex size-6 items-center justify-center rounded-full text-marquee transition-opacity focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none",
               pin.dim && "opacity-40",

@@ -112,6 +112,11 @@ const en = {
   homeRecent: "Recently watched",
   homeRecentNone: "Works you mark watched show up here.",
   homeOnMap: "See on the map",
+  // Home's map and globe show what they do on their own, a work or a place
+  // at a time.
+  homeMapShows: (title: string) => `What ${title} builds on and leads into`,
+  homeGlobeShows: (place: string, n: number) =>
+    `${place}: where ${n} ${n === 1 ? "work is" : "works are"} set`,
   homeMarkMany: "Mark several",
   homeBuildsOn: "Builds on",
   homeStandalone: "Stands on its own: nothing to watch first.",
@@ -379,6 +384,8 @@ const ja: Messages = {
   homeRecent: "最近観た作品",
   homeRecentNone: "観た作品を記録するとここに並びます。",
   homeOnMap: "マップで見る",
+  homeMapShows: (title) => `「${title}」の前後につながる作品`,
+  homeGlobeShows: (place, n) => `${place}：${n}作品の舞台`,
   homeMarkMany: "まとめて記録",
   homeBuildsOn: "前提になる作品",
   homeStandalone: "前提なしで楽しめます。",

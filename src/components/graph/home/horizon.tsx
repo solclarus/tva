@@ -1,36 +1,38 @@
 // The places' globe at the foot of home.
 
-import { ChevronRight, Earth, X } from "lucide-react";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { ChevronRight, Earth, MapPin } from "lucide-react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 
 import { placeLabel, SPOTS } from "@/data/locations";
 import { holdBoot } from "@/lib/boot";
-import { WORK_BY_ID } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
+import { useCycle } from "@/lib/use-cycle";
 import { useNear } from "@/lib/use-near";
 import { useSize } from "@/lib/use-size";
 import { cn } from "@/lib/utils";
 
-import { Poster } from "../poster";
 import { FOCUS } from "./shared";
 
 // The globe and its map of the world load only when home is shown.
 const HomeGlobe = lazy(() => import("./home-globe"));
 
+// What the globe shows, one after another: the places most works are set
+// in, a real one and a made-up one among them.
+const SHOWN = [...SPOTS].sort((a, b) => b.works.length - a.works.length).slice(0, 6);
+const SHOW_MS = 4200;
+
 // The places' globe rising at the foot of the middle like a horizon, only
-// most of it above the edge; a computer's alone. It turns to the
-// open card's work. A pin lists the works set there, each opening its
-// card; the label opens the places.
+// most of it above the edge; a computer's alone. A picture, not a control:
+// it turns to one busy place after another, named underneath, and to the
+// open card's work while there is one. The label opens the places.
 export function Horizon({
   selectedId,
   onOpenPlaces,
-  onOpenWork,
 }: {
   selectedId: string | null;
   onOpenPlaces: () => void;
-  onOpenWork: (id: string) => void;
 }) {
-  const { t, titleOf, locale } = useI18n();
+  const { t, locale } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const { width } = useSize(ref);
   // The globe's libraries are the heaviest on home: they load only once
@@ -46,8 +48,8 @@ export function Horizon({
     release.current = holdBoot();
   }, [shown]);
   useEffect(() => () => release.current?.(), []);
-  const [picked, setPicked] = useState<string | null>(null);
-  const spot = SPOTS.find((s) => s.key === picked);
+  const index = useCycle(SHOWN.length, SHOW_MS, shown && selectedId === null);
+  const spot = selectedId === null ? SHOWN[index] : undefined;
   return (
     <div
       ref={ref}
@@ -55,62 +57,26 @@ export function Horizon({
       className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-[42%] justify-center overflow-hidden lg:flex"
     >
       {shown && (
-        <div
-          className="pointer-events-auto absolute bottom-0 translate-y-[22%]"
-          style={{ width: size, height: size }}
-        >
+        <div className="absolute bottom-0 translate-y-[22%]" style={{ width: size, height: size }}>
           <Suspense fallback={null}>
             <HomeGlobe
               size={size}
               selectedId={selectedId}
-              picked={picked}
-              onPick={(key) => setPicked(key === picked ? null : key)}
+              showing={spot?.key ?? null}
               onReady={() => release.current?.()}
             />
           </Suspense>
         </div>
       )}
       {spot && (
-        <div className="pointer-events-auto absolute top-2 left-1/2 z-10 flex w-64 -translate-x-1/2 flex-col gap-1.5 rounded-item hud-glass p-2.5">
-          <div className="flex items-center gap-1.5 text-xs">
-            <Earth className="size-3.5 text-marquee" aria-hidden />
-            <span className="min-w-0 flex-1 truncate font-medium">
-              {placeLabel(spot, locale === "ja")}
-            </span>
-            <button
-              type="button"
-              onClick={() => setPicked(null)}
-              aria-label={t.close}
-              className={cn(
-                "rounded-full p-0.5 text-muted-foreground hover:text-foreground",
-                FOCUS,
-              )}
-            >
-              <X className="size-3.5" aria-hidden />
-            </button>
-          </div>
-          <ul className="flex max-h-36 flex-col overflow-y-auto">
-            {spot.works
-              .flatMap((id) => WORK_BY_ID.get(id) ?? [])
-              .map((work) => (
-                <li key={work.id}>
-                  <button
-                    type="button"
-                    onClick={() => onOpenWork(work.id)}
-                    className={cn(
-                      "flex w-full items-center gap-2 rounded-item p-1  text-left text-xs hover:bg-tint/8",
-                      FOCUS,
-                    )}
-                  >
-                    <span className="relative h-7 w-5 shrink-0 overflow-hidden rounded-item">
-                      <Poster work={work} compact />
-                    </span>
-                    <span className="truncate">{titleOf(work)}</span>
-                  </button>
-                </li>
-              ))}
-          </ul>
-        </div>
+        // Keyed, so each place fades in as the globe turns to it.
+        <p
+          key={spot.key}
+          className="absolute top-2 left-1/2 z-10 flex -translate-x-1/2 animate-in items-center gap-1.5 rounded-full bg-background/60 px-3 py-1 text-xs whitespace-nowrap text-muted-foreground backdrop-blur fade-in"
+        >
+          <MapPin className="size-3.5 text-marquee" aria-hidden />
+          {t.homeGlobeShows(placeLabel(spot, locale === "ja"), spot.works.length)}
+        </p>
       )}
       <button
         type="button"

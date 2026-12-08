@@ -11,6 +11,7 @@ import { canvasSize, computeLayout, pointToPx } from "@/lib/graph/layout";
 import { graphForView } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
 import { motionMs } from "@/lib/motion";
+import { useCycle } from "@/lib/use-cycle";
 import { useSize } from "@/lib/use-size";
 import { cn } from "@/lib/utils";
 
@@ -43,31 +44,41 @@ const MAP_MASK = {
   WebkitMaskComposite: "source-in",
 } as const;
 
+// What the map shows on its own, one after another: the works the most
+// lines meet, in the order they come, each lit with what's before and
+// after it.
+const SHOW_MS = 3600;
+
 export function MiniMap({
   watched,
   selectedId,
-  onOpen,
 }: {
   watched: ReadonlySet<string>;
   selectedId: string | null;
-  onOpen: (id: string) => void;
 }) {
-  const { titleOf } = useI18n();
+  const { t, titleOf } = useI18n();
   const { graph, layout, canvas } = useMemo(() => mapLayout(), []);
+  const shows = useMemo(() => {
+    const degree = (id: string) =>
+      (graph.incoming.get(id)?.length ?? 0) + (graph.outgoing.get(id)?.length ?? 0);
+    return graph.works
+      .filter((w) => layout.positions.has(w.id))
+      .sort((a, b) => degree(b.id) - degree(a.id))
+      .slice(0, 8)
+      .sort((a, b) => layout.positions.get(a.id)!.y - layout.positions.get(b.id)!.y);
+  }, [graph, layout]);
+  const index = useCycle(shows.length, SHOW_MS, selectedId === null);
+  const showing = selectedId === null ? shows[index] : undefined;
+  // The open card's work, or else the one being shown.
+  const focusId = selectedId ?? showing?.id ?? null;
   const ref = useRef<HTMLDivElement>(null);
   const size = useSize(ref);
   const transform = useRef<ReactZoomPanPinchRef | null>(null);
   const related = new Set(
-    selectedId
-      ? [
-          selectedId,
-          ...(graph.incoming.get(selectedId) ?? []),
-          ...(graph.outgoing.get(selectedId) ?? []),
-        ]
+    focusId
+      ? [focusId, ...(graph.incoming.get(focusId) ?? []), ...(graph.outgoing.get(focusId) ?? [])]
       : [],
   );
-  // Where a press began: a drag that ends on a poster doesn't open it.
-  const pressed = useRef({ x: 0, y: 0 });
   const { width: w, height: h } = layout.metrics.node;
   const at = (id: string) => {
     const point = layout.positions.get(id);
@@ -76,12 +87,20 @@ export function MiniMap({
   const opening = (AVENGERS && at(AVENGERS.id)) || { x: canvas.width / 2, y: canvas.height / 2 };
   useEffect(() => {
     const ref = transform.current;
-    const point = selectedId ? layout.positions.get(selectedId) : undefined;
+    const point = focusId ? layout.positions.get(focusId) : undefined;
     if (!ref || !point || size.width === 0) return;
     const { x, y } = pointToPx(point, canvas);
     const { scale } = ref.instance.state;
-    ref.setTransform(size.width / 2 - x * scale, size.height / 2 - y * scale, scale, motionMs(450));
-  }, [selectedId, layout, canvas, size.width, size.height]);
+    // Drifting from one shown work to the next is slower than following a card.
+    const ms = motionMs(selectedId ? 450 : 1100);
+    ref.setTransform(
+      size.width / 2 - x * scale,
+      size.height / 2 - y * scale,
+      scale,
+      ms,
+      "easeInOutCubic",
+    );
+  }, [focusId, selectedId, layout, canvas, size.width, size.height]);
   const works = graph.works.flatMap((work) => {
     const p = at(work.id);
     return p ? [{ work, ...p }] : [];
@@ -93,101 +112,104 @@ export function MiniMap({
   });
 
   return (
-    <div
-      ref={ref}
-      style={MAP_MASK}
-      onPointerDownCapture={(event) => {
-        pressed.current = { x: event.clientX, y: event.clientY };
-      }}
-      // A computer's alone: on a phone the bar's Works shows the map.
-      className="absolute -inset-x-6 top-10 bottom-[36%] hidden cursor-grab touch-none active:cursor-grabbing lg:block xl:-inset-x-8"
-    >
-      {size.width > 0 && (
-        <TransformWrapper
-          minScale={0.15}
-          maxScale={1.2}
-          initialScale={MAP_SCALE}
-          onInit={(ref) => {
-            transform.current = ref;
-          }}
-          initialPositionX={size.width / 2 - opening.x * MAP_SCALE}
-          initialPositionY={size.height * MAP_FOCUS_Y - opening.y * MAP_SCALE}
-          limitToBounds={false}
-          centerOnInit={false}
-          doubleClick={{ disabled: true }}
-          wheel={{ step: 0.04 }}
-        >
-          <TransformComponent wrapperClass="!size-full" contentClass="!items-start">
-            <div className="relative" style={{ width: canvas.width, height: canvas.height }}>
-              <svg
-                width={canvas.width}
-                height={canvas.height}
-                aria-hidden
-                className="pointer-events-none absolute inset-0 text-foreground"
-              >
-                {edges.map(({ fromId, toId, from, to, kind }) => {
-                  const lit = selectedId !== null && (fromId === selectedId || toId === selectedId);
-                  const seen = watched.has(fromId) && watched.has(toId);
-                  const y1 = from.y + h / 2;
-                  const y2 = to.y - h / 2;
-                  const mid = (y1 + y2) / 2;
+    <>
+      <div
+        ref={ref}
+        style={MAP_MASK}
+        // A picture of the map, not the map: it moves on its own and takes
+        // no pointer (See on the map opens the real one). A computer's
+        // alone: on a phone the bar's Works shows the map.
+        aria-hidden
+        className="pointer-events-none absolute -inset-x-6 top-10 bottom-[36%] hidden lg:block xl:-inset-x-8"
+      >
+        {size.width > 0 && (
+          <TransformWrapper
+            minScale={0.15}
+            maxScale={1.2}
+            initialScale={MAP_SCALE}
+            onInit={(ref) => {
+              transform.current = ref;
+            }}
+            initialPositionX={size.width / 2 - opening.x * MAP_SCALE}
+            initialPositionY={size.height * MAP_FOCUS_Y - opening.y * MAP_SCALE}
+            limitToBounds={false}
+            centerOnInit={false}
+            panning={{ disabled: true }}
+            wheel={{ disabled: true }}
+            pinch={{ disabled: true }}
+            doubleClick={{ disabled: true }}
+          >
+            <TransformComponent wrapperClass="!size-full" contentClass="!items-start">
+              <div className="relative" style={{ width: canvas.width, height: canvas.height }}>
+                <svg
+                  width={canvas.width}
+                  height={canvas.height}
+                  className="absolute inset-0 text-foreground"
+                >
+                  {edges.map(({ fromId, toId, from, to, kind }) => {
+                    const lit = focusId !== null && (fromId === focusId || toId === focusId);
+                    const seen = watched.has(fromId) && watched.has(toId);
+                    const y1 = from.y + h / 2;
+                    const y2 = to.y - h / 2;
+                    const mid = (y1 + y2) / 2;
+                    return (
+                      <path
+                        key={`${fromId}-${toId}`}
+                        d={
+                          y2 > y1
+                            ? `M${from.x} ${y1}V${mid}H${to.x}V${y2}`
+                            : `M${from.x} ${y1}L${to.x} ${y2}`
+                        }
+                        fill="none"
+                        stroke={lit ? "var(--ember)" : seen ? "var(--marquee)" : "currentColor"}
+                        strokeOpacity={lit ? 0.95 : seen ? 0.6 : 0.16}
+                        strokeWidth={lit ? 4 : 2.5}
+                        strokeDasharray={kind === "reference" ? "8 8" : undefined}
+                        className="transition-[stroke,stroke-opacity,stroke-width] duration-500"
+                      />
+                    );
+                  })}
+                </svg>
+                {works.map(({ work, x, y }) => {
+                  const seen = watched.has(work.id);
+                  const focused = work.id === focusId;
+                  const near = related.has(work.id);
                   return (
-                    <path
-                      key={`${fromId}-${toId}`}
-                      d={
-                        y2 > y1
-                          ? `M${from.x} ${y1}V${mid}H${to.x}V${y2}`
-                          : `M${from.x} ${y1}L${to.x} ${y2}`
-                      }
-                      fill="none"
-                      stroke={lit || seen ? "var(--marquee)" : "currentColor"}
-                      strokeOpacity={lit ? 0.95 : seen ? 0.6 : 0.16}
-                      strokeWidth={lit ? 4 : 2.5}
-                      strokeDasharray={kind === "reference" ? "8 8" : undefined}
-                    />
+                    <div
+                      key={work.id}
+                      className={cn(
+                        "absolute overflow-hidden rounded-md ring-1 transition-[opacity,box-shadow] duration-500",
+                        focused
+                          ? "opacity-100 shadow-[0_0_24px_var(--marquee)] ring-4 ring-marquee"
+                          : near
+                            ? "opacity-100 ring-2 ring-marquee"
+                            : focusId
+                              ? "opacity-25 ring-tint/15"
+                              : seen
+                                ? "opacity-100 ring-2 ring-marquee/70"
+                                : "opacity-40 ring-tint/20",
+                      )}
+                      style={{ left: x - w / 2, top: y - h / 2, width: w, height: h }}
+                    >
+                      <Poster work={work} compact />
+                    </div>
                   );
                 })}
-              </svg>
-              {works.map(({ work, x, y }) => {
-                const seen = watched.has(work.id);
-                const picked = work.id === selectedId;
-                const near = related.has(work.id);
-                return (
-                  <button
-                    key={work.id}
-                    type="button"
-                    tabIndex={-1}
-                    aria-label={titleOf(work)}
-                    title={titleOf(work)}
-                    onClick={(event) => {
-                      const moved = Math.hypot(
-                        event.clientX - pressed.current.x,
-                        event.clientY - pressed.current.y,
-                      );
-                      if (moved < 6) onOpen(work.id);
-                    }}
-                    className={cn(
-                      "absolute overflow-hidden rounded-md ring-1 transition-[opacity,box-shadow] hover:opacity-100 hover:ring-marquee",
-                      picked
-                        ? "opacity-100 shadow-[0_0_24px_var(--marquee)] ring-4 ring-marquee"
-                        : near
-                          ? "opacity-100 ring-2 ring-marquee"
-                          : selectedId
-                            ? "opacity-25 ring-tint/15"
-                            : seen
-                              ? "opacity-100 ring-2 ring-marquee/70"
-                              : "opacity-40 ring-tint/20",
-                    )}
-                    style={{ left: x - w / 2, top: y - h / 2, width: w, height: h }}
-                  >
-                    <Poster work={work} compact />
-                  </button>
-                );
-              })}
-            </div>
-          </TransformComponent>
-        </TransformWrapper>
+              </div>
+            </TransformComponent>
+          </TransformWrapper>
+        )}
+      </div>
+      {showing && (
+        // What's lit, named; keyed so each fades in with its work.
+        <p
+          key={showing.id}
+          className="pointer-events-none absolute top-16 left-0 z-10 hidden max-w-[60%] animate-in items-center gap-1.5 truncate rounded-full bg-background/60 px-2.5 py-1 text-xs text-muted-foreground backdrop-blur fade-in lg:inline-flex"
+        >
+          <span className="size-1.5 shrink-0 rounded-full bg-marquee shadow-[0_0_6px_var(--marquee)]" />
+          <span className="truncate">{t.homeMapShows(titleOf(showing))}</span>
+        </p>
       )}
-    </div>
+    </>
   );
 }

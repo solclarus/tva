@@ -142,12 +142,8 @@ export function HomeView({
             </div>
             <Rail index={index} watched={watched} />
           </section>
-          <MiniMap watched={watched} selectedId={selectedId} onOpen={onOpenWork} />
-          <Horizon
-            selectedId={selectedId}
-            onOpenPlaces={() => onExplore("places")}
-            onOpenWork={onOpenWork}
-          />
+          <MiniMap watched={watched} selectedId={selectedId} />
+          <Horizon selectedId={selectedId} onOpenPlaces={() => onExplore("places")} />
           <button
             type="button"
             onClick={() => onExplore("map", "recommended")}

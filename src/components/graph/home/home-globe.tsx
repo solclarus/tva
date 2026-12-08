@@ -12,21 +12,19 @@ const HOME = middleOf(SPOTS);
 // the part that's seen rather than under the edge.
 const TILT = 28;
 
-// The places' globe on the home dashboard: every place a pin, turning
-// slowly. With a work's card open it turns to that work's places, marked,
-// and holds still; a picked pin is marked too. A pin is handed back by its
-// key.
+// The places' globe on the home dashboard, a picture rather than a
+// control: it turns to `showing` (a place, one after another) and holds,
+// its pin named. With a work's card open it turns to that work's places,
+// marked, instead.
 export default function HomeGlobe({
   size,
   selectedId,
-  picked,
-  onPick,
+  showing,
   onReady,
 }: {
   size: number;
   selectedId: string | null;
-  picked: string | null;
-  onPick: (key: string) => void;
+  showing: string | null;
   // Once its first frame is painted.
   onReady?: () => void;
 }) {
@@ -44,8 +42,8 @@ export default function HomeGlobe({
     () => new Set(own?.map((p) => `${p.lat},${p.lon},${p.name}`) ?? []),
     [own],
   );
-  const pickedSpot = SPOTS.find((s) => s.key === picked);
-  const facing: GlobeView = pickedSpot ?? (own ? middleOf(own) : HOME);
+  const shown = own ? undefined : SPOTS.find((s) => s.key === showing);
+  const facing: GlobeView = own ? middleOf(own) : (shown ?? HOME);
   const target = useMemo(
     () => ({ lat: Math.max(-60, facing.lat - TILT), lon: facing.lon }),
     [facing.lat, facing.lon],
@@ -56,8 +54,8 @@ export default function HomeGlobe({
     lon: s.lon,
     label: placeLabel(s, locale === "ja"),
     fictional: s.fictional,
-    emphasis: ownKeys.has(s.key) || s.key === picked,
-    dim: ownKeys.size > 0 && !ownKeys.has(s.key) && s.key !== picked,
+    emphasis: ownKeys.has(s.key) || s.key === shown?.key,
+    dim: ownKeys.size > 0 && !ownKeys.has(s.key),
   }));
-  return <Globe pins={pins} target={target} size={size} onPin={onPick} still={!!own} />;
+  return <Globe pins={pins} target={target} size={size} still interactive={false} />;
 }

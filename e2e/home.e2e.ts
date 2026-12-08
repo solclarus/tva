@@ -12,22 +12,28 @@ test("the bare address opens home, and a work opens its card right there", async
   await expect(page).toHaveURL(/view=home/);
 });
 
-test("a poster on home's map opens its card, and the map moves about", async ({ page }) => {
+test("home's map and globe are pictures: they name what they show, and their links open the views", async ({
+  page,
+}) => {
   await page.goto("./");
   const home = page.getByRole("main", { name: "Home" });
-  const poster = home.locator('button[tabindex="-1"][title="Iron Man 2"]');
-  await poster.click();
-  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText("Iron Man 2");
-  await expect(home).toBeVisible();
-  await page.keyboard.press("Escape");
+  // Nothing on them to press: the map's posters and the globe's pins are marks.
+  await expect(home.locator('[aria-hidden="true"] button:not([disabled])')).toHaveCount(0);
+  await expect(home.getByText(/^What .+ builds on and leads into$/)).toBeVisible();
+  await expect(home.getByText(/: where \d+ works? (is|are) set$/)).toBeVisible();
+  await home.getByRole("button", { name: "See on the map" }).click();
+  await expect(page).toHaveURL(/view=map/);
+});
 
-  // Dragging pans it (it may coast on a little after).
-  const before = await poster.boundingBox();
-  await page.mouse.move(before!.x + 200, before!.y + 60);
-  await page.mouse.down();
-  await page.mouse.move(before!.x + 120, before!.y + 20, { steps: 6 });
-  await page.mouse.up();
-  await expect.poll(async () => (await poster.boundingBox())!.x).toBeLessThan(before!.x - 40);
+test.describe("with motion", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  test("home's map moves on to another work by itself", async ({ page }) => {
+    await page.goto("./");
+    const shown = page.getByRole("main", { name: "Home" }).getByText(/builds on and leads into$/);
+    const first = await shown.textContent();
+    await expect.poll(() => shown.textContent(), { timeout: 10_000 }).not.toBe(first);
+  });
 });
 
 test("on a computer, home fits the screen without scrolling", async ({ page }) => {

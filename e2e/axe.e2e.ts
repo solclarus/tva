@@ -75,9 +75,10 @@ test("home, and home with a work's card", async ({ page }) => {
   expect(await violations(page)).toEqual([]);
   await page
     .getByRole("main", { name: "Home" })
-    .locator('button[tabindex="-1"][title="Iron Man 2"]')
+    .getByRole("button", { name: "Open", exact: true })
+    .first()
     .click();
-  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText("Iron Man 2");
+  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText("Iron Man");
   await page.waitForTimeout(800);
   expect(await violations(page)).toEqual([]);
 });
