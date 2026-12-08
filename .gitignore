@@ -16,6 +16,8 @@
 !.env.example
 
 # playwright
+# The Playwright MCP browser's screenshots and logs, taken while working.
+/.playwright-mcp
 /test-results
 /playwright-report
 .claude/worktrees
