@@ -16,6 +16,7 @@ import { Globe, middleOf, type GlobeView } from "./globe";
 import { Hint } from "./hint";
 import { Logo } from "./logo";
 import { Poster } from "./poster";
+import { PRESSED, SIDE, SIDE_ROW, SideList } from "./side-list";
 import { SpaceMap } from "./space-map";
 import { WorkRow } from "./work-row";
 
@@ -37,9 +38,6 @@ const SPACE_INDEX = BY_WORKS(SPACE.filter((s) => s.key !== EARTH));
 const PLACED_WORKS = [...new Set([...Object.keys(PLACES), ...SPACE.flatMap((s) => s.works)])]
   .flatMap((id) => WORK_BY_ID.get(id) ?? [])
   .sort((a, b) => a.releaseDate.localeCompare(b.releaseDate));
-
-// Each side list's width: narrower between the sidebar and the top bar.
-const SIDE = { lg: 240, xl: 288 };
 
 export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
   const { t, titleOf, locale } = useI18n();
@@ -375,57 +373,5 @@ function Thumb({ work, poster, logo }: { work: WorkNode; poster: string; logo: s
     >
       {art === "logo" ? <Logo work={work} /> : <Poster work={work} compact />}
     </span>
-  );
-}
-
-// A list row that's picked: lit, as the globe turns to it.
-const PRESSED =
-  "aria-pressed:bg-marquee/10 aria-pressed:font-medium aria-pressed:ring-1 aria-pressed:ring-marquee/40";
-
-const SIDE_ROW =
-  "flex w-full items-center gap-2 rounded-item px-1.5 py-1 text-left text-xs transition-colors hover:bg-tint/8 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none";
-
-function SideList({
-  side,
-  width,
-  wider = false,
-  label,
-  icon,
-  listLabel,
-  listRef,
-  children,
-}: {
-  side: "left" | "right";
-  width: number;
-  wider?: boolean;
-  label: string;
-  icon: React.ReactNode;
-  listLabel?: string;
-  listRef?: React.Ref<HTMLOListElement>;
-  children: React.ReactNode;
-}) {
-  return (
-    <section
-      aria-label={label}
-      style={{ width }}
-      className={cn(
-        "absolute bottom-6 z-20 flex flex-col gap-2 rounded-surface hud-glass p-3",
-        // Below the top bar where it lines the top (xl); else from the top.
-        side === "left" ? "left-6" : wider ? "right-6" : "right-28",
-        wider ? "top-24" : "top-6",
-      )}
-    >
-      <h2 className="flex items-center gap-2 text-xs font-medium">
-        {icon}
-        <span className="min-w-0 truncate">{label}</span>
-      </h2>
-      <ol
-        ref={listRef}
-        aria-label={listLabel ?? label}
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
-      >
-        {children}
-      </ol>
-    </section>
   );
 }

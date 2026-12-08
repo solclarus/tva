@@ -62,6 +62,30 @@ test("the characters view shows who lives on which Earth, and opens their cards"
   await expect(page).toHaveURL(/view=characters/);
 });
 
+test("on a computer the characters view lists everyone and every Earth beside it", async ({
+  page,
+}) => {
+  await page.goto("./?view=characters");
+  const earths = page.getByRole("region", { name: "Every Earth, most people first" });
+  const fox = earths.getByRole("button", { name: /^Earth-10005/ });
+  await fox.click();
+  await expect(fox).toHaveAttribute("aria-pressed", "true");
+  // A face in an Earth's row opens that card.
+  await earths
+    .getByRole("list", { name: "The people of Earth-10005" })
+    .getByRole("button")
+    .first()
+    .click();
+  await expect(page.locator("[data-slot=detail-title]")).toBeVisible();
+  // The list of everyone opens a card too, and steps aside for it.
+  await page.goto("./?view=characters");
+  await page
+    .getByRole("region", { name: /^Characters, most works first/ })
+    .getByRole("button", { name: /^Nick Fury/ })
+    .click();
+  await expect(page.locator("[data-slot=detail-title]")).toHaveText(/Nick Fury/);
+});
+
 test("the characters view opens on the MCU's Earth, zooms, and fits the whole", async ({
   page,
 }) => {
