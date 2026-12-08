@@ -32,6 +32,7 @@ interface Props {
   onMediaChange: (media: MediaFilter) => void;
   grouping: Grouping;
   onVisibleGroupsChange: (visible: Set<string>) => void;
+  onPhasesChange: (phases: ReadonlySet<number>) => void;
   onGroupByChange: (by: GroupBy) => void;
 }
 
@@ -49,6 +50,7 @@ export function CommandBar({
   onMediaChange,
   grouping,
   onVisibleGroupsChange,
+  onPhasesChange,
   onGroupByChange,
 }: Props) {
   const { t } = useI18n();
@@ -87,6 +89,7 @@ export function CommandBar({
       onMediaChange={onMediaChange}
       grouping={grouping}
       onVisibleChange={onVisibleGroupsChange}
+      onPhasesChange={onPhasesChange}
       onGroupByChange={onGroupByChange}
       side={wide ? "left" : "top"}
       label={label}
@@ -142,6 +145,7 @@ export function CommandBar({
             onMediaChange={onMediaChange}
             grouping={grouping}
             onVisibleChange={onVisibleGroupsChange}
+            onPhasesChange={onPhasesChange}
             onGroupByChange={onGroupByChange}
           />
         </FabBar>

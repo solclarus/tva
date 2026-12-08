@@ -6,6 +6,8 @@ import {
   GROUPS,
   groupKeyOf,
   isGroupKey,
+  listPhaseOf,
+  PHASES,
   type GroupBy,
 } from "@/lib/graph/groups";
 import type { ViewMode } from "@/lib/graph/layout";
@@ -18,6 +20,8 @@ export interface UrlState {
   selectedId: string | null;
   groupBy: GroupBy;
   visibleGroups: Set<string>;
+  // The MCU phases shown (`phase=1,2,3`); unset, every one.
+  phases?: ReadonlySet<number>;
   media: MediaFilter;
   // Which screen; null leaves it to the link: the home dashboard for the
   // bare address, else the device's (a list on phones, the map elsewhere).
@@ -85,6 +89,10 @@ export function parseUrlState(search: string): UrlState {
   const visibleGroups = new Set(shown.length > 0 ? shown : DEFAULT_VISIBLE_GROUPS[groupBy]);
   // A linked work must be on the map.
   if (selected) visibleGroups.add(groupKeyOf(selected, groupBy));
+  const listed = (params.get("phase") ?? "").split(",").map(Number);
+  const phases = new Set(PHASES.filter((p) => listed.includes(p)));
+  const selectedPhase = selected && listPhaseOf(selected);
+  if (selectedPhase !== undefined && phases.size > 0) phases.add(selectedPhase);
   const media = withMedium(parseMedia(params.get("media")), selected && mediumOf(selected));
 
   return {
@@ -92,6 +100,7 @@ export function parseUrlState(search: string): UrlState {
     selectedId: selected?.id ?? null,
     groupBy,
     visibleGroups,
+    phases: phases.size > 0 && phases.size < PHASES.length ? phases : undefined,
     media,
     // `list=progress`, from when the progress was a card, opens its page.
     display:
@@ -122,6 +131,9 @@ export function serializeUrlState(state: UrlState): string {
 
   if (state.groupBy !== DEFAULT_URL_STATE.groupBy) params.set("group", state.groupBy);
   if (state.media.length < MEDIA.length) params.set("media", state.media.join(","));
+  if (state.phases && state.phases.size < PHASES.length) {
+    params.set("phase", [...state.phases].sort((a, b) => a - b).join(","));
+  }
 
   const keys = GROUPS[state.groupBy].map((group) => group.key);
   const shown = keys.filter((key) => state.visibleGroups.has(key));

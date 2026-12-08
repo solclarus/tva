@@ -35,6 +35,7 @@ export function ViewMenu({
   onMediaChange,
   grouping,
   onVisibleChange,
+  onPhasesChange,
   onGroupByChange,
   side,
   label,
@@ -115,6 +116,7 @@ export function ViewMenu({
               onMediaChange={onMediaChange}
               grouping={grouping}
               onVisibleChange={onVisibleChange}
+              onPhasesChange={onPhasesChange}
               onGroupByChange={onGroupByChange}
             />
           </>

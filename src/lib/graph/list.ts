@@ -1,9 +1,10 @@
-import { WORKS, type WorkNode } from "@/data/works";
+import type { WorkNode } from "@/data/works";
 
 import {
   groupKeyOf,
   GROUPS,
   isWorkVisible,
+  listPhaseOf,
   PHASE_GROUP,
   type GroupBy,
   type Grouping,
@@ -17,17 +18,6 @@ export type ListSection =
 
 // Which run of a recommended list a work falls in: its MCU phase, else its
 // franchise.
-// A work's phase in the list. The MCU's works with none of their own (the
-// One-Shots) go in the phase running when they came out, so the MCU reads
-// phase by phase with nothing of its own between.
-const PHASED = WORKS.filter((w) => w.franchise === "mcu" && w.phase !== undefined).sort((a, b) =>
-  a.releaseDate.localeCompare(b.releaseDate),
-);
-export function listPhaseOf(work: WorkNode): number | undefined {
-  if (work.phase !== undefined || work.franchise !== "mcu") return work.phase;
-  return PHASED.filter((w) => w.releaseDate <= work.releaseDate).at(-1)?.phase;
-}
-
 export const runKey = (work: WorkNode) => {
   const phase = listPhaseOf(work);
   return phase !== undefined ? `phase:${phase}` : `franchise:${work.franchise}`;
@@ -75,3 +65,5 @@ export function listSections(mode: ViewMode, grouping: Grouping, graph: WorkGrap
   }
   return sections;
 }
+
+export { listPhaseOf };

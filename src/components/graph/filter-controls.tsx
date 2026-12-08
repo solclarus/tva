@@ -4,7 +4,7 @@ import { Earth, Library } from "lucide-react";
 import { useRef } from "react";
 
 import { MEDIA, type Medium } from "@/data/works";
-import { GROUPS, type GroupBy, type Grouping } from "@/lib/graph/groups";
+import { GROUPS, PHASE_GROUP, PHASES, type GroupBy, type Grouping } from "@/lib/graph/groups";
 import type { MediaFilter } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -227,12 +227,14 @@ export function FilterSection({
   onMediaChange,
   grouping,
   onVisibleChange,
+  onPhasesChange,
   onGroupByChange,
 }: {
   media: MediaFilter;
   onMediaChange: (media: MediaFilter) => void;
   grouping: Grouping;
   onVisibleChange: (visible: Set<string>) => void;
+  onPhasesChange: (phases: ReadonlySet<number>) => void;
   onGroupByChange: (by: GroupBy) => void;
 }) {
   const { t } = useI18n();
@@ -249,6 +251,9 @@ export function FilterSection({
         ]}
       />
       <GroupChips grouping={grouping} onVisibleChange={onVisibleChange} />
+      {grouping.visible.has(PHASE_GROUP[grouping.by]) && (
+        <PhaseChips phases={grouping.phases} onChange={onPhasesChange} />
+      )}
     </Section>
   );
 }
@@ -256,5 +261,65 @@ export function FilterSection({
 export function FilterDot() {
   return (
     <span className="absolute top-0.5 right-0.5 size-2 rounded-full bg-marquee ring-2 ring-card" />
+  );
+}
+
+// The MCU's phases, each on or off, while the MCU is on screen. All on is
+// no filter; the last one on stays.
+function PhaseChips({
+  phases,
+  onChange,
+}: {
+  phases: ReadonlySet<number> | undefined;
+  onChange: (phases: ReadonlySet<number>) => void;
+}) {
+  const { t } = useI18n();
+  const shown = phases ?? new Set(PHASES);
+  const toggle = (phase: number) => {
+    const next = new Set(shown);
+    if (next.has(phase)) next.delete(phase);
+    else next.add(phase);
+    onChange(next);
+  };
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <SectionLabel>
+          {t.mcuPhases}{" "}
+          <span className="tabular-nums">{t.groupsShown(shown.size, PHASES.length)}</span>
+        </SectionLabel>
+        <button
+          type="button"
+          disabled={!phases}
+          aria-label={t.showAllPhases}
+          onClick={() => onChange(new Set(PHASES))}
+          className="rounded-full px-2 py-0.5 text-xs text-marquee hover:bg-tint/5 disabled:pointer-events-none disabled:opacity-40"
+        >
+          {t.showAll}
+        </button>
+      </div>
+      <div className="flex flex-wrap gap-1">
+        {PHASES.map((phase) => {
+          const on = shown.has(phase);
+          return (
+            <button
+              key={phase}
+              type="button"
+              aria-pressed={on}
+              disabled={on && shown.size === 1}
+              onClick={() => toggle(phase)}
+              className={cn(
+                "flex min-h-7 items-center rounded-full border px-2.5 text-xs tabular-nums transition-colors select-none focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none disabled:cursor-default",
+                on
+                  ? "border-tint/15 bg-tint/10 text-foreground hover:bg-tint/15"
+                  : "border-dashed border-tint/15 text-muted-foreground/70 hover:border-tint/30 hover:text-foreground",
+              )}
+            >
+              {t.phase(phase)}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }

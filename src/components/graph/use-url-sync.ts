@@ -14,6 +14,7 @@ export function useUrlSync({
   selectedId,
   groupBy,
   visibleGroups,
+  phases,
   media,
   display,
   listFocus,
@@ -24,7 +25,7 @@ export function useUrlSync({
     // screens leave them out of the address (they're kept for the works).
     const works = display === "map" || display === "list";
     const state = {
-      ...(works ? { mode, groupBy, visibleGroups, media } : DEFAULT_URL_STATE),
+      ...(works ? { mode, groupBy, visibleGroups, phases, media } : DEFAULT_URL_STATE),
       selectedId,
       listFocus,
     };
@@ -38,5 +39,5 @@ export function useUrlSync({
       "",
       new URL(`./${locale}${search}${window.location.hash}`, document.baseURI),
     );
-  }, [mode, selectedId, groupBy, visibleGroups, media, display, listFocus, locale]);
+  }, [mode, selectedId, groupBy, visibleGroups, phases, media, display, listFocus, locale]);
 }

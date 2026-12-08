@@ -203,8 +203,8 @@ test("settings switch with buttons and filter groups with chips", async ({ page 
     "aria-pressed",
     "true",
   );
-  await panel.getByRole("button", { name: "Show all" }).click();
-  await expect(panel.getByRole("button", { name: "Show all" })).toBeDisabled();
+  await panel.getByRole("button", { name: "Show all", exact: true }).click();
+  await expect(panel.getByRole("button", { name: "Show all", exact: true })).toBeDisabled();
   await expect(page).toHaveURL(/show=616%2C/);
 
   await panel.getByRole("button", { name: "Animation", exact: true }).click();
@@ -261,10 +261,10 @@ test("the View panel holds the filters, and the menu how to use", async ({ page 
   await page.goto("./?view=map");
   const panel = page.locator("[data-slot=popover-content]");
   await page.getByRole("button", { name: /^View:/ }).click();
-  await expect(panel.getByRole("button", { name: "Show all" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Show all", exact: true })).toBeVisible();
   // The characters view drops what bears only on works.
   await panel.getByRole("button", { name: "Characters", exact: true }).click();
-  await expect(panel.getByRole("button", { name: "Show all" })).toHaveCount(0);
+  await expect(panel.getByRole("button", { name: "Show all", exact: true })).toHaveCount(0);
   // Back to the works, as they were laid out: the map.
   await panel.getByRole("button", { name: "Works", exact: true }).click();
   await expect(panel.getByRole("group", { name: "Layout" })).toBeVisible();
@@ -351,4 +351,20 @@ test("on the widest screens the View controls line the top", async ({ page }) =>
   await page.getByRole("button", { name: "Series", exact: true }).click();
   await expect(page).toHaveURL(/media=movie%2Canimation/);
   await expect(page.getByRole("button", { name: "Filter (filtered)" })).toBeVisible();
+});
+
+test("the filter shows the MCU phase by phase, and the address keeps it", async ({ page }) => {
+  await page.goto("./?view=list&phase=4");
+  const list = page.getByRole("main");
+  await expect(list.getByRole("heading", { name: "MCU · Phase 4" })).toBeVisible();
+  await expect(list.getByRole("heading", { name: "MCU · Phase 1" })).toHaveCount(0);
+  // A search for a work in a hidden phase brings that phase back.
+  await page.keyboard.press("/");
+  await page.keyboard.type("Iron Man 3");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/phase=2(%2C|,)4/);
+  // Every phase on again is no filter at all.
+  await page.getByRole("button", { name: /^Filter/ }).click();
+  await page.getByRole("button", { name: "Show all phases" }).click();
+  await expect(page).not.toHaveURL(/phase=/);
 });
