@@ -1,4 +1,4 @@
-import { ChevronRight, Earth, Film, MapPin, Orbit, X } from "lucide-react";
+import { Earth, Film, MapPin, Orbit, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { EARTH, PLACES, placeLabel, SPACE, spaceOf, SPOTS } from "@/data/locations";
@@ -198,22 +198,10 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
                 >
                   <Thumb work={work} poster="h-8 w-5.5" logo="h-6 w-11" />
                   <span className="min-w-0 flex-1 truncate">{titleOf(work)}</span>
-                  {!on && (
-                    <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
-                      {work.releaseDate.slice(0, 4)}
-                    </span>
-                  )}
+                  <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
+                    {work.releaseDate.slice(0, 4)}
+                  </span>
                 </button>
-                {on && (
-                  <button
-                    type="button"
-                    onClick={() => onSelect(work.id)}
-                    className="inline-flex h-7 shrink-0 items-center gap-0.5 rounded-full border border-marquee/50 bg-marquee/10 pr-1.5 pl-2.5 text-xs transition-colors hover:bg-marquee/20 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
-                  >
-                    {t.homeOpen}
-                    <ChevronRight className="size-3.5" aria-hidden />
-                  </button>
-                )}
               </li>
             );
           })}
@@ -240,19 +228,24 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
               // The place, and under it its works' posters in a row, so the
               // list says what's set there, not only how many; a poster
               // opens its work.
+              // The whole tile picks the place: its name's button reaches over
+              // it; only a poster, above that, opens its work instead.
               <li
                 key={place.key}
                 data-place={place.key}
                 className={cn(
-                  "flex flex-col gap-1.5 rounded-item py-1.5 transition-colors",
-                  on && "bg-marquee/10 ring-1 ring-marquee/40",
+                  "relative flex flex-col gap-1.5 rounded-item py-1.5 transition-colors has-[>button:hover]:bg-tint/8",
+                  on && "bg-marquee/10 ring-1 ring-marquee/40 hover:bg-marquee/10",
                 )}
               >
                 <button
                   type="button"
                   onClick={() => setPicked(on ? null : place.key)}
                   aria-pressed={on}
-                  className={cn(SIDE_ROW, "py-0.5")}
+                  className={cn(
+                    SIDE_ROW,
+                    "py-0.5 after:absolute after:inset-0 after:rounded-item hover:bg-transparent",
+                  )}
                 >
                   <MapPin
                     className={cn(
@@ -266,7 +259,10 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
                     {t.routeCount(place.works.length)}
                   </span>
                 </button>
-                <ul aria-label={t.worksHere(name)} className="flex items-center gap-1 px-1.5">
+                <ul
+                  aria-label={t.worksHere(name)}
+                  className="relative z-10 flex items-center gap-1 self-start px-1.5"
+                >
                   {place.works.slice(0, POSTERS_PER_PLACE).map((id) => {
                     const work = WORK_BY_ID.get(id)!;
                     return (
