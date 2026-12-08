@@ -162,3 +162,14 @@ test("every screen but home names itself in the link", async ({ page }) => {
   await expect(mark).toHaveAttribute("aria-current", "page");
   await expect(views.getByRole("button", { name: "Home" })).toHaveCount(0);
 });
+
+test("moving to another screen closes the card; the map and the list keep it", async ({ page }) => {
+  await page.goto("./?view=map&work=iron-man");
+  const title = page.locator("[data-slot=detail-title]").first();
+  await expect(title).toHaveText("Iron Man");
+  const views = page.getByRole("group", { name: "Show" });
+  await page.getByRole("group", { name: "Layout" }).getByRole("button", { name: "List" }).click();
+  await expect(title).toHaveText("Iron Man");
+  await views.getByRole("button", { name: "Characters" }).click();
+  await expect(page.locator("[data-slot=detail-title]")).toHaveCount(0);
+});
