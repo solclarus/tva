@@ -511,8 +511,9 @@ function WorkTabs({
             className={cn(
               "size-4 text-muted-foreground transition-transform duration-300",
               open && "rotate-180",
-              // A phone's card fits the named tabs and the eye only without it.
-              labeled && "max-sm:hidden",
+              // A phone's card, and a computer's as narrow as the side
+              // lists, fit the named tabs and the eye only without it.
+              labeled && "max-sm:hidden lg:hidden",
             )}
             aria-hidden
           />
@@ -542,7 +543,7 @@ function WorkTabs({
             className={cn(
               "size-4 text-muted-foreground transition-transform duration-300",
               panel === "cast" && "rotate-180",
-              labeled && "max-sm:hidden",
+              labeled && "max-sm:hidden lg:hidden",
             )}
             aria-hidden
           />

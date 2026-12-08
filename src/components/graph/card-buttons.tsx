@@ -216,7 +216,7 @@ export function ShareWork({ work, before }: { work: WorkNode; before: number }) 
 }
 
 // Marks the card's work as watched, or not: an eye, lit when on, named
-// where the card has room.
+// where the card has room (see below).
 export function WatchedToggle({ work, labeled = false }: { work: WorkNode; labeled?: boolean }) {
   const { t, titleOf } = useI18n();
   const watched = useWatched().has(work.id);
@@ -229,11 +229,17 @@ export function WatchedToggle({ work, labeled = false }: { work: WorkNode; label
       title={t.watched}
       className={cn(
         "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full border border-tint/15 bg-tint/5 text-muted-foreground transition-colors hover:border-tint/25 hover:bg-tint/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-pressed:border-marquee aria-pressed:bg-marquee aria-pressed:text-background",
-        labeled ? "pr-3 pl-2.5 text-sm" : "w-8",
+        // Named where there's room; on a computer's narrow card, the eye
+        // alone beside the named tabs.
+        labeled ? "pr-3 pl-2.5 text-sm lg:w-8 lg:px-0" : "w-8",
       )}
     >
       <Eye className="size-4" strokeWidth={watched ? 2.5 : 2} aria-hidden />
-      {labeled && <span aria-hidden>{t.watched}</span>}
+      {labeled && (
+        <span aria-hidden className="lg:hidden">
+          {t.watched}
+        </span>
+      )}
     </button>
   );
 }
