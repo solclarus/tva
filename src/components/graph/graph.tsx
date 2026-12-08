@@ -61,13 +61,14 @@ import { GroupHoverChip } from "./group-hover-chip";
 import { HomeView } from "./home/home-view";
 import { ListView } from "./list-view";
 import { MapBackdrop } from "./map-backdrop";
+import { MapLegend } from "./map-legend";
 import { TimelineLabels } from "./timeline-labels";
 import { useCard } from "./use-card";
 import { DEVICE_DISPLAY, useDisplay } from "./use-display";
 import { useHoverFocus } from "./use-hover-focus";
 import { useSelectionFit } from "./use-selection-fit";
 import { useUrlSync } from "./use-url-sync";
-import { isWorksDisplay, type DisplayTarget, type WorksDisplay } from "./views";
+import { isWorksDisplay, viewOf, type DisplayTarget, type WorksDisplay } from "./views";
 import { ZoomFab } from "./zoom-fab";
 
 const MIN_ZOOM = 0.2;
@@ -304,12 +305,13 @@ export function Graph() {
     isWorksDisplay(display) ? display : DEVICE_DISPLAY,
   );
   const [listSelecting, setListSelecting] = useState(false);
-  // The card opens where it's asked for, home included, and stays as the
-  // screen behind it changes: moving to another screen is the bar's and
-  // the views' own links' alone.
+  // The card opens where it's asked for, home included. Moving to another
+  // screen (the bar's and the views' own links' alone) closes it; the map
+  // and the list are one screen, the works', and keep it.
   const showDisplay = (target: DisplayTarget) => {
     const next = target === "works" ? worksDisplay : target;
     if (isWorksDisplay(next)) setWorksDisplay(next);
+    if (viewOf(next) !== viewOf(display)) card.close();
     setListSelecting(false);
     setDisplay(next);
   };
@@ -478,18 +480,27 @@ export function Graph() {
             if (order) setMode(order);
             showDisplay(target);
           }}
+          onOpenMap={(id) => {
+            setMode("recommended");
+            showDisplay("map");
+            if (id) handleSearchSelect(id);
+          }}
           onMarkInList={() => {
             showDisplay("list");
             setListSelecting(true);
           }}
         />
       ) : display === "map" ? (
-        map
+        <>
+          {map}
+          {mode === "recommended" && card.current === null && <MapLegend />}
+        </>
       ) : display === "places" ? (
         <Suspense fallback={null}>
           <PlacesView
             selectedId={selectedId}
             onSelect={(id) => card.select(id)}
+            onDeselect={card.close}
             cardShown={card.current !== null}
           />
         </Suspense>
@@ -498,6 +509,7 @@ export function Graph() {
           <CharacterMap
             currentId={current?.kind === "character" ? current.id : null}
             onPick={(id) => card.openCharacter(id, "search")}
+            onDeselect={card.close}
             cardShown={card.current !== null}
           />
         </Suspense>

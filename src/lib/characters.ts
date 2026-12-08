@@ -31,3 +31,19 @@ export function charactersIn(workId: string): { character: Character; appearance
     ...found.filter((f) => f.appearance === "cameo"),
   ];
 }
+
+// How many works a character is in, cameos too.
+export function worksCount(id: string): number {
+  const { main = [], cameo = [] } = APPEARANCES[id] ?? {};
+  return main.length + cameo.length;
+}
+
+// Everyone met so far: in any of the works watched, cameos too.
+export function metCharacters(watched: ReadonlySet<string>): Set<string> {
+  return new Set(
+    CHARACTERS.filter(({ id }) => {
+      const { main = [], cameo = [] } = APPEARANCES[id] ?? {};
+      return main.some((w) => watched.has(w)) || cameo.some((w) => watched.has(w));
+    }).map((c) => c.id),
+  );
+}

@@ -6,6 +6,12 @@ import { CROSSINGS } from "@/data/crossings";
 import { earthsOf, WORKS } from "@/data/works";
 
 import {
+  HUB,
+  hollowLayout,
+  standouts,
+  earthThreads,
+  placeCharacters as placeForTeams,
+  teamAngles,
   CANVAS,
   CIRCLES,
   LABEL,
@@ -104,12 +110,9 @@ describe("the characters' Earths", () => {
   });
 
   it("seat those who crossed, besides each Earth's lead, nearer where they went than the rest", () => {
-    const leadOf = (earth: string) => {
-      const c = circle(earth);
-      return placed
-        .filter((p) => p.character.earth === earth)
-        .sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0];
-    };
+    const leads = standouts();
+    const leadOf = (earth: string) =>
+      placed.find((p) => p.character.earth === earth && leads.get(p.character.id) === "lead");
     const farther = placed
       .filter((p) => p.crossings.length > 0 && leadOf(p.character.earth) !== p)
       .filter((p) => {
@@ -126,19 +129,42 @@ describe("the characters' Earths", () => {
     expect(farther.map((p) => p.character.id)).toEqual([]);
   });
 
-  it("seat each Earth's lead in its middle: Iron Man, and each Spider-Man", () => {
-    const middleOf = (earth: string) => {
+  it("leave a crowded Earth's middle to its name, its lead nearest it: Iron Man, and each Spider-Man", () => {
+    const distanceIn = (earth: string) => {
       const c = circle(earth);
-      return placed
-        .filter((p) => p.character.earth === earth)
-        .sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]
-        .character.id;
+      return (id: string) => {
+        const p = placed.find((q) => q.character.id === id)!;
+        return Math.hypot(p.x - c.x, p.y - c.y);
+      };
     };
-    expect(middleOf("616")).toBe("tony-stark");
-    expect(middleOf("96283")).toBe("peter-parker-raimi");
-    expect(middleOf("120703")).toBe("peter-parker-webb");
-    expect(middleOf("1610")).toBe("miles-morales");
-    expect(middleOf("86445")).toBe("peter-parker-86445");
+    for (const [earth, lead] of [
+      ["616", "tony-stark"],
+      ["96283", "peter-parker-raimi"],
+      ["120703", "peter-parker-webb"],
+      ["1610", "miles-morales"],
+      ["86445", "peter-parker-86445"],
+    ]) {
+      const d = distanceIn(earth);
+      const here = placed.filter((p) => p.character.earth === earth).map((p) => d(p.character.id));
+      expect(Math.min(...here)).toBeGreaterThanOrEqual(HUB - 1);
+      expect(d(lead)).toBeLessThan(Math.min(...here) + 1);
+    }
+    // One alone stands in the middle.
+    const stan = placed.find((p) => p.character.earth === "1218")!;
+    expect(Math.hypot(stan.x - circle("1218").x, stan.y - circle("1218").y)).toBeLessThan(1);
+  });
+
+  it("lay out a crowded Earth round an empty middle, every icon the spacing apart", () => {
+    for (let n = 2; n <= 80; n++) {
+      const points = hollowLayout(n);
+      expect(points).toHaveLength(n);
+      for (const p of points) expect(Math.hypot(p.x, p.y)).toBeGreaterThanOrEqual(HUB - 0.5);
+      for (const [i, p] of points.entries()) {
+        for (const q of points.slice(i + 1)) {
+          expect(Math.hypot(p.x - q.x, p.y - q.y)).toBeGreaterThanOrEqual(SPACING - 0.5);
+        }
+      }
+    }
   });
 
   it("lay out any number in a pattern that keeps every icon the spacing apart", () => {
@@ -162,5 +188,25 @@ describe("the characters' Earths", () => {
         .map((q) => `${p.character.id} / ${q.character.id}`),
     );
     expect(overlapping).toEqual([]);
+  });
+});
+
+describe("threads between Earths", () => {
+  const threads = earthThreads();
+  it("gathers everyone who crossed between two Earths into one thread, either way", () => {
+    const raimi = threads.find((t) => t.a === "616" && t.b === "96283")!;
+    expect(raimi.people).toEqual(
+      expect.arrayContaining(["peter-parker-raimi", "norman-osborn", "otto-octavius"]),
+    );
+    expect(raimi.works).toEqual(["spider-man-no-way-home"]);
+    // They came to the MCU's Earth: the way its pulse runs.
+    expect(raimi.toward).toBe("616");
+    const keys = threads.map((t) => `${t.a}|${t.b}`);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+  it("names the MCU's teams round its circle, the Avengers being its middle", () => {
+    const teams = teamAngles(placeForTeams()).map((t) => t.team);
+    expect(teams).not.toContain("avengers");
+    expect(teams).toContain("guardians");
   });
 });

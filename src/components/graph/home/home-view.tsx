@@ -2,10 +2,8 @@ import {
   CalendarClock,
   ChartColumnBig,
   Check,
-  ChevronRight,
   History,
   LayoutGrid,
-  Map as MapIcon,
   Milestone,
   Play,
   Route as RouteIcon,
@@ -21,6 +19,7 @@ import { progressOf } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 import { useWatched } from "@/lib/watched";
 
+import { Brand } from "../brand";
 import type { DisplayTarget } from "../views";
 import { Horizon } from "./horizon";
 import { Coming, Recent, RouteRows } from "./lists";
@@ -28,7 +27,7 @@ import { MiniMap } from "./mini-map";
 import { CaughtUp, NextWork, UpNext } from "./next-work";
 import { Rail } from "./rail";
 import { Gauge, PhaseBars, WorkCells, YearBars } from "./readouts";
-import { FOCUS, ITEM, Widget } from "./shared";
+import { ITEM, Widget } from "./shared";
 
 interface Props {
   // The work whose card is open, marked on the map.
@@ -40,6 +39,8 @@ interface Props {
   onOpenRoute: (id: string) => void;
   onOpenCharacter: (id: string) => void;
   onExplore: (target: DisplayTarget, order?: ViewMode) => void;
+  // The map, at the work its preview was showing (or the open card's).
+  onOpenMap: (id: string | null) => void;
   onMarkInList: () => void;
 }
 
@@ -50,6 +51,7 @@ export function HomeView({
   onOpenRoute,
   onOpenCharacter,
   onExplore,
+  onOpenMap,
   onMarkInList,
 }: Props) {
   const { t, titleOf } = useI18n();
@@ -65,15 +67,21 @@ export function HomeView({
         "relative h-dvh overflow-y-auto overscroll-contain hud-ground lg:overflow-hidden",
         // Clear of the command bar: along the bottom on phones, the controls'
         // column on the right (lg), then the bar along the top (xl).
-        "px-4 pt-5 pb-28 sm:px-6 lg:pt-20 lg:pr-28 lg:pb-5 lg:pl-6 xl:pt-22 xl:pr-6",
+        "px-4 pt-5 pb-28 sm:px-6 lg:pt-20 lg:pr-28 lg:pb-5 lg:pl-4 xl:pt-20 xl:pr-4",
       )}
     >
       <m.div
         variants={{ shown: { transition: { staggerChildren: 0.05 } } }}
         initial="hidden"
         animate="shown"
-        className="mx-auto flex max-w-[120rem] flex-col gap-8 lg:grid lg:h-full lg:grid-cols-[17rem_minmax(0,1fr)_16rem] lg:gap-6 xl:grid-cols-[20rem_minmax(0,1fr)_19rem] xl:gap-10"
+        className="mx-auto flex max-w-[120rem] flex-col gap-8 lg:grid lg:h-full lg:grid-cols-[var(--side-width)_minmax(0,1fr)_var(--side-width)] lg:gap-6 xl:gap-10"
       >
+        {/* What this is, above everything on a phone; a computer has it in
+            the bar along the top, and in between it sits over the left
+            column. */}
+        <header className="order-0 lg:absolute lg:top-6 lg:left-6 xl:hidden">
+          <Brand tagline />
+        </header>
         <Column>
           <Widget
             icon={Play}
@@ -135,24 +143,8 @@ export function HomeView({
             </div>
             <Rail index={index} watched={watched} />
           </section>
-          <MiniMap watched={watched} selectedId={selectedId} onOpen={onOpenWork} />
-          <Horizon
-            selectedId={selectedId}
-            onOpenPlaces={() => onExplore("places")}
-            onOpenWork={onOpenWork}
-          />
-          <button
-            type="button"
-            onClick={() => onExplore("map", "recommended")}
-            className={cn(
-              "absolute top-16 right-0 z-10 hidden items-center gap-1 rounded-full bg-background/60 px-2.5 py-1 text-xs text-muted-foreground backdrop-blur transition-colors hover:text-foreground lg:inline-flex",
-              FOCUS,
-            )}
-          >
-            <MapIcon className="size-3.5 text-marquee" aria-hidden />
-            {t.homeOnMap}
-            <ChevronRight className="size-3" aria-hidden />
-          </button>
+          <MiniMap watched={watched} selectedId={selectedId} onOpen={onOpenMap} />
+          <Horizon selectedId={selectedId} onOpenPlaces={() => onExplore("places")} />
         </m.div>
 
         <Column>

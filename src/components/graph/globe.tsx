@@ -38,6 +38,8 @@ export interface Pin {
   emphasis?: boolean;
   // Drawn faint: places of anything else, while something is selected.
   dim?: boolean;
+  // The place picked itself: a ring of light spreads from it now and then.
+  picked?: boolean;
 }
 
 // The camera: far enough back for the globe to fill about 85% of the canvas.
@@ -194,12 +196,15 @@ export function Globe({
   onPin,
   size,
   still = false,
+  interactive = true,
 }: {
   pins: Pin[];
   target: GlobeView;
-  onPin: (key: string) => void;
+  onPin?: (key: string) => void;
   size: number;
   still?: boolean;
+  // Off, it's a picture: no dragging, and its pins are marks, not buttons.
+  interactive?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pinsRef = useRef<HTMLDivElement>(null);
@@ -370,12 +375,14 @@ export function Globe({
     <div
       // In the hologram's cyan, for the instruments round it and the pins.
       className={cn(
-        "relative cursor-grab touch-none text-marquee transition-opacity duration-700 select-none active:cursor-grabbing",
+        "relative text-marquee transition-opacity duration-700 select-none",
+        interactive ? "cursor-grab touch-none active:cursor-grabbing" : "pointer-events-none",
         drawn ? "opacity-100" : "opacity-0",
       )}
       style={{ width: size, height: size }}
+      aria-hidden={interactive ? undefined : true}
       onPointerDown={(event) => {
-        if ((event.target as HTMLElement).closest("button")) return;
+        if (!interactive || (event.target as HTMLElement).closest("button")) return;
         event.currentTarget.setPointerCapture(event.pointerId);
         drag.current = { x: event.clientX, y: event.clientY, from: { ...facing.current } };
       }}
@@ -404,9 +411,14 @@ export function Globe({
             type="button"
             data-lat={pin.lat}
             data-lon={pin.lon}
-            onClick={() => onPin(pin.key)}
+            onClick={(event) => {
+              event.stopPropagation();
+              onPin?.(pin.key);
+            }}
+            disabled={!interactive}
+            tabIndex={interactive ? undefined : -1}
             aria-label={pin.label}
-            title={pin.label}
+            title={interactive ? pin.label : undefined}
             className={cn(
               "group pointer-events-auto absolute top-0 left-0 -mt-3 -ml-3 flex size-6 items-center justify-center rounded-full text-marquee transition-opacity focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none",
               pin.dim && "opacity-40",
@@ -414,6 +426,12 @@ export function Globe({
           >
             {/* In the hologram's own light: a point, ringed when it's one of
                 what's selected; a fictional place's ring dashed. */}
+            {pin.picked && (
+              <span
+                aria-hidden
+                className="select-ping pointer-events-none absolute inset-0 rounded-full shadow-[0_0_10px_currentColor] ring-2 ring-current"
+              />
+            )}
             <span
               className={cn(
                 "relative flex items-center justify-center rounded-full",

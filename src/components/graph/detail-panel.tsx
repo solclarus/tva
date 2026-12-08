@@ -42,7 +42,7 @@ import { useWide } from "@/lib/use-wide";
 import { cn } from "@/lib/utils";
 import { useWatched } from "@/lib/watched";
 
-import { BulkWatched, ICON_BUTTON, ShareProgress, WatchedToggle } from "./card-buttons";
+import { BulkWatched, ICON_BUTTON, ShareProgress, ShareWork, WatchedToggle } from "./card-buttons";
 import { MEDIUM_META } from "./medium-badge";
 import { Portrait } from "./portrait";
 import { Poster } from "./poster";
@@ -142,12 +142,14 @@ export function DetailPanel({
         </span>
       )}
       {progress && !compact && <ShareProgress progress={progress} />}
+      {work && !compact && <ShareWork work={work} before={steps.length} />}
       <button
         type="button"
         onClick={() => onResize(-1)}
         disabled={compact}
         className={cn(ICON_BUTTON, "disabled:opacity-30")}
         aria-label={t.collapseCard}
+        title={t.collapseCard}
       >
         <ChevronUp className="size-4" />
       </button>
@@ -157,10 +159,17 @@ export function DetailPanel({
         disabled={size === "large"}
         className={cn(ICON_BUTTON, "disabled:opacity-30")}
         aria-label={t.expandCard}
+        title={t.expandCard}
       >
         <ChevronDown className="size-4" />
       </button>
-      <button type="button" onClick={onClose} className={ICON_BUTTON} aria-label={t.clearSelection}>
+      <button
+        type="button"
+        onClick={onClose}
+        className={ICON_BUTTON}
+        aria-label={t.clearSelection}
+        title={t.close}
+      >
         <X className="size-4" />
       </button>
     </m.div>
@@ -171,7 +180,7 @@ export function DetailPanel({
     // stopping above the command bar; narrower, it floats across the top.
     <div
       data-slot="detail-card"
-      className="pointer-events-none fixed inset-x-0 top-4 z-30 px-4 sm:top-6 lg:top-4 lg:right-auto lg:left-4 lg:w-lg lg:px-0 lg:pr-0 xl:top-20"
+      className="pointer-events-none fixed inset-x-0 top-4 z-30 px-4 sm:top-6 lg:top-4 lg:right-auto lg:left-4 lg:w-(--side-width) lg:px-0 lg:pr-0 xl:top-20"
     >
       {/* The card floats in and out once; moving to another work or route
             only replays its contents, so it stays in place. */}
@@ -218,7 +227,10 @@ export function DetailPanel({
               // shortened list can't fit (a short screen); otherwise just
               // the list scrolls.
               <div className="relative -mx-4 -my-3 flex min-h-0 flex-col overflow-y-auto overscroll-contain px-4 py-3 lg:-mx-5 lg:-my-4 lg:px-5 lg:py-4">
-                <div className="relative flex shrink-0 items-start gap-3">
+                {/* On a computer the card is as narrow as the side lists, so its
+                    buttons take a row of their own above, leaving the title
+                    the whole width; wider, they sit in its corner. */}
+                <div className="relative flex shrink-0 items-start gap-3 lg:flex-col-reverse lg:items-stretch lg:gap-1">
                   <div className="min-w-0 flex-1">
                     {previous && (
                       <button
@@ -259,7 +271,9 @@ export function DetailPanel({
                     )}
                     {progress && <ProgressHeader />}
                   </div>
-                  <div className="absolute top-0 right-0 z-20">{controls}</div>
+                  <div className="absolute top-0 right-0 z-20 lg:static lg:self-end">
+                    {controls}
+                  </div>
                 </div>
 
                 {progress && !brief && (
@@ -381,7 +395,7 @@ function WorkHeader({
         <m.span variants={ITEM} className="block">
           <span
             data-slot="detail-title"
-            className="block pr-24 text-base/snug font-semibold text-balance sm:text-xl/snug lg:text-lg/snug"
+            className="block pr-24 text-base/snug font-semibold text-balance sm:text-xl/snug lg:pr-0 lg:text-lg/snug"
           >
             {titleOf(work)}
           </span>
@@ -450,23 +464,27 @@ function WorkHeader({
         variants={ITEM}
         className="col-span-2 flex items-center justify-between gap-3 border-t border-tint/10 pt-3"
       >
-        <WorkTabs work={work} before={before} panel={panel} onTogglePanel={onTogglePanel} />
-        <WatchedToggle work={work} />
+        <WorkTabs work={work} before={before} panel={panel} onTogglePanel={onTogglePanel} labeled />
+        <WatchedToggle work={work} labeled />
       </m.div>
     </m.div>
   );
 }
 
+// The full card names each fold-out beside its count; beside a poster
+// there's room for the counts alone.
 function WorkTabs({
   work,
   before,
   panel,
   onTogglePanel,
+  labeled = false,
 }: {
   work: WorkNode;
   before: number;
   panel: WorkPanel | null;
   onTogglePanel: (panel: WorkPanel) => void;
+  labeled?: boolean;
 }) {
   const { t, titleOf } = useI18n();
   const open = panel === "before";
@@ -478,17 +496,24 @@ function WorkTabs({
           type="button"
           onClick={() => onTogglePanel("before")}
           aria-expanded={open}
-          // The name holds the count it shows, for voice control.
-          aria-label={`${open ? t.hideWatchFirst : t.showDetails(titleOf(work))}: ${t.watchFirstCount(before)}`}
+          // The name starts with what the button shows, for voice control.
+          aria-label={`${labeled ? `${t.tabWatchFirst} ${before}: ` : ""}${open ? t.hideWatchFirst : t.showDetails(titleOf(work))}: ${t.watchFirstCount(before)}`}
           title={`${t.watchFirst} · ${t.watchFirstCount(before)}`}
           className={TAB}
         >
           <ListOrdered className="size-4 text-marquee" aria-hidden />
-          <span className="tabular-nums">{before}</span>
+          {/* One run of text, "Watch first 21", as its name begins. */}
+          <span>
+            {labeled && `${t.tabWatchFirst} `}
+            <span className="tabular-nums">{before}</span>
+          </span>
           <ChevronDown
             className={cn(
               "size-4 text-muted-foreground transition-transform duration-300",
               open && "rotate-180",
+              // A phone's card, and a computer's as narrow as the side
+              // lists, fit the named tabs and the eye only without it.
+              labeled && "max-sm:hidden lg:hidden",
             )}
             aria-hidden
           />
@@ -504,16 +529,21 @@ function WorkTabs({
           type="button"
           onClick={() => onTogglePanel("cast")}
           aria-expanded={panel === "cast"}
-          aria-label={`${panel === "cast" ? t.hideCast : t.showCast(titleOf(work))}: ${castCount}`}
+          aria-label={`${labeled ? `${t.tabCast} ${castCount}: ` : ""}${panel === "cast" ? t.hideCast : t.showCast(titleOf(work))}: ${castCount}`}
           title={`${t.characters} · ${castCount}`}
           className={TAB}
         >
           <Users className="size-4 text-marquee" aria-hidden />
-          <span className="tabular-nums">{castCount}</span>
+          {/* One run of text, "Watch first 21", as its name begins. */}
+          <span>
+            {labeled && `${t.tabCast} `}
+            <span className="tabular-nums">{castCount}</span>
+          </span>
           <ChevronDown
             className={cn(
               "size-4 text-muted-foreground transition-transform duration-300",
               panel === "cast" && "rotate-180",
+              labeled && "max-sm:hidden lg:hidden",
             )}
             aria-hidden
           />
@@ -550,7 +580,7 @@ function WorkBrief({
         <m.span
           variants={ITEM}
           data-slot="detail-title"
-          className="line-clamp-2 pr-24 text-base/snug font-semibold"
+          className="line-clamp-2 pr-24 text-base/snug font-semibold lg:pr-0"
         >
           {titleOf(work)}
         </m.span>
@@ -642,7 +672,7 @@ function RouteHeader({ route }: { route: (typeof ROUTES)[number] }) {
       >
         <Signpost className="size-5" aria-hidden />
       </m.span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-24">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-24 lg:pr-0">
         <m.span variants={ITEM} className="text-xs text-muted-foreground">
           {t.routes}
         </m.span>
@@ -740,7 +770,7 @@ function CharacterHeader({ character, count }: { character: Character; count: nu
       <m.span variants={ITEM}>
         <Portrait character={character} className="size-14 shadow-md shadow-black/15" />
       </m.span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-24">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-24 lg:pr-0">
         <m.span variants={ITEM} className="text-xs text-muted-foreground">
           {t.character}
         </m.span>

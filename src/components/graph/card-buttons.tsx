@@ -1,13 +1,33 @@
-import { Check, Copy, Download, Eye, Image as ImageIcon, Share } from "lucide-react";
+import { Check, Copy, Download, Eye, Image as ImageIcon, Link, Share } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { isUpcoming, type WorkNode } from "@/data/works";
 import { useI18n } from "@/lib/i18n";
 import { useOverlay } from "@/lib/overlay";
 import type { Progress } from "@/lib/progress";
 import { progressImage } from "@/lib/progress-image";
+import { cn } from "@/lib/utils";
 import { setWatched, toggleWatched, useWatched } from "@/lib/watched";
+
+// A post on X with the text, the link and the hashtags filled in.
+export function xPostUrl(text: string, url: string, hashtags: string): string {
+  const params = new URLSearchParams({ text, url, hashtags });
+  return `https://x.com/intent/post?${params}`;
+}
+
+// X's mark, which lucide doesn't carry.
+function XMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className={className} fill="currentColor">
+      <path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.18l-4.84-6.33L5.44 21H2.37l7.17-8.19L2 3h6.34l4.37 5.78L17.75 3Zm-1.08 16.17h1.7L7.4 4.74H5.58l11.09 14.43Z" />
+    </svg>
+  );
+}
+
+const SHARE_ACTION =
+  "inline-flex h-9 items-center gap-1.5 rounded-full border border-tint/10 bg-tint/5 px-3.5 text-sm transition-colors hover:bg-tint/10 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none";
 
 export const ICON_BUTTON =
   "rounded-full p-1 text-muted-foreground transition-colors hover:bg-tint/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none";
@@ -16,7 +36,7 @@ export const ICON_BUTTON =
 // line of text and the site's address. Phones hand both to the share sheet;
 // elsewhere a preview opens to save or copy them.
 export function ShareProgress({ progress }: { progress: Progress }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [open, setOpen] = useOverlay("share");
   const [image, setImage] = useState<{ blob: Blob; url: string } | null>(null);
   const [copied, setCopied] = useState<"image" | "text" | null>(null);
@@ -33,7 +53,8 @@ export function ShareProgress({ progress }: { progress: Progress }) {
 
   const { works, minutes } = progress;
   const percent = works.total > 0 ? Math.round((works.watched / works.total) * 100) : 0;
-  const site = new URL(location.pathname, location.origin).href;
+  // The viewer's language, so the link unfurls in it (see page-meta.ts).
+  const site = new URL(`./${locale}`, document.baseURI).href;
   const text = t.progressShareText(
     works.watched,
     works.total,
@@ -63,8 +84,7 @@ export function ShareProgress({ progress }: { progress: Progress }) {
     setCopied("text");
   };
 
-  const action =
-    "inline-flex h-9 items-center gap-1.5 rounded-full border border-tint/10 bg-tint/5 px-3.5 text-sm transition-colors hover:bg-tint/10 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none";
+  const action = SHARE_ACTION;
   return (
     <>
       <button type="button" onClick={share} className={ICON_BUTTON} aria-label={t.shareProgress}>
@@ -82,6 +102,16 @@ export function ShareProgress({ progress }: { progress: Progress }) {
           )}
           <p className="mt-3 text-sm text-muted-foreground">{text}</p>
           <div className="mt-4 flex flex-wrap gap-2">
+            {/* X takes no picture from a link: save or copy it to attach. */}
+            <a
+              href={xPostUrl(text, site, t.shareHashtags)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={action}
+            >
+              <XMark className="size-3.5" />
+              {t.postOnX}
+            </a>
             <a href={image?.url} download="tva-progress.png" className={action}>
               <Download className="size-4" aria-hidden />
               {t.saveImage}
@@ -110,8 +140,84 @@ export function ShareProgress({ progress }: { progress: Progress }) {
   );
 }
 
-// Marks the card's work as watched, or not: an eye alone, lit when on.
-export function WatchedToggle({ work }: { work: WorkNode }) {
+// Shares a work: the watch-first list it opens on, with a line saying how
+// many come before. Phones hand it to the share sheet; elsewhere a small
+// panel offers X or the link.
+export function ShareWork({ work, before }: { work: WorkNode; before: number }) {
+  const { t, titleOf, locale } = useI18n();
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+  const params = new URLSearchParams({ work: work.id });
+  if (before > 0) params.set("list", `before:${work.id}`);
+  const url = new URL(`./${locale}?${params}`, document.baseURI).href;
+  const text = t.workShareText(titleOf(work), before);
+  const tags = t.shareHashtags;
+
+  const icon = <Share className="size-4" />;
+  if (matchMedia("(pointer: coarse)").matches && "share" in navigator) {
+    return (
+      <button
+        type="button"
+        onClick={() => navigator.share({ text, url }).catch(() => {})}
+        className={ICON_BUTTON}
+        aria-label={t.shareWork(titleOf(work))}
+        title={t.share}
+      >
+        {icon}
+      </button>
+    );
+  }
+  return (
+    <Popover>
+      <PopoverTrigger
+        className={ICON_BUTTON}
+        aria-label={t.shareWork(titleOf(work))}
+        title={t.share}
+      >
+        {icon}
+      </PopoverTrigger>
+      <PopoverContent
+        side="bottom"
+        align="end"
+        sideOffset={8}
+        className="flex w-auto flex-col gap-2"
+      >
+        <a
+          href={xPostUrl(text, url, tags)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={SHARE_ACTION}
+        >
+          <XMark className="size-3.5" />
+          {t.postOnX}
+        </a>
+        <button
+          type="button"
+          onClick={async () => {
+            await navigator.clipboard.writeText(url);
+            setCopied(true);
+          }}
+          className={SHARE_ACTION}
+        >
+          {copied ? (
+            <Check className="size-4 text-marquee" aria-hidden />
+          ) : (
+            <Link className="size-4" aria-hidden />
+          )}
+          {copied ? t.copied : t.copyLink}
+        </button>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+// Marks the card's work as watched, or not: an eye, lit when on, named
+// where the card has room (see below).
+export function WatchedToggle({ work, labeled = false }: { work: WorkNode; labeled?: boolean }) {
   const { t, titleOf } = useI18n();
   const watched = useWatched().has(work.id);
   return (
@@ -121,9 +227,19 @@ export function WatchedToggle({ work }: { work: WorkNode }) {
       aria-pressed={watched}
       aria-label={t.markWatched(titleOf(work))}
       title={t.watched}
-      className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-tint/15 bg-tint/5 text-muted-foreground transition-colors hover:border-tint/25 hover:bg-tint/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-pressed:border-marquee aria-pressed:bg-marquee aria-pressed:text-background"
+      className={cn(
+        "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full border border-tint/15 bg-tint/5 text-muted-foreground transition-colors hover:border-tint/25 hover:bg-tint/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-pressed:border-marquee aria-pressed:bg-marquee aria-pressed:text-background",
+        // Named where there's room; on a computer's narrow card, the eye
+        // alone beside the named tabs.
+        labeled ? "pr-3 pl-2.5 text-sm lg:w-8 lg:px-0" : "w-8",
+      )}
     >
       <Eye className="size-4" strokeWidth={watched ? 2.5 : 2} aria-hidden />
+      {labeled && (
+        <span aria-hidden className="lg:hidden">
+          {t.watched}
+        </span>
+      )}
     </button>
   );
 }

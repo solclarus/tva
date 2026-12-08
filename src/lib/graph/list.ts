@@ -1,4 +1,4 @@
-import type { WorkNode } from "@/data/works";
+import { WORKS, type WorkNode } from "@/data/works";
 
 import { isWorkVisible, type Grouping } from "./groups";
 import { recommendedTimeRank, timelineSortKey, timelineYear, type ViewMode } from "./layout";
@@ -11,8 +11,21 @@ export type ListSection =
 
 // Which run of a recommended list a work falls in: its MCU phase, else its
 // franchise. The list keeps each run together where it can.
-export const runKey = (work: WorkNode) =>
-  work.phase !== undefined ? `phase:${work.phase}` : `franchise:${work.franchise}`;
+// A work's phase in the list. The MCU's works with none of their own (the
+// One-Shots) go in the phase running when they came out, so the MCU reads
+// phase by phase with nothing of its own between.
+const PHASED = WORKS.filter((w) => w.franchise === "mcu" && w.phase !== undefined).sort((a, b) =>
+  a.releaseDate.localeCompare(b.releaseDate),
+);
+export function listPhaseOf(work: WorkNode): number | undefined {
+  if (work.phase !== undefined || work.franchise !== "mcu") return work.phase;
+  return PHASED.filter((w) => w.releaseDate <= work.releaseDate).at(-1)?.phase;
+}
+
+export const runKey = (work: WorkNode) => {
+  const phase = listPhaseOf(work);
+  return phase !== undefined ? `phase:${phase}` : `franchise:${work.franchise}`;
+};
 
 // The map's works as one list, in the view mode's order, split into the
 // recommended order's sagas or the timelines' decades.

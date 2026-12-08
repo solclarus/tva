@@ -47,6 +47,10 @@
 }
 
 :root {
+  /* The one width of everything that stands at a screen's side on a
+     computer: the card, Places' and Characters' lists, home's columns.
+     SIDE_WIDTH in side-list.tsx is the same in pixels. */
+  --side-width: 24rem;
   /* The whole app is a hologram (after the places' globe): a deep navy
      ground, fine lines, and one light, a cyan. Dark only: the light needs
      the dark to glow in. */
@@ -184,6 +188,71 @@
 @keyframes hologram-pulse {
   50% {
     opacity: 0.4;
+  }
+}
+/* What's picked, on a view big enough to lose it in (the map, the
+   characters' Earths, the globe, space): a ring of light spreads from it
+   and fades, again every few seconds, so the eye finds it. Still with
+   reduced motion. */
+.select-ping {
+  opacity: 0;
+  animation: select-ping 3s ease-out 0.45s infinite;
+}
+@keyframes select-ping {
+  0% {
+    opacity: 0.9;
+    scale: 1;
+  }
+  27%,
+  100% {
+    opacity: 0;
+    scale: 1.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .select-ping {
+    display: none;
+  }
+}
+
+/* A thread between Earths beats once and rests: it swells brighter as a
+   surge of light runs down it from where people left. The surge's path has
+   pathLength="100", and its dash starts hidden before the path and ends
+   past it, so it never wraps. */
+.thread-beat {
+  animation: thread-beat 2.4s ease-in-out infinite;
+}
+@keyframes thread-beat {
+  0%,
+  50%,
+  100% {
+    opacity: 0.4;
+  }
+  15% {
+    opacity: 0.9;
+  }
+}
+.thread-surge {
+  stroke-dasharray: 40 200;
+  animation: thread-surge 2.4s ease-in-out infinite;
+}
+@keyframes thread-surge {
+  0% {
+    stroke-dashoffset: 40;
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.8;
+  }
+  50%,
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thread-surge {
+    display: none;
   }
 }
 @keyframes hologram-spin {

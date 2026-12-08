@@ -7,6 +7,8 @@ import { fitBox } from "@/lib/graph/wheel-zoom";
 import { motionMs } from "@/lib/motion";
 import { BREAKPOINTS } from "@/lib/use-wide";
 
+import { CARD_ROOM } from "./side-list";
+
 const PAD = 24;
 const ANIMATION_MS = 450;
 
@@ -88,7 +90,7 @@ export function useSelectionFit({
             // Below the bar along the top on the widest screens.
             top: sidebar ? (viewport.width >= BREAKPOINTS.xl ? 96 : 32) : below,
             bottom: sidebar ? 24 : 88,
-            left: sidebar ? 544 : 24,
+            left: sidebar ? CARD_ROOM : 24,
             // The desktop zoom controls sit on the right.
             right: viewport.width >= BREAKPOINTS.md ? 96 : 24,
           },

@@ -7,6 +7,7 @@ import { useI18n } from "@/lib/i18n";
 import { useOverlay } from "@/lib/overlay";
 import { cn } from "@/lib/utils";
 
+import { barButtonClass, type BarLabel } from "./fab";
 import { FilterDot, FilterSection, PILL_CLASS, SectionLabel, Segmented } from "./filter-controls";
 import {
   isFiltered,
@@ -36,9 +37,11 @@ export function ViewMenu({
   onVisibleChange,
   onGroupByChange,
   side,
+  label,
 }: ViewControlsProps & {
   // Where the panel opens: above the bottom bar, or left of the side one.
   side: "top" | "left";
+  label: BarLabel;
 }) {
   const { t } = useI18n();
   const view = viewOf(display);
@@ -52,11 +55,14 @@ export function ViewMenu({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
-        render={<Button variant="ghost" size="icon" className="relative" />}
+        render={
+          <Button variant="ghost" size="icon" className={cn("relative", barButtonClass(label))} />
+        }
         aria-label={`${t.viewLabel(t[shown.label])}${filtered ? ` (${t.filtered})` : ""}`}
         title={t[shown.label]}
       >
         <shown.icon className="size-4" />
+        <span aria-hidden>{t.viewButton}</span>
         {filtered && <FilterDot />}
       </PopoverTrigger>
       <PopoverContent

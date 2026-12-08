@@ -10,8 +10,9 @@ import type { Display } from "@/lib/url-state";
 import { useWide, useWider } from "@/lib/use-wide";
 
 import { AboutDialog } from "./about-dialog";
+import { Brand } from "./brand";
 import { CommandPalette } from "./command-palette";
-import { FabBar } from "./fab";
+import { barButtonClass, FabBar, type BarLabel } from "./fab";
 import { SettingsMenu } from "./settings-menu";
 import { ViewMenu } from "./view-menu";
 import { ViewToolbar } from "./view-toolbar";
@@ -52,19 +53,30 @@ export function CommandBar({
 }: Props) {
   const { t } = useI18n();
   const [aboutOpen, setAboutOpen] = useOverlay("about");
+  const wide = useWide();
+  const wider = useWider();
+  const label: BarLabel = wider ? "inline" : "stack";
   const search = (
     <Button
       variant="ghost"
       size="icon"
+      className={barButtonClass(label)}
       aria-label={t.search}
       title={`${t.search} (/)`}
       onClick={() => openOverlay("palette")}
     >
       <Search className="size-4" />
+      <span aria-hidden>{t.search}</span>
+      {wider && (
+        <kbd
+          aria-hidden
+          className="rounded border border-tint/15 px-1 font-mono text-[10px] text-muted-foreground"
+        >
+          /
+        </kbd>
+      )}
     </Button>
   );
-  const wide = useWide();
-  const wider = useWider();
   const view = (
     <ViewMenu
       mode={mode}
@@ -77,6 +89,7 @@ export function CommandBar({
       onVisibleChange={onVisibleGroupsChange}
       onGroupByChange={onGroupByChange}
       side={wide ? "left" : "top"}
+      label={label}
     />
   );
   const menu = (
@@ -85,6 +98,7 @@ export function CommandBar({
       onProgressOpen={onProgressOpen}
       onRouteOpen={onRouteOpen}
       side={wide ? "left" : "top"}
+      label={label}
     />
   );
   const about = (
@@ -109,6 +123,16 @@ export function CommandBar({
     return (
       <div className="pointer-events-none fixed inset-x-4 top-4 z-40 flex items-start justify-between gap-3">
         <FabBar from="top" className="pointer-events-auto">
+          <button
+            type="button"
+            onClick={() => onDisplayChange("home")}
+            aria-label={t.brandHome}
+            aria-current={display === "home" ? "page" : undefined}
+            className="mr-1 rounded-full py-0.5 pr-3 pl-1 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+          >
+            <Brand />
+          </button>
+          <span aria-hidden className="h-5 w-px bg-border/60" />
           <ViewToolbar
             mode={mode}
             onModeChange={onModeChange}
@@ -147,10 +171,12 @@ export function CommandBar({
     );
   }
   return (
-    <div className="fixed inset-x-4 bottom-4 z-40 flex justify-center gap-2 sm:bottom-6">
-      <FabBar from="bottom">{search}</FabBar>
-      <FabBar from="bottom">{view}</FabBar>
-      <FabBar from="bottom">{menu}</FabBar>
+    <div className="fixed inset-x-4 bottom-4 z-40 flex justify-center sm:bottom-6">
+      <FabBar from="bottom" className="gap-2 px-3 py-1.5">
+        {search}
+        {view}
+        {menu}
+      </FabBar>
       {about}
     </div>
   );

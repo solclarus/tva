@@ -6,6 +6,7 @@
     "skipLibCheck": true,
     "strict": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "module": "esnext",
     "moduleResolution": "bundler",
     "isolatedModules": true,
@@ -15,5 +16,12 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["cloudflare.config.ts", "e2e", "playwright.config.ts", "src", "vite.config.ts"]
+  "include": [
+    "cloudflare.config.ts",
+    "e2e",
+    "page-meta.ts",
+    "playwright.config.ts",
+    "src",
+    "vite.config.ts"
+  ]
 }

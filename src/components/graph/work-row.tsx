@@ -81,8 +81,11 @@ export function WorkRow({
             <Poster key={work.id} work={work} compact />
           )}
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="line-clamp-2 text-sm/snug font-medium">
+        {/* Every row one height, as tall as its picture: the title and the
+            line under it on one line each, cropped when long (the full
+            title on hover). */}
+        <span className="min-w-0 flex-1" title={titleOf(work)}>
+          <span className="block truncate text-sm/snug font-medium">
             {titleOf(work)}
             {watched && <span className="sr-only">{t.watchedSuffix}</span>}
           </span>
@@ -90,7 +93,7 @@ export function WorkRow({
               phones just the kind's icon, the year and the running time, dotted apart; the
               kind and franchise names stay for screen readers, and the rest
               waits for wider screens. */}
-          <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+          <span className="mt-1 flex items-center gap-x-1.5 overflow-hidden text-xs whitespace-nowrap text-muted-foreground">
             {note && (
               <span className="rounded-full border border-tint/15 px-1.5 text-[0.6875rem]/4">
                 {note}

@@ -1,11 +1,37 @@
 import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+
+import { localize, PAGES } from "./page-meta.ts";
+
+// The one page, written out per language: index.html reads in both, ja.html
+// and en.html (served at /ja and /en) in one. See page-meta.ts.
+function localizedPages(): Plugin {
+  return {
+    name: "localized-pages",
+    // After Vite has written index.html into the bundle.
+    enforce: "post",
+    apply: "build",
+    generateBundle(_, bundle) {
+      const index = bundle["index.html"];
+      if (index?.type !== "asset") throw new Error("localized-pages: no index.html");
+      const html = String(index.source);
+      index.source = localize(html, PAGES.root);
+      for (const lang of ["ja", "en"] as const) {
+        this.emitFile({
+          type: "asset",
+          fileName: `${lang}.html`,
+          source: localize(html, PAGES[lang]),
+        });
+      }
+    },
+  };
+}
 
 export default defineConfig({
   base: "./",
-  plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
+  plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss(), localizedPages()],
   resolve: {
     tsconfigPaths: true,
   },

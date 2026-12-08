@@ -128,15 +128,12 @@ export function GraphNode({
         {art === "logo" ? <Logo work={work} /> : <Poster work={work} />}
       </div>
       {/* Selected: once the map has come to it, a ring of light spreads from the
-          poster and fades, so the eye finds it. */}
+          poster and fades, again every few seconds (see .select-ping). */}
       {state === "selected" && (
-        <m.span
+        <span
           key={`ping-${work.id}`}
           aria-hidden
-          initial={{ opacity: 0.9, scale: 1 }}
-          animate={{ opacity: 0, scale: 1.35 }}
-          transition={{ duration: 0.8, delay: 0.45, ease: "easeOut" }}
-          className="pointer-events-none absolute -inset-1 rounded-thumb text-marquee shadow-[0_0_14px_currentColor] ring-2 ring-marquee"
+          className="select-ping pointer-events-none absolute -inset-1 rounded-thumb text-marquee shadow-[0_0_14px_currentColor] ring-2 ring-marquee"
         />
       )}
       {watched && (

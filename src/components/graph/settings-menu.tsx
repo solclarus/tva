@@ -12,14 +12,14 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import type { EdgeKind } from "@/data/works";
-import { LOCALE_NAMES, LOCALES, useI18n, type Locale, type MessageKey } from "@/lib/i18n";
+import { LOCALE_NAMES, LOCALES, useI18n, type Locale } from "@/lib/i18n";
 import { useNodeArt } from "@/lib/node-art";
 import { useOverlay } from "@/lib/overlay";
 import { cn } from "@/lib/utils";
 
+import { barButtonClass, type BarLabel } from "./fab";
 import { Section, SectionLabel, Segmented } from "./filter-controls";
-import { EDGE_STYLE } from "./graph-edges";
+import { EDGE_LEGEND, LineSample } from "./map-legend";
 import { RouteList } from "./progress-card";
 import { ARTS, VIEWS } from "./views";
 
@@ -29,34 +29,12 @@ interface Props {
   onRouteOpen: (id: string) => void;
   // Where the panel opens: above the bottom bar, or left of the side one.
   side: "top" | "left";
-}
-
-const EDGE_LEGEND: Array<{ style: EdgeKind; label: MessageKey; detail?: MessageKey }> = [
-  { style: "prerequisite", label: "linePrerequisite", detail: "linePrerequisiteDetail" },
-  { style: "reference", label: "lineReference", detail: "lineReferenceDetail" },
-];
-
-function LineSample({ style }: { style: EdgeKind }) {
-  const { stroke, width, dash } = EDGE_STYLE[style];
-  return (
-    <svg width="24" height="8" aria-hidden className="shrink-0">
-      <line
-        x1="1"
-        y1="4"
-        x2="23"
-        y2="4"
-        stroke={stroke}
-        strokeWidth={width * 0.6}
-        strokeDasharray={dash ? "3 3" : undefined}
-        strokeLinecap="round"
-      />
-    </svg>
-  );
+  label: BarLabel;
 }
 
 type Page = "menu" | "help" | "settings";
 
-export function SettingsMenu({ onAbout, onProgressOpen, onRouteOpen, side }: Props) {
+export function SettingsMenu({ onAbout, onProgressOpen, onRouteOpen, side, label }: Props) {
   const { t, locale, setLocale } = useI18n();
   const [art, setArt] = useNodeArt();
   const [open, setOpen] = useOverlay("menu");
@@ -70,9 +48,17 @@ export function SettingsMenu({ onAbout, onProgressOpen, onRouteOpen, side }: Pro
       }}
     >
       <PopoverTrigger
-        render={<Button variant="ghost" size="icon" className="relative" aria-label={t.menu} />}
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn("relative", barButtonClass(label))}
+            aria-label={t.menu}
+          />
+        }
       >
         <Ellipsis className="size-4" />
+        <span aria-hidden>{t.menu}</span>
       </PopoverTrigger>
       <PopoverContent
         side={side}

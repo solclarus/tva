@@ -1,5 +1,5 @@
 import { BILLING, LEADS } from "@/data/appearances";
-import { CHARACTERS, type Character, type Team } from "@/data/characters";
+import { CHARACTER_BY_ID, CHARACTERS, type Character, type Team } from "@/data/characters";
 import { CROSSINGS, type Crossing } from "@/data/crossings";
 import type { EarthId } from "@/data/works";
 
@@ -14,8 +14,8 @@ import type { EarthId } from "@/data/works";
 export const ICON = 44;
 export const SPACING = 76;
 // How far inside its circle an icon's centre must sit: its radius and a
-// little, so the icon never straddles the edge.
-const INSIDE = ICON / 2 + 8;
+// band along the rim, which carries the MCU's team names.
+const INSIDE = ICON / 2 + 20;
 
 export interface Circle {
   earth: EarthId;
@@ -74,11 +74,34 @@ export function ringLayout(count: number): { x: number; y: number }[] {
   return options.sort((p, q) => outer(p) - outer(q))[0];
 }
 
-// A circle big enough for `count` icons in their pattern (see ringLayout),
+// The pattern for an Earth's people: one alone sits in the middle; more
+// leave the middle to the Earth's name and sit round it, the first ring
+// far enough out for the name to fit between them.
+export const HUB = SPACING * 1.3;
+export function hollowLayout(count: number): { x: number; y: number }[] {
+  if (count <= 1) return ringLayout(count);
+  if (count <= 7) {
+    const r = Math.max(HUB, SPACING / (2 * Math.sin(Math.PI / count)));
+    return Array.from({ length: count }, (_, i) => {
+      const a = -Math.PI / 2 + (i * 2 * Math.PI) / count;
+      return { x: Math.cos(a) * r, y: Math.sin(a) * r };
+    });
+  }
+  // Rings round a middle with the middle left out, pushed out so the first
+  // ring clears the name.
+  const points = ringLayout(count + 1).filter((p) => p.x !== 0 || p.y !== 0);
+  const push = HUB - SPACING;
+  return points.map((p) => {
+    const d = Math.hypot(p.x, p.y);
+    return { x: p.x * (1 + push / d), y: p.y * (1 + push / d) };
+  });
+}
+
+// A circle big enough for `count` icons in their pattern (see hollowLayout),
 // with room for the icons and the names under the lowest.
 function radiusFor(count: number) {
   if (count <= 1) return 64;
-  const points = ringLayout(count);
+  const points = hollowLayout(count);
   return Math.ceil(Math.max(...points.map((p) => Math.hypot(p.x, p.y))) + INSIDE + 22);
 }
 
@@ -314,6 +337,23 @@ function weight(character: Character): number {
   return (LEADS[character.id] ?? 0) * 1000 + (BILLING[character.id] ?? 0);
 }
 
+// Who stands out on the diagram: each Earth's lead (the one in its middle)
+// and, on the MCU's crowded Earth, the next most central few. The rest
+// stay quieter until looked at closely.
+const MCU_MAJORS = 6;
+export function standouts(): Map<string, "lead" | "major"> {
+  const by = new Map<string, "lead" | "major">();
+  for (const earth of new Set(CHARACTERS.map((c) => c.earth))) {
+    const ranked = CHARACTERS.filter((c) => c.earth === earth).sort(
+      (a, b) => weight(b) - weight(a) || a.id.localeCompare(b.id),
+    );
+    ranked.slice(0, earth === "616" ? MCU_MAJORS + 1 : 1).forEach((c, i) => {
+      by.set(c.id, i === 0 ? "lead" : "major");
+    });
+  }
+  return by;
+}
+
 export interface Placed {
   character: Character;
   // Where they crossed to, if they did: one for each Earth.
@@ -325,14 +365,15 @@ export interface Placed {
 const distance = (x: number, y: number, c: { x: number; y: number }) =>
   Math.hypot(x - c.x, y - c.y);
 
-// `count` slots over a circle, in their pattern (see ringLayout) round its
+// `count` slots over a circle, in their pattern (see hollowLayout) round its
 // middle.
 export function evenSlots(circle: Circle, count: number): { x: number; y: number }[] {
-  return ringLayout(count).map((p) => ({ x: circle.x + p.x, y: circle.y + p.y }));
+  return hollowLayout(count).map((p) => ({ x: circle.x + p.x, y: circle.y + p.y }));
 }
 
 // Places every character with a circle on its slots (see evenSlots). The
-// Earth's lead, the top-billed, takes the middle. Those who crossed to
+// Earth's lead, the top-billed, takes the slot nearest the middle (the
+// middle itself when alone). Those who crossed to
 // another Earth go next, each taking the free slot nearest
 // the side facing where they went (the slots turning about the circle's
 // middle to whichever angle suits them best). Then the rest, the most
@@ -356,8 +397,8 @@ export function placeCharacters(): Placed[] {
         y: circle.y + ((target.y - circle.y) / d) * circle.r,
       };
     };
-    // The Earth's lead, the top-billed, takes the middle whether they
-    // crossed or not: Tobey Maguire's Peter on his, Miles on his.
+    // The Earth's lead, the top-billed, goes first, nearest the middle,
+    // whether they crossed or not: Tobey Maguire's Peter on his, Miles on his.
     const [lead] = [...here].sort((a, b) => weight(b) - weight(a) || a.id.localeCompare(b.id));
     const crossers = here.filter((c) => c !== lead && facing(c));
     const rest = here
@@ -386,7 +427,9 @@ export function placeCharacters(): Placed[] {
         seats.push({ character, crossings: crossingsOf(character.id), ...slot });
         return slot;
       };
-      if (lead) take(lead, (s) => distance(s.x, s.y, circle));
+      // Of the slots nearest the middle, the lowest, so the lead's name,
+      // under their face, points away from the Earth's name in the middle.
+      if (lead) take(lead, (s) => Math.round(distance(s.x, s.y, circle)) - (s.y - circle.y) / 1000);
       for (const character of crossers) {
         const toward = facing(character)!;
         const slot = take(character, (s) => distance(s.x, s.y, toward));
@@ -425,5 +468,104 @@ export function crossingPath(from: Point, to: Circle) {
     d: `M ${start.x} ${start.y} L ${end.x} ${end.y}`,
     // Halfway along, for a label.
     middle: { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 },
+    end,
   };
+}
+
+// A thread between two Earths: everyone who crossed from one onto the
+// other, either way, and the works they did it in.
+export interface Thread {
+  a: EarthId;
+  b: EarthId;
+  people: string[];
+  works: string[];
+  // The way most went along it: the Earth at that end.
+  toward: EarthId;
+}
+export function earthThreads(crossings: Crossing[] = CROSSINGS): Thread[] {
+  const by = new Map<string, Thread & { ways: Map<EarthId, number> }>();
+  for (const crossing of crossings) {
+    const from = CHARACTER_BY_ID.get(crossing.character)?.earth;
+    if (!from || from === crossing.to) continue;
+    const [a, b] = [from, crossing.to].sort() as [EarthId, EarthId];
+    const thread = by.get(`${a}|${b}`) ?? {
+      a,
+      b,
+      people: [] as string[],
+      works: [] as string[],
+      toward: crossing.to,
+      ways: new Map<EarthId, number>(),
+    };
+    if (!thread.people.includes(crossing.character)) thread.people.push(crossing.character);
+    if (!thread.works.includes(crossing.work)) thread.works.push(crossing.work);
+    thread.ways.set(crossing.to, (thread.ways.get(crossing.to) ?? 0) + 1);
+    by.set(`${a}|${b}`, thread);
+  }
+  return [...by.values()].map(({ ways, ...thread }) => ({
+    ...thread,
+    toward: [...ways].reduce((most, way) => (way[1] > most[1] ? way : most))[0],
+  }));
+}
+
+// A thread between two Earths: one straight line of one width from rim to
+// rim, flared where it meets each edge so it runs into the circle rather
+// than stopping at it. Returns its filled outline, and the line down its
+// middle either way, for the pulse to run along from where people left.
+export const THREAD_WIDTH = 3;
+// How wide the flare is where it meets the rim, in pixels either side, and
+// how far along the line it takes to narrow to the line's width.
+const FLARE = { wide: 12, long: 18 };
+export function threadPath(a: Circle, b: Circle) {
+  const d = distance(a.x, a.y, b) || 1;
+  const ux = (b.x - a.x) / d;
+  const uy = (b.y - a.y) / d;
+  const nx = -uy;
+  const ny = ux;
+  const half = THREAD_WIDTH / 2;
+  const rimA = { x: a.x + ux * a.r, y: a.y + uy * a.r };
+  const rimB = { x: b.x - ux * b.r, y: b.y - uy * b.r };
+  const gap = Math.max(0, d - a.r - b.r);
+  const long = Math.min(FLARE.long, gap / 2);
+  // Where the flare meets its rim, on the circle, either side of the line.
+  const foot = (c: Circle, toward: 1 | -1, side: 1 | -1) => {
+    const angle = Math.min(0.35, FLARE.wide / c.r) * side * toward;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const dx = ux * toward;
+    const dy = uy * toward;
+    return { x: c.x + c.r * (dx * cos - dy * sin), y: c.y + c.r * (dx * sin + dy * cos) };
+  };
+  const at = (q: { x: number; y: number }, along: number, side: number) => ({
+    x: q.x + ux * along + nx * side,
+    y: q.y + uy * along + ny * side,
+  });
+  const p = (q: { x: number; y: number }) => `${q.x} ${q.y}`;
+  const bridge = [
+    `M ${p(foot(a, 1, 1))}`,
+    `Q ${p(at(rimA, 0, half))} ${p(at(rimA, long, half))}`,
+    `L ${p(at(rimB, -long, half))}`,
+    `Q ${p(at(rimB, 0, half))} ${p(foot(b, -1, -1))}`,
+    `L ${p(foot(b, -1, 1))}`,
+    `Q ${p(at(rimB, 0, -half))} ${p(at(rimB, -long, -half))}`,
+    `L ${p(at(rimA, long, -half))}`,
+    `Q ${p(at(rimA, 0, -half))} ${p(foot(a, 1, -1))}`,
+    "Z",
+  ].join(" ");
+  return { bridge, d: `M ${p(rimA)} L ${p(rimB)}`, back: `M ${p(rimB)} L ${p(rimA)}` };
+}
+
+// Where each of the MCU's teams (but the Avengers, its middle) sits round
+// its circle: the angle of its people's middle, in radians.
+export function teamAngles(placed: Placed[]): { team: Team; angle: number }[] {
+  const by = new Map<Team, { x: number; y: number }>();
+  const mcu = CIRCLE_BY_EARTH.get("616")!;
+  for (const p of placed) {
+    const team = p.character.earth === "616" ? p.character.team : undefined;
+    if (!team || team === "avengers") continue;
+    const sum = by.get(team) ?? { x: 0, y: 0 };
+    sum.x += p.x - mcu.x;
+    sum.y += p.y - mcu.y;
+    by.set(team, sum);
+  }
+  return [...by].map(([team, { x, y }]) => ({ team, angle: Math.atan2(y, x) }));
 }

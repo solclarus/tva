@@ -27,7 +27,15 @@ function initials(character: Character) {
     .join("");
 }
 
-export function Portrait({ character, className }: { character: Character; className?: string }) {
+export function Portrait({
+  character,
+  className,
+  style,
+}: {
+  character: Character;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   const sources = [
     CHARACTER_IMAGES[character.id] && characterImageUrl(CHARACTER_IMAGES[character.id]),
     PORTRAITS[character.id] && `https://image.tmdb.org/t/p/w185${PORTRAITS[character.id]}`,
@@ -43,6 +51,7 @@ export function Portrait({ character, className }: { character: Character; class
         EARTH_META[character.earth].cardClass,
         className,
       )}
+      style={style}
     >
       {source
         ? !loaded && <Skeleton className="absolute inset-0 rounded-none" />

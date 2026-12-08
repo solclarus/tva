@@ -12,22 +12,36 @@ test("the bare address opens home, and a work opens its card right there", async
   await expect(page).toHaveURL(/view=home/);
 });
 
-test("a poster on home's map opens its card, and the map moves about", async ({ page }) => {
+test("home's map and globe are pictures: they name what they show, and each opens its screen", async ({
+  page,
+}) => {
   await page.goto("./");
   const home = page.getByRole("main", { name: "Home" });
-  const poster = home.locator('button[tabindex="-1"][title="Iron Man 2"]');
-  await poster.click();
-  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText("Iron Man 2");
-  await expect(home).toBeVisible();
-  await page.keyboard.press("Escape");
+  // Nothing on them to press: the map's posters and the globe's pins are marks.
+  await expect(home.locator('[aria-hidden="true"] button:not([disabled])')).toHaveCount(0);
+  await expect(home.getByText(/^What .+ builds on and leads into$/)).toBeVisible();
+  await expect(home.getByText(/: where \d+ works? (is|are) set$/)).toBeVisible();
+  // Each is a way into its screen: the map opens at the work it was showing.
+  const shown = (await home.getByText(/builds on and leads into$/).textContent())!;
+  await home.getByRole("button", { name: "Open the connections map" }).click();
+  await expect(page).toHaveURL(/view=map/);
+  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText(
+    shown.replace(/^What (.+) builds on and leads into$/, "$1"),
+  );
+  await page.goto("./");
+  await page.getByRole("button", { name: "Open the places globe" }).click();
+  await expect(page).toHaveURL(/view=places/);
+});
 
-  // Dragging pans it (it may coast on a little after).
-  const before = await poster.boundingBox();
-  await page.mouse.move(before!.x + 200, before!.y + 60);
-  await page.mouse.down();
-  await page.mouse.move(before!.x + 120, before!.y + 20, { steps: 6 });
-  await page.mouse.up();
-  await expect.poll(async () => (await poster.boundingBox())!.x).toBeLessThan(before!.x - 40);
+test.describe("with motion", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  test("home's map moves on to another work by itself", async ({ page }) => {
+    await page.goto("./");
+    const shown = page.getByRole("main", { name: "Home" }).getByText(/builds on and leads into$/);
+    const first = await shown.textContent();
+    await expect.poll(() => shown.textContent(), { timeout: 10_000 }).not.toBe(first);
+  });
 });
 
 test("on a computer, home fits the screen without scrolling", async ({ page }) => {
@@ -95,7 +109,7 @@ test("home leads into the views: the story calendar, and the list to mark severa
   await expect(page).toHaveURL(/mode=chronology/);
   await expect(page.locator('button[aria-label="Iron Man"][data-work-id]')).toBeVisible();
 
-  await page.getByRole("group", { name: "Show" }).getByRole("button", { name: "Home" }).click();
+  await page.getByRole("button", { name: "TVA: home" }).click();
   await home.getByRole("button", { name: "Mark several" }).click();
   await expect(page).toHaveURL(/view=list/);
   // Already picking: the selection bar is up.
@@ -120,7 +134,7 @@ test("a route shows how far through it the viewer is", async ({ page }) => {
 
 test("home and the works keep links of their own", async ({ page }) => {
   await page.goto("./?view=map&mode=release");
-  await page.getByRole("group", { name: "Show" }).getByRole("button", { name: "Home" }).click();
+  await page.getByRole("button", { name: "TVA: home" }).click();
   // Home with an order set elsewhere still names itself, so a reload stays.
   await expect(page).toHaveURL(/view=home/);
   await page.reload();
@@ -133,12 +147,29 @@ test("home and the works keep links of their own", async ({ page }) => {
 
 test("every screen but home names itself in the link", async ({ page }) => {
   await page.goto("./");
-  await expect(page).toHaveURL(/\/$/);
+  // The address is the viewer's language; home adds nothing to it.
+  await expect(page).toHaveURL(/\/en$/);
   const views = page.getByRole("group", { name: "Show" });
   await views.getByRole("button", { name: "Works" }).click();
   await expect(page).toHaveURL(/view=map/);
   await views.getByRole("button", { name: "Characters" }).click();
   await expect(page).toHaveURL(/view=characters/);
-  await views.getByRole("button", { name: "Home" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  // Home is the TVA mark, which says so while home is shown.
+  const mark = page.getByRole("button", { name: "TVA: home" });
+  await expect(mark).not.toHaveAttribute("aria-current", "page");
+  await mark.click();
+  await expect(page).toHaveURL(/\/en$/);
+  await expect(mark).toHaveAttribute("aria-current", "page");
+  await expect(views.getByRole("button", { name: "Home" })).toHaveCount(0);
+});
+
+test("moving to another screen closes the card; the map and the list keep it", async ({ page }) => {
+  await page.goto("./?view=map&work=iron-man");
+  const title = page.locator("[data-slot=detail-title]").first();
+  await expect(title).toHaveText("Iron Man");
+  const views = page.getByRole("group", { name: "Show" });
+  await page.getByRole("group", { name: "Layout" }).getByRole("button", { name: "List" }).click();
+  await expect(title).toHaveText("Iron Man");
+  await views.getByRole("button", { name: "Characters" }).click();
+  await expect(page.locator("[data-slot=detail-title]")).toHaveCount(0);
 });

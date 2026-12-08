@@ -25,6 +25,11 @@ const en = {
   palettePlaceholder: "Type a command or a title",
   noMatches: "No matches",
   viewLabel: (mode: string) => `View: ${mode}`,
+  // The bar's View button, named under its icon.
+  viewButton: "View",
+  // Under the name, on home: what the app is.
+  brandTagline: "An unofficial map of Marvel watch order",
+  brandHome: "TVA: home",
   modeRecommended: "Recommended",
   modeConnections: "Connections",
   modeRelease: "Release",
@@ -106,12 +111,33 @@ const en = {
   homeCast: "Who's in it next",
   homeRecent: "Recently watched",
   homeRecentNone: "Works you mark watched show up here.",
-  homeOnMap: "See on the map",
+  // Home's map and globe are previews of those screens; each opens its own.
+  homeOpenMap: "Open the connections map",
+  homeOpenPlaces: "Open the places globe",
+  // Home's map and globe show what they do on their own, a work or a place
+  // at a time.
+  homeMapShows: (title: string) => `What ${title} builds on and leads into`,
+  homeGlobeShows: (place: string, n: number) =>
+    `${place}: where ${n} ${n === 1 ? "work is" : "works are"} set`,
   homeMarkMany: "Mark several",
   homeBuildsOn: "Builds on",
   homeStandalone: "Stands on its own: nothing to watch first.",
   homeNoPrereq: "Nothing first",
   charactersHint: "Pick a face for their works · drag for other Earths",
+  charactersMost: (n: number) => `Characters, most works first · ${n}`,
+  charactersEarths: "Every Earth, most people first",
+  peopleCount: (n: number) => `${n} ${n === 1 ? "person" : "people"}`,
+  peopleOn: (earth: string) => `The people of ${earth}`,
+  metOf: (met: number, of: number) => `Met ${met} of ${of}`,
+  teamShort: {
+    avengers: "Avengers",
+    guardians: "Guardians",
+    "spider-man": "Spider-Man",
+    street: "The streets",
+    shield: "S.H.I.E.L.D.",
+  } as Record<Team, string>,
+  threadLabel: (a: string, b: string, n: number, works: string) =>
+    `${n} crossed between ${a} and ${b}, in ${works}`,
   placesHint: "Pick a pin for the works set there",
   placesIndex: "Every place, most works first",
   placesWorks: (n: number) => `Works with a place · ${n}`,
@@ -190,6 +216,15 @@ const en = {
   collapseCard: "Smaller card",
   expandCard: "Larger card",
   shareProgress: "Share your progress",
+  share: "Share",
+  shareWork: (title: string) => `Share ${title}`,
+  postOnX: "Post on X",
+  copyLink: "Copy link",
+  workShareText: (title: string, before: number) =>
+    before > 0
+      ? `${before} ${before === 1 ? "work" : "works"} to watch before ${title}`
+      : `${title}: you can start right here`,
+  shareHashtags: "Marvel,MCU",
   progressShareText: (watched: number, total: number, percent: number, time: string) =>
     `I've watched ${watched} of the ${total} Marvel works out so far (${percent}%, ${time}).`,
   copied: "Copied",
@@ -198,6 +233,9 @@ const en = {
   copyText: "Copy text",
   showDetails: (title: string) => `Show what to watch before ${title}`,
   watchFirst: "Watch first",
+  // The card's two fold-outs, named beside their counts.
+  tabWatchFirst: "Watch first",
+  tabCast: "Cast",
   watchFirstCount: (n: number) => `${n} ${n === 1 ? "work" : "works"}, in order`,
   startHere: "Start here",
   duration: (minutes: number) => {
@@ -281,6 +319,9 @@ const ja: Messages = {
   palettePlaceholder: "コマンドか作品名を入力",
   noMatches: "見つかりません",
   viewLabel: (mode) => `表示: ${mode}`,
+  viewButton: "表示",
+  brandTagline: "マーベル作品の視聴順マップ（非公式）",
+  brandHome: "TVA：ホーム",
   modeRecommended: "おすすめ順",
   modeConnections: "つながり",
   modeRelease: "公開順",
@@ -358,12 +399,28 @@ const ja: Messages = {
   homeCast: "次の作品の登場人物",
   homeRecent: "最近観た作品",
   homeRecentNone: "観た作品を記録するとここに並びます。",
-  homeOnMap: "マップで見る",
+  homeOpenMap: "つながりマップを開く",
+  homeOpenPlaces: "舞台の地球儀を開く",
+  homeMapShows: (title) => `「${title}」の前後につながる作品`,
+  homeGlobeShows: (place, n) => `${place}：${n}作品の舞台`,
   homeMarkMany: "まとめて記録",
   homeBuildsOn: "前提になる作品",
   homeStandalone: "前提なしで楽しめます。",
   homeNoPrereq: "前提なし",
   charactersHint: "顔を選ぶと出演作 · ドラッグで他のアースへ",
+  charactersMost: (n) => `出演作の多いキャラクター · ${n}`,
+  charactersEarths: "すべてのアース（人数の多い順）",
+  peopleCount: (n) => `${n}人`,
+  peopleOn: (earth) => `${earth}の人々`,
+  metOf: (met, of) => `${of}人中${met}人に会った`,
+  teamShort: {
+    avengers: "アベンジャーズ",
+    guardians: "ガーディアンズ",
+    "spider-man": "スパイダーマン",
+    street: "ストリート",
+    shield: "S.H.I.E.L.D.",
+  },
+  threadLabel: (a, b, n, works) => `${works}で${a}と${b}の間を${n}人が行き来`,
   placesHint: "ピンを選ぶと、そこが舞台の作品が出ます",
   placesIndex: "すべての舞台（作品の多い順）",
   placesWorks: (n) => `舞台のある作品 · ${n}`,
@@ -440,6 +497,13 @@ const ja: Messages = {
   collapseCard: "カードを小さくする",
   expandCard: "カードを大きくする",
   shareProgress: "視聴記録を共有",
+  share: "共有",
+  shareWork: (title) => `${title} を共有`,
+  postOnX: "X でポスト",
+  copyLink: "リンクをコピー",
+  workShareText: (title, before) =>
+    before > 0 ? `「${title}」の前に観ておきたい${before}作品` : `「${title}」はここから観られます`,
+  shareHashtags: "マーベル,MCU",
   progressShareText: (watched, total, percent, time) =>
     `マーベル作品 公開済み${total}本中 ${watched}本を観ました（${percent}%・${time}）`,
   copied: "コピーしました",
@@ -448,6 +512,8 @@ const ja: Messages = {
   copyText: "文面をコピー",
   showDetails: (title) => `${title} の前に観る作品を表示`,
   watchFirst: "先に観る作品",
+  tabWatchFirst: "先に観る",
+  tabCast: "出演",
   watchFirstCount: (n) => `観る順に ${n} 作品`,
   startHere: "ここから観られます",
   duration: (minutes) => {
@@ -539,15 +605,25 @@ function earthLabelJa(earth: EarthId): string {
   return `アース${earth}`;
 }
 
-// First visit: the browser's language; afterwards, the viewer's last choice.
+// The language a link names (`/ja`, `/en`), if any.
+export function pathLocale(pathname: string): Locale | null {
+  const match = /^\/(ja|en)(?:\.html)?\/?$/.exec(pathname);
+  return match ? (match[1] as Locale) : null;
+}
+
+// The viewer's last choice; else, on a first visit, the language of the
+// link they came by, then the browser's.
 function detectLocale(): Locale {
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
     if (saved === "en" || saved === "ja") return saved;
   } catch {
-    // Storage blocked: fall through to the browser's language.
+    // Storage blocked: fall through to the link's or the browser's language.
   }
-  return navigator.language.toLowerCase().startsWith("ja") ? "ja" : "en";
+  return (
+    pathLocale(window.location.pathname) ??
+    (navigator.language.toLowerCase().startsWith("ja") ? "ja" : "en")
+  );
 }
 
 interface I18n {

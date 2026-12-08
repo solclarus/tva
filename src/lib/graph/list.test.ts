@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { GROUPS, type Grouping } from "./groups";
-import { listSections, runKey } from "./list";
-import { graphForMedia, WORK_GRAPHS } from "./relations";
+import { listPhaseOf, listSections, runKey } from "./list";
+import { graphForMedia, WORK_BY_ID, WORK_GRAPHS } from "./relations";
 import { watchFirst } from "./watch-order";
 
 const grouping: Grouping = {
@@ -55,5 +55,15 @@ describe("listSections", () => {
     const list = ids("release", graphForMedia(["animation"]));
     expect(list).toContain("what-if-s1");
     expect(list).not.toContain("iron-man");
+  });
+});
+
+describe("the list's phases", () => {
+  it("puts the One-Shots in the phase running when they came out", () => {
+    const of = (id: string) => listPhaseOf(WORK_BY_ID.get(id)!);
+    expect(of("one-shot-the-consultant")).toBe(1);
+    expect(of("one-shot-item-47")).toBe(1);
+    expect(of("one-shot-agent-carter")).toBe(2);
+    expect(of("one-shot-all-hail-the-king")).toBe(2);
   });
 });

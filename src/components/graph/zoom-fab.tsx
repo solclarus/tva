@@ -32,6 +32,7 @@ export function ZoomFab({ zoom, minZoom, maxZoom, onZoomIn, onZoomOut, onFit }: 
         onClick={onZoomIn}
         disabled={zoom >= maxZoom - EPSILON}
         aria-label={t.zoomIn}
+        title={t.zoomIn}
       >
         <ZoomIn className="size-4" />
       </Button>
@@ -50,11 +51,18 @@ export function ZoomFab({ zoom, minZoom, maxZoom, onZoomIn, onZoomOut, onFit }: 
         onClick={onZoomOut}
         disabled={zoom <= minZoom + EPSILON}
         aria-label={t.zoomOut}
+        title={t.zoomOut}
       >
         <ZoomOut className="size-4" />
       </Button>
       <FabDivider vertical />
-      <Button variant="ghost" size="icon" onClick={onFit} aria-label={t.fitToView}>
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={onFit}
+        aria-label={t.fitToView}
+        title={t.fitToView}
+      >
         <Maximize2 className="size-4" />
       </Button>
     </FabBar>

@@ -1,284 +1,255 @@
+import { Globe2, Users } from "lucide-react";
 import { useMemo, useState } from "react";
-import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 
-import type { Character } from "@/data/characters";
-import { EARTH_META } from "@/data/works";
-import {
-  CANVAS,
-  CIRCLES,
-  crossingPath,
-  labelAnchor,
-  placeCharacters,
-  ICON,
-  SPACING,
-} from "@/lib/character-venn";
-import { WORK_BY_ID } from "@/lib/graph/relations";
+import { CHARACTERS, type Character } from "@/data/characters";
+import { EARTH_META, type EarthId } from "@/data/works";
+import { CIRCLES, placeCharacters, standouts } from "@/lib/character-venn";
+import { metCharacters, worksCount } from "@/lib/characters";
 import { useI18n } from "@/lib/i18n";
-import { motionMs } from "@/lib/motion";
 import { useWide, useWider } from "@/lib/use-wide";
 import { cn } from "@/lib/utils";
+import { useWatched } from "@/lib/watched";
 
+import { EarthCircles, shortName } from "./earth-circles";
 import { Hint } from "./hint";
 import { Portrait } from "./portrait";
-import { ZoomFab } from "./zoom-fab";
+import { CARD_ROOM, PRESSED, rightRoom, SIDE_ROW, SideList } from "./side-list";
 
 interface Props {
   currentId: string | null;
   onPick: (id: string) => void;
+  // Closes the card.
+  onDeselect: () => void;
   cardShown: boolean;
 }
 
-const CIRCLE_BY_EARTH = new Map(CIRCLES.map((c) => [c.earth, c]));
+// What the card, the lists and the command bar leave of the screen, in
+// pixels from each edge.
+export interface Room {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
 
-const MAX_ZOOM = 2.5;
+// Everyone in at least one work, most first: the list down the left.
+const BY_WORKS = CHARACTERS.filter((c) => worksCount(c.id) > 0).sort(
+  (a, b) => worksCount(b.id) - worksCount(a.id),
+);
+// How many of an Earth's faces its row in the list shows.
+const FACES_PER_EARTH = 8;
 
-export function CharacterMap({ currentId, onPick, cardShown }: Props) {
-  const { t, earthLabel, titleOf } = useI18n();
+export function CharacterMap({ currentId, onPick, onDeselect, cardShown }: Props) {
+  const { t, earthLabel, locale } = useI18n();
   const wide = useWide();
   // The view controls line the top from `xl`.
   const wider = useWider();
+  const watched = useWatched();
+  const met = useMemo(() => (watched.size > 0 ? metCharacters(watched) : null), [watched]);
   const placed = useMemo(() => placeCharacters(), []);
+  const standing = useMemo(() => standouts(), []);
   const counts = useMemo(() => {
     const by = new Map<string, number>();
     for (const p of placed) by.set(p.character.earth, (by.get(p.character.earth) ?? 0) + 1);
     return by;
   }, [placed]);
-  const crossings = useMemo(
-    () =>
-      placed
-        .filter((p) => p.character.id === currentId)
-        .flatMap((p) =>
-          p.crossings.map((crossing) => ({
-            crossing,
-            ...crossingPath(p, CIRCLE_BY_EARTH.get(crossing.to)!),
-          })),
-        ),
-    [placed, currentId],
-  );
+  // An Earth picked in the list: the view goes to it and the rest dim.
+  const [pickedEarth, setPickedEarth] = useState<EarthId | null>(null);
 
-  // Fit the whole diagram in what the card and the command bar leave.
-  const room = {
-    left: wide ? (cardShown ? 544 : 24) : 12,
-    right: wide ? 96 : 12,
+  // Who's on each Earth, its lead first, then those who stand out, then by
+  // how many works they're in.
+  const earths = useMemo(() => {
+    const rank = (c: Character) =>
+      standing.get(c.id) === "lead" ? 2 : standing.get(c.id) === "major" ? 1 : 0;
+    return CIRCLES.filter((c) => (counts.get(c.earth) ?? 0) > 0)
+      .map(({ earth }) => ({
+        earth,
+        people: placed
+          .map((p) => p.character)
+          .filter((c) => c.earth === earth)
+          .sort((a, b) => rank(b) - rank(a) || worksCount(b.id) - worksCount(a.id)),
+      }))
+      .sort((a, b) => b.people.length - a.people.length);
+  }, [placed, standing, counts]);
+
+  // On a computer the lists stand either side, as on places (the card
+  // takes the left when it's open).
+  const room: Room = {
+    left: wide ? CARD_ROOM : 12,
+    right: wide ? rightRoom(wider) : 12,
     // Below the card on narrow screens, the controls along the top on wide.
-    top: !wide && cardShown ? 150 : wider ? 80 : 16,
+    top: !wide && cardShown ? 150 : wider ? 88 : 16,
     bottom: wide ? 24 : 96,
   };
-  const width = window.innerWidth - room.left - room.right;
-  const height = window.innerHeight - room.top - room.bottom;
-  const scale = Math.min(width / CANVAS.width, height / CANVAS.height, 1);
-  const x = room.left + (width - CANVAS.width * scale) / 2;
-  const y = room.top + (height - CANVAS.height * scale) / 2;
-  const minZoom = scale * 0.8;
-  // It opens on the MCU's Earth, filling the height, close enough to read
-  // its names; fitting shows the whole diagram.
-  const home = CIRCLE_BY_EARTH.get("616")!;
-  const openScale = Math.min(0.85, Math.max(scale, height / (home.r * 2.1)));
-  const openX = room.left + width / 2 - home.x * openScale;
-  const openY = room.top + height / 2 - home.y * openScale;
-  // The scale shown, in whole percent: set only when that changes, so a
-  // zoom doesn't redraw every icon on every frame.
-  const [zoom, setZoom] = useState(openScale);
+  // Refit when the card comes or goes.
+  const fitKey = `${cardShown}-${wide}-${wider}`;
 
   return (
-    <main aria-label={t.displayCharacters} className="h-dvh overflow-hidden hud-ground">
-      <TransformWrapper
-        // Refit when the card comes or goes.
-        key={`${cardShown}-${wide}-${wider}`}
-        initialScale={openScale}
-        initialPositionX={openX}
-        initialPositionY={openY}
-        minScale={minZoom}
-        maxScale={MAX_ZOOM}
-        onTransform={(_ref, state) => setZoom(Math.round(state.scale * 100) / 100)}
-        limitToBounds={false}
-        doubleClick={{ step: 0.6, mode: "zoomIn" }}
-        wheel={{ step: 0.08 }}
-        pinch={{ step: 5 }}
-      >
-        {(utils) => (
-          <>
-            <TransformComponent
-              wrapperStyle={{ width: "100vw", height: "100dvh" }}
-              contentStyle={{ width: CANVAS.width, height: CANVAS.height }}
-            >
-              <div className="relative" style={{ width: CANVAS.width, height: CANVAS.height }}>
-                {CIRCLES.map((c) => (
-                  <div key={c.earth} aria-hidden>
-                    <div
-                      className={cn(
-                        "absolute rounded-full opacity-[0.1]",
-                        EARTH_META[c.earth].colorClass,
-                      )}
-                      style={{ left: c.x - c.r, top: c.y - c.r, width: c.r * 2, height: c.r * 2 }}
-                    />
-                    <div
-                      className={cn(
-                        "absolute rounded-full border-2",
-                        // The TVA isn't an Earth: drawn dashed.
-                        c.earth === "tva" && "border-dashed",
-                        EARTH_META[c.earth].cardClass,
-                      )}
-                      style={{ left: c.x - c.r, top: c.y - c.r, width: c.r * 2, height: c.r * 2 }}
-                    />
-                  </div>
-                ))}
-                <svg
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 overflow-visible text-marquee"
-                  width={CANVAS.width}
-                  height={CANVAS.height}
+    <main aria-label={t.displayCharacters} className="relative h-dvh overflow-hidden hud-ground">
+      <EarthCircles
+        room={room}
+        placed={placed}
+        standing={standing}
+        counts={counts}
+        met={met}
+        currentId={currentId}
+        pickedEarth={pickedEarth}
+        onPick={onPick}
+        onTapAway={() => {
+          setPickedEarth(null);
+          onDeselect();
+        }}
+        fitKey={fitKey}
+      />
+
+      {!cardShown && !pickedEarth && <Hint>{t.charactersHint}</Hint>}
+
+      {wide && !cardShown && (
+        <SideList
+          side="left"
+          wider={wider}
+          label={t.charactersMost(BY_WORKS.length)}
+          icon={<Users className="size-3.5 text-marquee" aria-hidden />}
+        >
+          {BY_WORKS.map((character) => (
+            <li key={character.id}>
+              <PersonRow
+                character={character}
+                works={worksCount(character.id)}
+                current={character.id === currentId}
+                unmet={!!met && !met.has(character.id)}
+                onPick={onPick}
+              />
+            </li>
+          ))}
+        </SideList>
+      )}
+      {wide && (
+        <SideList
+          side="right"
+          wider={wider}
+          label={t.charactersEarths}
+          icon={<Globe2 className="size-3.5 text-marquee" aria-hidden />}
+          // Clear of the zoom controls in the corner below it.
+          className={wider ? "bottom-48" : undefined}
+        >
+          {earths.map(({ earth, people }) => {
+            const on = earth === pickedEarth;
+            const label = earthLabel(earth);
+            const about = t.earthHome[earth];
+            const metHere = met ? people.filter((c) => met.has(c.id)).length : null;
+            return (
+              <li
+                key={earth}
+                className={cn(
+                  "flex flex-col gap-1.5 border-t border-tint/8 py-2 first:border-t-0",
+                  on && "rounded-item border-transparent bg-marquee/10 ring-1 ring-marquee/40",
+                )}
+              >
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setPickedEarth(on ? null : earth)}
+                  title={about}
+                  className={cn(SIDE_ROW, "flex-col items-stretch gap-0.5 py-0.5")}
                 >
-                  <defs>
-                    <marker
-                      id="crossing-head"
-                      viewBox="0 0 10 10"
-                      refX="8"
-                      refY="5"
-                      markerWidth="7"
-                      markerHeight="7"
-                      orient="auto-start-reverse"
-                    >
-                      <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
-                    </marker>
-                  </defs>
-                  {crossings.map(({ crossing, d }) => {
+                  {/* What the Earth is leads; its number, in its color,
+                      and how many live there under it. */}
+                  <span className="truncate text-[0.8125rem] font-medium">{about ?? label}</span>
+                  <span className="flex items-center gap-1.5 font-mono text-[0.6875rem] text-muted-foreground tabular-nums">
+                    <span
+                      aria-hidden
+                      className={cn("size-1.5 shrink-0 rounded-full", EARTH_META[earth].colorClass)}
+                    />
+                    {about && <span>{label}</span>}
+                    <span className="ml-auto">
+                      {metHere === null
+                        ? t.peopleCount(people.length)
+                        : t.metOf(metHere, people.length)}
+                    </span>
+                  </span>
+                </button>
+                <ul aria-label={t.peopleOn(label)} className="flex items-center -space-x-1 px-1.5">
+                  {people.slice(0, FACES_PER_EARTH).map((character) => {
+                    const name = locale === "ja" ? character.nameJa : character.name;
                     return (
-                      <path
-                        key={crossing.to}
-                        d={d}
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={3}
-                        markerEnd="url(#crossing-head)"
-                      />
+                      <li key={character.id} className="relative focus-within:z-10 hover:z-10">
+                        <button
+                          type="button"
+                          onClick={() => onPick(character.id)}
+                          title={name}
+                          aria-label={name}
+                          className="block rounded-full transition hover:scale-110 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+                        >
+                          <Portrait
+                            character={character}
+                            className={cn(
+                              "size-7 border-2 border-card",
+                              met && !met.has(character.id) && "opacity-40 grayscale",
+                            )}
+                          />
+                        </button>
+                      </li>
                     );
                   })}
-                </svg>
-                {crossings.map(({ crossing, middle }) => {
-                  return (
-                    <div
-                      key={crossing.to}
-                      className="absolute z-20 -translate-1/2 rounded-full bg-marquee px-2.5 py-1 text-xs font-medium whitespace-nowrap text-background shadow-sm"
-                      style={{ left: middle.x, top: middle.y }}
-                    >
-                      {t.crossedTo(
-                        earthLabel(crossing.to),
-                        titleOf(WORK_BY_ID.get(crossing.work)!),
-                      )}
-                    </div>
-                  );
-                })}
-                {CIRCLES.map((c) => {
-                  const at = labelAnchor(c);
-                  const count = counts.get(c.earth) ?? 0;
-                  return (
-                    <div
-                      key={c.earth}
-                      className="absolute z-10 flex -translate-1/2 flex-col items-center rounded-full hud-glass px-3 py-1 text-center"
-                      style={{ left: at.x, top: at.y }}
-                    >
-                      <span className="flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap">
-                        <span className={`size-2 rounded-full ${EARTH_META[c.earth].colorClass}`} />
-                        {earthLabel(c.earth)}
-                        {count > 0 && (
-                          <span className="font-normal text-muted-foreground tabular-nums">
-                            {count}
-                          </span>
-                        )}
-                      </span>
-                      <span className="text-[0.6875rem] whitespace-nowrap text-muted-foreground">
-                        {t.earthHome[c.earth]}
-                      </span>
-                    </div>
-                  );
-                })}
-                {placed.map((p) => (
-                  <Icon
-                    key={p.character.id}
-                    character={p.character}
-                    x={p.x}
-                    y={p.y}
-                    current={p.character.id === currentId}
-                    onPick={onPick}
-                  />
-                ))}
-              </div>
-            </TransformComponent>
-            <ZoomFab
-              zoom={zoom}
-              minZoom={minZoom}
-              maxZoom={MAX_ZOOM}
-              onZoomIn={() => utils.zoomIn(0.25, motionMs(200))}
-              onZoomOut={() => utils.zoomOut(0.25, motionMs(200))}
-              onFit={() => utils.setTransform(x, y, scale, motionMs(200))}
-            />
-            {!cardShown && <Hint>{t.charactersHint}</Hint>}
-          </>
-        )}
-      </TransformWrapper>
+                  {people.length > FACES_PER_EARTH && (
+                    <li className="pl-2.5 font-mono text-[0.6875rem] text-muted-foreground tabular-nums">
+                      +{people.length - FACES_PER_EARTH}
+                    </li>
+                  )}
+                </ul>
+              </li>
+            );
+          })}
+        </SideList>
+      )}
     </main>
   );
 }
 
-// The name a character goes by, short enough for an icon: the last of the
-// names joined with a slash ("Iron Man" for "Tony Stark / Iron Man").
-function shortName(name: string) {
-  return name.split(/\s*[/／]\s*/).at(-1)!;
-}
-
-function Icon({
+// A row in the list of characters: their face, the name they go by, and
+// how many works they're in; it opens their card.
+function PersonRow({
   character,
-  x,
-  y,
+  works,
   current,
+  unmet,
   onPick,
 }: {
   character: Character;
-  x: number;
-  y: number;
+  works: number;
   current: boolean;
+  // In none of the works watched yet.
+  unmet: boolean;
   onPick: (id: string) => void;
 }) {
   const { t, locale, earthLabel } = useI18n();
   const name = locale === "ja" ? character.nameJa : character.name;
-  const real = character.earth === "1218";
   return (
     <button
       type="button"
       onClick={() => onPick(character.id)}
       aria-pressed={current}
-      title={name}
-      className="group absolute flex flex-col items-center gap-1 rounded-item focus-visible:outline-none"
-      style={{
-        left: x - SPACING / 2,
-        top: y - (real ? ICON * 0.75 : ICON / 2),
-        width: SPACING,
-      }}
+      className={cn(SIDE_ROW, PRESSED)}
     >
-      <span aria-hidden className="relative">
-        <Portrait
-          character={character}
-          className={cn(
-            "size-11 shadow-sm transition-transform group-hover:scale-110 group-focus-visible:ring-2 group-focus-visible:ring-marquee",
-            real &&
-              "size-16 border-marquee shadow-lg shadow-marquee/30 ring-2 ring-marquee/40 ring-offset-2 ring-offset-canvas",
-            current && "ring-3 ring-marquee",
-          )}
-        />
+      <Portrait
+        character={character}
+        className={cn("size-7 border", unmet && "opacity-40 grayscale")}
+      />
+      {/* The name they go by, and under it who they are, so the two Captain
+          Americas tell apart. */}
+      <span aria-hidden className={cn("flex min-w-0 flex-1 flex-col", unmet && "opacity-60")}>
+        <span className="truncate">{shortName(name)}</span>
+        {shortName(name) !== name && (
+          <span className="truncate text-[0.6875rem] text-muted-foreground">
+            {name.split(/\s*[/／]\s*/)[0]}
+          </span>
+        )}
       </span>
-      <span className="line-clamp-2 w-full text-center text-[0.6875rem]/tight [word-break:auto-phrase]">
-        {/* Read out in full; shown by the name they go by. */}
-        <span aria-hidden className={cn(real && "font-semibold")}>
-          {shortName(name)}
-        </span>
-        <span className="sr-only">{`${name}, ${earthLabel(character.earth)}`}</span>
+      <span className="sr-only">{`${name} (${earthLabel(character.earth)})`}</span>
+      <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
+        {t.routeCount(works)}
       </span>
-      {real && (
-        <span aria-hidden className="text-[0.625rem] font-semibold text-marquee italic">
-          {t.excelsior}
-        </span>
-      )}
     </button>
   );
 }
