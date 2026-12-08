@@ -248,15 +248,15 @@ export function EarthCircles({
                       <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
                     </marker>
                   </defs>
-                  {/* The threads between Earths, always there: thicker
-                      the more people crossed. */}
+                  {/* The threads between Earths, always there, each the
+                      same weight. */}
                   {THREADS.map((thread, i) => {
                     const key = `${thread.a}|${thread.b}`;
                     const lit =
                       pickedEarth !== null &&
                       (thread.a === pickedEarth || thread.b === pickedEarth);
                     const faded = (pickedEarth !== null && !lit) || crossings.length > 0;
-                    const { d, start, end } = threadPath(
+                    const d = threadPath(
                       CIRCLE_BY_EARTH.get(thread.a)!,
                       CIRCLE_BY_EARTH.get(thread.b)!,
                     );
@@ -274,7 +274,7 @@ export function EarthCircles({
                               fill="none"
                               stroke="currentColor"
                               strokeLinecap="round"
-                              strokeWidth={4 + thread.people.length * 0.8}
+                              strokeWidth={5}
                               className="thread-pulse drop-shadow-[0_0_6px_var(--marquee)]"
                               style={{
                                 animationDelay: `${(i * 0.37) % 2.8}s`,
@@ -287,27 +287,12 @@ export function EarthCircles({
                           fill="none"
                           stroke="currentColor"
                           strokeLinecap="round"
-                          strokeWidth={1.5 + thread.people.length * 0.6}
+                          strokeWidth={2}
                           className={cn(
                             "transition-opacity",
                             lit ? "opacity-90" : faded ? "opacity-10" : "opacity-45",
                           )}
                         />
-                        {/* Where it meets each rim, a soft light, so the line
-                            runs into the edge rather than stopping at it. */}
-                        {[start, end].map((at, n) => (
-                          <circle
-                            key={n}
-                            cx={at.x}
-                            cy={at.y}
-                            r={3 + thread.people.length * 0.4}
-                            fill="currentColor"
-                            className={cn(
-                              "blur-[1.5px] transition-opacity",
-                              lit ? "opacity-100" : faded ? "opacity-15" : "opacity-70",
-                            )}
-                          />
-                        ))}
                       </g>
                     );
                   })}

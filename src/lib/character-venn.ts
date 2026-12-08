@@ -472,15 +472,10 @@ export function earthThreads(crossings: Crossing[] = CROSSINGS): Thread[] {
   return [...by.values()];
 }
 
-// A thread's line: straight from one circle's edge to the other's, its
-// ends where it meets each rim, for a soft light to sit on.
+// A thread's line: one straight line from one Earth's middle to the
+// other's, under the faces, so the two read as joined by it.
 export function threadPath(a: Circle, b: Circle) {
-  const d = distance(a.x, a.y, b) || 1;
-  const ux = (b.x - a.x) / d;
-  const uy = (b.y - a.y) / d;
-  const start = { x: a.x + ux * a.r, y: a.y + uy * a.r };
-  const end = { x: b.x - ux * b.r, y: b.y - uy * b.r };
-  return { d: `M ${start.x} ${start.y} L ${end.x} ${end.y}`, start, end };
+  return `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
 }
 
 // Where each of the MCU's teams (but the Avengers, its middle) sits round
