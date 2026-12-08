@@ -186,52 +186,47 @@
     opacity: 0.4;
   }
 }
-/* A thread between Earths beats like a pulse, twice and a rest, and each
-   beat pushes a surge of light the way people went; the surge's path is
-   drawn with pathLength="100". */
+/* A thread between Earths beats like a heart, a strong beat and a weaker
+   one just after, then a rest; each beat pushes a surge of light down it
+   from where people left. A surge's path has pathLength="100", and its
+   dash starts hidden before the path and ends past it, so it never wraps. */
 .thread-beat {
-  animation: thread-beat 1.6s ease-out infinite;
+  animation: thread-beat 1.6s ease-in-out infinite;
 }
 @keyframes thread-beat {
   0%,
-  45%,
+  40%,
   100% {
     opacity: 0.4;
   }
-  8% {
+  6% {
     opacity: 1;
   }
-  18% {
+  14% {
     opacity: 0.55;
   }
-  26% {
-    opacity: 0.9;
+  20% {
+    opacity: 0.85;
   }
 }
 .thread-surge {
-  stroke-dasharray: 28 72;
-  animation: thread-surge 1.6s ease-out infinite;
+  stroke-dasharray: 36 200;
+  animation: thread-surge 1.6s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
 }
 @keyframes thread-surge {
   0% {
-    stroke-dashoffset: 100;
+    stroke-dashoffset: 36;
     opacity: 0;
   }
-  8% {
-    stroke-dashoffset: 78;
-    opacity: 0.9;
+  5% {
+    opacity: 1;
   }
-  18% {
-    stroke-dashoffset: 66;
-    opacity: 0.45;
+  38% {
+    opacity: 0.6;
   }
-  26% {
-    stroke-dashoffset: 40;
-    opacity: 0.85;
-  }
-  50%,
+  45%,
   100% {
-    stroke-dashoffset: 0;
+    stroke-dashoffset: -100;
     opacity: 0;
   }
 }

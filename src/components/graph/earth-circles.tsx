@@ -257,8 +257,9 @@ export function EarthCircles({
                       (thread.a === pickedEarth || thread.b === pickedEarth);
                     const faded = (pickedEarth !== null && !lit) || crossings.length > 0;
                     // Not all at once: each starts a little after the last.
-                    const delay = `${(i * 0.29) % 1.6}s`;
-                    const { bridge, d } = threadPath(
+                    const start = (i * 0.29) % 1.6;
+                    const delay = `${start}s`;
+                    const { bridge, d, back } = threadPath(
                       CIRCLE_BY_EARTH.get(thread.a)!,
                       CIRCLE_BY_EARTH.get(thread.b)!,
                     );
@@ -275,22 +276,23 @@ export function EarthCircles({
                           )}
                           style={faded ? undefined : { animationDelay: delay }}
                         />
-                        {/* Each beat pushes a surge the way most went. */}
-                        {!faded && (
-                          <path
-                            d={d}
-                            pathLength={100}
-                            fill="none"
-                            stroke="currentColor"
-                            strokeLinecap="round"
-                            strokeWidth={7}
-                            className="thread-surge blur-[2px]"
-                            style={{
-                              animationDelay: delay,
-                              animationDirection: thread.toward === thread.b ? "normal" : "reverse",
-                            }}
-                          />
-                        )}
+                        {/* Each beat pushes a surge from where most left: the
+                            strong one, then the weaker just after. */}
+                        {!faded &&
+                          [0, 0.22].map((after, n) => (
+                            <path
+                              key={n}
+                              d={thread.toward === thread.b ? d : back}
+                              pathLength={100}
+                              fill="none"
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeWidth={n === 0 ? 8 : 6}
+                              strokeOpacity={n === 0 ? 1 : 0.6}
+                              className="thread-surge blur-[2px]"
+                              style={{ animationDelay: `${start + after}s` }}
+                            />
+                          ))}
                       </g>
                     );
                   })}

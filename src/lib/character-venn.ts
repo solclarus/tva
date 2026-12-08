@@ -484,7 +484,7 @@ export function earthThreads(crossings: Crossing[] = CROSSINGS): Thread[] {
 // A thread between two Earths: one straight line of one width from rim to
 // rim, flared where it meets each edge so it runs into the circle rather
 // than stopping at it. Returns its filled outline, and the line down its
-// middle for the pulse to run along.
+// middle either way, for the pulse to run along from where people left.
 export const THREAD_WIDTH = 3;
 // How wide the flare is where it meets the rim, in pixels either side, and
 // how far along the line it takes to narrow to the line's width.
@@ -525,7 +525,7 @@ export function threadPath(a: Circle, b: Circle) {
     `Q ${p(at(rimA, 0, -half))} ${p(foot(a, 1, -1))}`,
     "Z",
   ].join(" ");
-  return { bridge, d: `M ${p(rimA)} L ${p(rimB)}` };
+  return { bridge, d: `M ${p(rimA)} L ${p(rimB)}`, back: `M ${p(rimB)} L ${p(rimA)}` };
 }
 
 // Where each of the MCU's teams (but the Avengers, its middle) sits round
