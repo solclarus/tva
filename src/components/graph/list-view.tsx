@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { FRANCHISE_META, isUpcoming, type Franchise, type WorkNode } from "@/data/works";
 import type { Grouping } from "@/lib/graph/groups";
 import { timelineYear, type ViewMode } from "@/lib/graph/layout";
-import { listSections, runKey } from "@/lib/graph/list";
+import { listPhaseOf, listSections, runKey } from "@/lib/graph/list";
 import type { WorkGraph } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -223,9 +223,11 @@ function SelectAll({
   );
 }
 
-// A section's works in runs under small headings, keeping their order: in
-// recommended order an MCU phase or another franchise, on the timelines a
-// year. Consecutive works alike (the same `key`) share a run.
+// A section's works in runs under small headings. On the timelines a
+// year, consecutive works of one year sharing a run. In recommended order
+// the MCU first, phase by phase, then each other franchise as it first
+// comes: works alike (the same `key`) share one run wherever they fall,
+// each run keeping its works' order.
 type Run = { key: string; works: WorkNode[]; dot?: string } & (
   | { kind: "phase"; phase: number }
   | { kind: "franchise"; franchise: Franchise }
@@ -238,8 +240,8 @@ function runsOf(works: WorkNode[], mode: ViewMode): Run[] {
     if (mode !== "recommended") {
       const year = timelineYear(work, mode);
       run = { key: `year:${year}`, kind: "year", year, works: [work] };
-    } else if (work.phase !== undefined) {
-      run = { key: runKey(work), kind: "phase", phase: work.phase, works: [work] };
+    } else if (listPhaseOf(work) !== undefined) {
+      run = { key: runKey(work), kind: "phase", phase: listPhaseOf(work)!, works: [work] };
     } else {
       const { franchise } = work;
       run = {
@@ -250,9 +252,13 @@ function runsOf(works: WorkNode[], mode: ViewMode): Run[] {
         works: [work],
       };
     }
-    const last = runs.at(-1);
-    if (last?.key === run.key) last.works.push(work);
+    const same = mode === "recommended" ? runs.find((r) => r.key === run.key) : runs.at(-1);
+    if (same?.key === run.key) same.works.push(work);
     else runs.push(run);
   }
-  return runs;
+  if (mode !== "recommended") return runs;
+  const phases = runs
+    .filter((r) => r.kind === "phase")
+    .sort((a, b) => (a.kind === "phase" && b.kind === "phase" ? a.phase - b.phase : 0));
+  return [...phases, ...runs.filter((r) => r.kind !== "phase")];
 }
