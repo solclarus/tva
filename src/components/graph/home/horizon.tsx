@@ -1,6 +1,6 @@
 // The places' globe at the foot of home.
 
-import { ChevronRight, Earth, MapPin } from "lucide-react";
+import { Earth, MapPin } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef } from "react";
 
 import { placeLabel, SPOTS } from "@/data/locations";
@@ -11,7 +11,7 @@ import { useNear } from "@/lib/use-near";
 import { useSize } from "@/lib/use-size";
 import { cn } from "@/lib/utils";
 
-import { FOCUS } from "./shared";
+import { FOCUS, OpenCue } from "./shared";
 
 // The globe and its map of the world load only when home is shown.
 const HomeGlobe = lazy(() => import("./home-globe"));
@@ -78,17 +78,18 @@ export function Horizon({
           {t.homeGlobeShows(placeLabel(spot, locale === "ja"), spot.works.length)}
         </p>
       )}
+      {/* The globe, as far as it shows, is one way into the places. */}
       <button
         type="button"
         onClick={onOpenPlaces}
+        aria-label={t.homeOpenPlaces}
         className={cn(
-          "pointer-events-auto absolute bottom-2 inline-flex items-center gap-1 rounded-full bg-background/60 px-2.5 py-1 text-xs text-muted-foreground backdrop-blur transition-colors hover:text-foreground lg:bottom-4",
+          "group pointer-events-auto absolute bottom-0 flex cursor-pointer items-end justify-center rounded-t-full pb-4",
           FOCUS,
         )}
+        style={{ width: size, height: size * 0.78 }}
       >
-        <Earth className="size-3.5 text-marquee" aria-hidden />
-        {t.displayPlaces}
-        <ChevronRight className="size-3" aria-hidden />
+        <OpenCue icon={Earth}>{t.homeOpenPlaces}</OpenCue>
       </button>
     </div>
   );

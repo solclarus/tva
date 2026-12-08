@@ -12,7 +12,7 @@ test("the bare address opens home, and a work opens its card right there", async
   await expect(page).toHaveURL(/view=home/);
 });
 
-test("home's map and globe are pictures: they name what they show, and their links open the views", async ({
+test("home's map and globe are pictures: they name what they show, and each opens its screen", async ({
   page,
 }) => {
   await page.goto("./");
@@ -21,8 +21,16 @@ test("home's map and globe are pictures: they name what they show, and their lin
   await expect(home.locator('[aria-hidden="true"] button:not([disabled])')).toHaveCount(0);
   await expect(home.getByText(/^What .+ builds on and leads into$/)).toBeVisible();
   await expect(home.getByText(/: where \d+ works? (is|are) set$/)).toBeVisible();
-  await home.getByRole("button", { name: "See on the map" }).click();
+  // Each is a way into its screen: the map opens at the work it was showing.
+  const shown = (await home.getByText(/builds on and leads into$/).textContent())!;
+  await home.getByRole("button", { name: "Open the connections map" }).click();
   await expect(page).toHaveURL(/view=map/);
+  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText(
+    shown.replace(/^What (.+) builds on and leads into$/, "$1"),
+  );
+  await page.goto("./");
+  await page.getByRole("button", { name: "Open the places globe" }).click();
+  await expect(page).toHaveURL(/view=places/);
 });
 
 test.describe("with motion", () => {

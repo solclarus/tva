@@ -2,10 +2,8 @@ import {
   CalendarClock,
   ChartColumnBig,
   Check,
-  ChevronRight,
   History,
   LayoutGrid,
-  Map as MapIcon,
   Milestone,
   Play,
   Route as RouteIcon,
@@ -29,7 +27,7 @@ import { MiniMap } from "./mini-map";
 import { CaughtUp, NextWork, UpNext } from "./next-work";
 import { Rail } from "./rail";
 import { Gauge, PhaseBars, WorkCells, YearBars } from "./readouts";
-import { FOCUS, ITEM, Widget } from "./shared";
+import { ITEM, Widget } from "./shared";
 
 interface Props {
   // The work whose card is open, marked on the map.
@@ -41,6 +39,8 @@ interface Props {
   onOpenRoute: (id: string) => void;
   onOpenCharacter: (id: string) => void;
   onExplore: (target: DisplayTarget, order?: ViewMode) => void;
+  // The map, at the work its preview was showing (or the open card's).
+  onOpenMap: (id: string | null) => void;
   onMarkInList: () => void;
 }
 
@@ -51,6 +51,7 @@ export function HomeView({
   onOpenRoute,
   onOpenCharacter,
   onExplore,
+  onOpenMap,
   onMarkInList,
 }: Props) {
   const { t, titleOf } = useI18n();
@@ -142,20 +143,8 @@ export function HomeView({
             </div>
             <Rail index={index} watched={watched} />
           </section>
-          <MiniMap watched={watched} selectedId={selectedId} />
+          <MiniMap watched={watched} selectedId={selectedId} onOpen={onOpenMap} />
           <Horizon selectedId={selectedId} onOpenPlaces={() => onExplore("places")} />
-          <button
-            type="button"
-            onClick={() => onExplore("map", "recommended")}
-            className={cn(
-              "absolute top-16 right-0 z-10 hidden items-center gap-1 rounded-full bg-background/60 px-2.5 py-1 text-xs text-muted-foreground backdrop-blur transition-colors hover:text-foreground lg:inline-flex",
-              FOCUS,
-            )}
-          >
-            <MapIcon className="size-3.5 text-marquee" aria-hidden />
-            {t.homeOnMap}
-            <ChevronRight className="size-3" aria-hidden />
-          </button>
         </m.div>
 
         <Column>

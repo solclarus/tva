@@ -1,7 +1,7 @@
 // Pieces every part of the home dashboard shares: its widget, the list
 // that shows whole rows only, the focus ring and the fade it enters with.
 
-import { ChevronRight, Play } from "lucide-react";
+import { ArrowRight, ChevronRight, Play, type LucideIcon } from "lucide-react";
 import * as m from "motion/react-m";
 
 import type { Tally } from "@/lib/progress";
@@ -68,5 +68,21 @@ export function Widget({
       </header>
       {children}
     </m.section>
+  );
+}
+
+// What a preview on home opens, said loudly enough to be seen as a way
+// in: a lit pill that brightens, its arrow leaning on, while the preview
+// (a `group`) is pointed at or focused.
+export function OpenCue({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-marquee/50 bg-background/70 px-3.5 py-1.5 text-sm font-medium text-foreground shadow-[0_0_18px_rgb(92_214_255/0.18)] backdrop-blur transition-colors group-hover:border-marquee group-hover:bg-marquee/20 group-focus-visible:border-marquee group-focus-visible:bg-marquee/20">
+      <Icon className="size-4 text-marquee" aria-hidden />
+      {children}
+      <ArrowRight
+        className="size-3.5 transition-transform group-hover:translate-x-0.5 group-focus-visible:translate-x-0.5"
+        aria-hidden
+      />
+    </span>
   );
 }

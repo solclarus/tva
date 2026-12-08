@@ -111,7 +111,9 @@ const en = {
   homeCast: "Who's in it next",
   homeRecent: "Recently watched",
   homeRecentNone: "Works you mark watched show up here.",
-  homeOnMap: "See on the map",
+  // Home's map and globe are previews of those screens; each opens its own.
+  homeOpenMap: "Open the connections map",
+  homeOpenPlaces: "Open the places globe",
   // Home's map and globe show what they do on their own, a work or a place
   // at a time.
   homeMapShows: (title: string) => `What ${title} builds on and leads into`,
@@ -383,7 +385,8 @@ const ja: Messages = {
   homeCast: "次の作品の登場人物",
   homeRecent: "最近観た作品",
   homeRecentNone: "観た作品を記録するとここに並びます。",
-  homeOnMap: "マップで見る",
+  homeOpenMap: "つながりマップを開く",
+  homeOpenPlaces: "舞台の地球儀を開く",
   homeMapShows: (title) => `「${title}」の前後につながる作品`,
   homeGlobeShows: (place, n) => `${place}：${n}作品の舞台`,
   homeMarkMany: "まとめて記録",

@@ -479,6 +479,11 @@ export function Graph() {
             if (order) setMode(order);
             showDisplay(target);
           }}
+          onOpenMap={(id) => {
+            setMode("recommended");
+            showDisplay("map");
+            if (id) handleSearchSelect(id);
+          }}
           onMarkInList={() => {
             showDisplay("list");
             setListSelecting(true);
