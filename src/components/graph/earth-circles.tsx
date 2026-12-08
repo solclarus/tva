@@ -256,40 +256,41 @@ export function EarthCircles({
                       pickedEarth !== null &&
                       (thread.a === pickedEarth || thread.b === pickedEarth);
                     const faded = (pickedEarth !== null && !lit) || crossings.length > 0;
+                    // Not all at once: each starts a little after the last.
+                    const delay = `${(i * 0.29) % 1.6}s`;
                     const { bridge, d } = threadPath(
                       CIRCLE_BY_EARTH.get(thread.a)!,
                       CIRCLE_BY_EARTH.get(thread.b)!,
                     );
                     return (
                       <g key={key}>
+                        {/* The line itself beats, unless something else is
+                            looked at. */}
                         <path
                           d={bridge}
                           fill="currentColor"
                           className={cn(
                             "transition-opacity",
-                            lit ? "opacity-90" : faded ? "opacity-10" : "opacity-50",
+                            faded ? "opacity-10" : lit ? "opacity-90" : "thread-beat",
                           )}
+                          style={faded ? undefined : { animationDelay: delay }}
                         />
-                        {/* A pulse runs the way people went: from a to b along the
-                            path, back the other way by running it in
-                            reverse, both if they crossed both ways. */}
-                        {!faded &&
-                          thread.toward.map((to) => (
-                            <path
-                              key={to}
-                              d={d}
-                              pathLength={100}
-                              fill="none"
-                              stroke="currentColor"
-                              strokeLinecap="round"
-                              strokeWidth={5}
-                              className="thread-pulse drop-shadow-[0_0_6px_var(--marquee)]"
-                              style={{
-                                animationDelay: `${(i * 0.37) % 2.8}s`,
-                                animationDirection: to === thread.b ? "normal" : "reverse",
-                              }}
-                            />
-                          ))}
+                        {/* Each beat pushes a surge the way most went. */}
+                        {!faded && (
+                          <path
+                            d={d}
+                            pathLength={100}
+                            fill="none"
+                            stroke="currentColor"
+                            strokeLinecap="round"
+                            strokeWidth={7}
+                            className="thread-surge blur-[2px]"
+                            style={{
+                              animationDelay: delay,
+                              animationDirection: thread.toward === thread.b ? "normal" : "reverse",
+                            }}
+                          />
+                        )}
                       </g>
                     );
                   })}

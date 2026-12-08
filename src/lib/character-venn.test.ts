@@ -177,7 +177,7 @@ describe("threads between Earths", () => {
     );
     expect(raimi.works).toEqual(["spider-man-no-way-home"]);
     // They came to the MCU's Earth: the way its pulse runs.
-    expect(raimi.toward).toEqual(["616"]);
+    expect(raimi.toward).toBe("616");
     const keys = threads.map((t) => `${t.a}|${t.b}`);
     expect(new Set(keys).size).toBe(keys.length);
   });

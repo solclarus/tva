@@ -453,23 +453,32 @@ export interface Thread {
   b: EarthId;
   people: string[];
   works: string[];
-  // The Earths people went to along it: one end, or both if they crossed
-  // both ways.
-  toward: EarthId[];
+  // The way most went along it: the Earth at that end.
+  toward: EarthId;
 }
 export function earthThreads(crossings: Crossing[] = CROSSINGS): Thread[] {
-  const by = new Map<string, Thread>();
+  const by = new Map<string, Thread & { ways: Map<EarthId, number> }>();
   for (const crossing of crossings) {
     const from = CHARACTER_BY_ID.get(crossing.character)?.earth;
     if (!from || from === crossing.to) continue;
     const [a, b] = [from, crossing.to].sort() as [EarthId, EarthId];
-    const thread = by.get(`${a}|${b}`) ?? { a, b, people: [], works: [], toward: [] };
-    if (!thread.toward.includes(crossing.to)) thread.toward.push(crossing.to);
+    const thread = by.get(`${a}|${b}`) ?? {
+      a,
+      b,
+      people: [] as string[],
+      works: [] as string[],
+      toward: crossing.to,
+      ways: new Map<EarthId, number>(),
+    };
     if (!thread.people.includes(crossing.character)) thread.people.push(crossing.character);
     if (!thread.works.includes(crossing.work)) thread.works.push(crossing.work);
+    thread.ways.set(crossing.to, (thread.ways.get(crossing.to) ?? 0) + 1);
     by.set(`${a}|${b}`, thread);
   }
-  return [...by.values()];
+  return [...by.values()].map(({ ways, ...thread }) => ({
+    ...thread,
+    toward: [...ways].reduce((most, way) => (way[1] > most[1] ? way : most))[0],
+  }));
 }
 
 // A thread between two Earths: one straight line of one width from rim to

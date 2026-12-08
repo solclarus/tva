@@ -186,28 +186,57 @@
     opacity: 0.4;
   }
 }
-/* A bead of light down a thread between Earths, swelling in and out as it
-   goes, like a pulse; the paths are drawn with pathLength="100". */
-.thread-pulse {
-  stroke-dasharray: 14 86;
-  animation: thread-pulse 2.8s ease-in-out infinite;
+/* A thread between Earths beats like a pulse, twice and a rest, and each
+   beat pushes a surge of light the way people went; the surge's path is
+   drawn with pathLength="100". */
+.thread-beat {
+  animation: thread-beat 1.6s ease-out infinite;
 }
-@keyframes thread-pulse {
+@keyframes thread-beat {
+  0%,
+  45%,
+  100% {
+    opacity: 0.4;
+  }
+  8% {
+    opacity: 1;
+  }
+  18% {
+    opacity: 0.55;
+  }
+  26% {
+    opacity: 0.9;
+  }
+}
+.thread-surge {
+  stroke-dasharray: 28 72;
+  animation: thread-surge 1.6s ease-out infinite;
+}
+@keyframes thread-surge {
   0% {
     stroke-dashoffset: 100;
     opacity: 0;
   }
-  25%,
-  75% {
-    opacity: 1;
+  8% {
+    stroke-dashoffset: 78;
+    opacity: 0.9;
   }
+  18% {
+    stroke-dashoffset: 66;
+    opacity: 0.45;
+  }
+  26% {
+    stroke-dashoffset: 40;
+    opacity: 0.85;
+  }
+  50%,
   100% {
     stroke-dashoffset: 0;
     opacity: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .thread-pulse {
+  .thread-surge {
     display: none;
   }
 }
