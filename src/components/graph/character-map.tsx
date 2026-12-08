@@ -50,7 +50,7 @@ const BY_WORKS = CHARACTERS.filter((c) => worksOf(c.id) > 0).sort(
   (a, b) => worksOf(b.id) - worksOf(a.id),
 );
 // How many of an Earth's faces its row in the list shows.
-const FACES_PER_EARTH = 7;
+const FACES_PER_EARTH = 8;
 
 export function CharacterMap({ currentId, onPick, cardShown }: Props) {
   const { t, earthLabel, titleOf, locale } = useI18n();
@@ -334,12 +334,14 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
                 {earths.map(({ circle, people }) => {
                   const on = circle.earth === pickedEarth;
                   const label = earthLabel(circle.earth);
+                  const about = t.earthHome[circle.earth];
                   return (
                     <li
                       key={circle.earth}
                       className={cn(
-                        "flex flex-col gap-1.5 rounded-item py-1.5 transition-colors",
-                        on && "bg-marquee/10 ring-1 ring-marquee/40",
+                        "flex flex-col gap-1.5 border-t border-tint/8 py-2 first:border-t-0",
+                        on &&
+                          "rounded-item border-transparent bg-marquee/10 ring-1 ring-marquee/40",
                       )}
                     >
                       <button
@@ -354,44 +356,54 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
                           const to = framing(circle.earth);
                           utils.setTransform(to.x, to.y, to.s, motionMs(400));
                         }}
-                        className={cn(SIDE_ROW, "items-start py-0.5")}
+                        title={about}
+                        className={cn(SIDE_ROW, "flex-col items-stretch gap-0.5 py-0.5")}
                       >
-                        <span
-                          aria-hidden
-                          className={cn(
-                            "mt-1 size-2 shrink-0 rounded-full",
-                            EARTH_META[circle.earth].colorClass,
-                          )}
-                        />
-                        <span className="flex min-w-0 flex-1 flex-col">
-                          <span className={cn("truncate", on && "font-medium")}>{label}</span>
-                          <span className="truncate text-[0.6875rem] text-muted-foreground">
-                            {t.earthHome[circle.earth]}
-                          </span>
+                        {/* What the Earth is leads; its number, in its color,
+                            and how many live there under it. */}
+                        <span className="truncate text-[0.8125rem] font-medium">
+                          {about ?? label}
                         </span>
-                        <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
-                          {t.peopleCount(people.length)}
+                        <span className="flex items-center gap-1.5 font-mono text-[0.6875rem] text-muted-foreground tabular-nums">
+                          <span
+                            aria-hidden
+                            className={cn(
+                              "size-1.5 shrink-0 rounded-full",
+                              EARTH_META[circle.earth].colorClass,
+                            )}
+                          />
+                          {about && <span>{label}</span>}
+                          <span className="ml-auto">{t.peopleCount(people.length)}</span>
                         </span>
                       </button>
-                      <ul aria-label={t.peopleOn(label)} className="flex items-center gap-1 px-1.5">
+                      <ul
+                        aria-label={t.peopleOn(label)}
+                        className="flex items-center -space-x-1 px-1.5"
+                      >
                         {people.slice(0, FACES_PER_EARTH).map((character) => {
                           const name = locale === "ja" ? character.nameJa : character.name;
                           return (
-                            <li key={character.id}>
+                            <li
+                              key={character.id}
+                              className="relative focus-within:z-10 hover:z-10"
+                            >
                               <button
                                 type="button"
                                 onClick={() => onPick(character.id)}
                                 title={name}
                                 aria-label={name}
-                                className="block rounded-full transition hover:brightness-125 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+                                className="block rounded-full transition hover:scale-110 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
                               >
-                                <Portrait character={character} className="size-7 border" />
+                                <Portrait
+                                  character={character}
+                                  className="size-7 border-2 border-card"
+                                />
                               </button>
                             </li>
                           );
                         })}
                         {people.length > FACES_PER_EARTH && (
-                          <li className="pl-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+                          <li className="pl-2.5 font-mono text-[0.6875rem] text-muted-foreground tabular-nums">
                             +{people.length - FACES_PER_EARTH}
                           </li>
                         )}
