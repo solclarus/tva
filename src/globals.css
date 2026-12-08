@@ -190,6 +190,31 @@
     opacity: 0.4;
   }
 }
+/* What's picked, on a view big enough to lose it in (the map, the
+   characters' Earths, the globe, space): a ring of light spreads from it
+   and fades, again every few seconds, so the eye finds it. Still with
+   reduced motion. */
+.select-ping {
+  opacity: 0;
+  animation: select-ping 3s ease-out 0.45s infinite;
+}
+@keyframes select-ping {
+  0% {
+    opacity: 0.9;
+    scale: 1;
+  }
+  27%,
+  100% {
+    opacity: 0;
+    scale: 1.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .select-ping {
+    display: none;
+  }
+}
+
 /* A thread between Earths beats once and rests: it swells brighter as a
    surge of light runs down it from where people left. The surge's path has
    pathLength="100", and its dash starts hidden before the path and ends

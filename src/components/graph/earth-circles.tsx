@@ -509,6 +509,9 @@ function Icon({
       }}
     >
       <span aria-hidden className="relative">
+        {current && (
+          <span className="select-ping pointer-events-none absolute -inset-1 rounded-full text-marquee shadow-[0_0_14px_currentColor] ring-2 ring-marquee" />
+        )}
         <Portrait
           character={character}
           className={cn(

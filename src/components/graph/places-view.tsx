@@ -145,6 +145,7 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
       lon: s.lon,
       label: placeLabel(s, locale === "ja"),
       fictional: s.fictional,
+      picked: s.key === picked,
       ...marked(s.key),
     })),
   ];

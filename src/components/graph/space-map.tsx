@@ -394,6 +394,12 @@ export function SpaceMap({
                 dim && "opacity-[calc(var(--depth)*0.5)]",
               )}
             >
+              {world.key === picked && (
+                <span
+                  aria-hidden
+                  className="select-ping pointer-events-none absolute inset-0 rounded-full text-marquee shadow-[0_0_10px_currentColor] ring-2 ring-marquee"
+                />
+              )}
               <span
                 className={cn(
                   "absolute top-full mt-0.5 rounded-full bg-background/50 px-1.5 text-[11px] tracking-wide whitespace-nowrap backdrop-blur-sm transition-opacity",

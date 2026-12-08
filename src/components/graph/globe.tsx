@@ -38,6 +38,8 @@ export interface Pin {
   emphasis?: boolean;
   // Drawn faint: places of anything else, while something is selected.
   dim?: boolean;
+  // The place picked itself: a ring of light spreads from it now and then.
+  picked?: boolean;
 }
 
 // The camera: far enough back for the globe to fill about 85% of the canvas.
@@ -424,6 +426,12 @@ export function Globe({
           >
             {/* In the hologram's own light: a point, ringed when it's one of
                 what's selected; a fictional place's ring dashed. */}
+            {pin.picked && (
+              <span
+                aria-hidden
+                className="select-ping pointer-events-none absolute inset-0 rounded-full shadow-[0_0_10px_currentColor] ring-2 ring-current"
+              />
+            )}
             <span
               className={cn(
                 "relative flex items-center justify-center rounded-full",
