@@ -13,7 +13,7 @@ import { useWatched } from "@/lib/watched";
 import { EarthCircles, shortName } from "./earth-circles";
 import { Hint } from "./hint";
 import { Portrait } from "./portrait";
-import { PRESSED, SIDE, SIDE_ROW, SideList } from "./side-list";
+import { CARD_ROOM, PRESSED, rightRoom, SIDE_ROW, SideList } from "./side-list";
 
 interface Props {
   currentId: string | null;
@@ -72,10 +72,9 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
 
   // On a computer the lists stand either side, as on places (the card
   // takes the left when it's open).
-  const side = wider ? SIDE.xl : SIDE.lg;
   const room: Room = {
-    left: wide ? (cardShown ? 544 : 24 + side + 24) : 12,
-    right: wide ? (wider ? 24 : 96) + side + 24 : 12,
+    left: wide ? CARD_ROOM : 12,
+    right: wide ? rightRoom(wider) : 12,
     // Below the card on narrow screens, the controls along the top on wide.
     top: !wide && cardShown ? 150 : wider ? 88 : 16,
     bottom: wide ? 24 : 96,
@@ -102,7 +101,6 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
       {wide && !cardShown && (
         <SideList
           side="left"
-          width={side}
           wider={wider}
           label={t.charactersMost(BY_WORKS.length)}
           icon={<Users className="size-3.5 text-marquee" aria-hidden />}
@@ -123,7 +121,6 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
       {wide && (
         <SideList
           side="right"
-          width={side}
           wider={wider}
           label={t.charactersEarths}
           icon={<Globe2 className="size-3.5 text-marquee" aria-hidden />}

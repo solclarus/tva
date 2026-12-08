@@ -74,7 +74,7 @@ export function HomeView({
         variants={{ shown: { transition: { staggerChildren: 0.05 } } }}
         initial="hidden"
         animate="shown"
-        className="mx-auto flex max-w-[120rem] flex-col gap-8 lg:grid lg:h-full lg:grid-cols-[17rem_minmax(0,1fr)_16rem] lg:gap-6 xl:grid-cols-[20rem_minmax(0,1fr)_19rem] xl:gap-10"
+        className="mx-auto flex max-w-[120rem] flex-col gap-8 lg:grid lg:h-full lg:grid-cols-[var(--side-width)_minmax(0,1fr)_var(--side-width)] lg:gap-6 xl:gap-10"
       >
         {/* What this is, above everything on a phone; a computer has it in
             the bar along the top, and in between it sits over the left

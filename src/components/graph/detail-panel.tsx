@@ -180,7 +180,7 @@ export function DetailPanel({
     // stopping above the command bar; narrower, it floats across the top.
     <div
       data-slot="detail-card"
-      className="pointer-events-none fixed inset-x-0 top-4 z-30 px-4 sm:top-6 lg:top-4 lg:right-auto lg:left-4 lg:w-lg lg:px-0 lg:pr-0 xl:top-20"
+      className="pointer-events-none fixed inset-x-0 top-4 z-30 px-4 sm:top-6 lg:top-4 lg:right-auto lg:left-4 lg:w-(--side-width) lg:px-0 lg:pr-0 xl:top-20"
     >
       {/* The card floats in and out once; moving to another work or route
             only replays its contents, so it stays in place. */}
@@ -227,7 +227,10 @@ export function DetailPanel({
               // shortened list can't fit (a short screen); otherwise just
               // the list scrolls.
               <div className="relative -mx-4 -my-3 flex min-h-0 flex-col overflow-y-auto overscroll-contain px-4 py-3 lg:-mx-5 lg:-my-4 lg:px-5 lg:py-4">
-                <div className="relative flex shrink-0 items-start gap-3">
+                {/* On a computer the card is as narrow as the side lists, so its
+                    buttons take a row of their own above, leaving the title
+                    the whole width; wider, they sit in its corner. */}
+                <div className="relative flex shrink-0 items-start gap-3 lg:flex-col-reverse lg:items-stretch lg:gap-1">
                   <div className="min-w-0 flex-1">
                     {previous && (
                       <button
@@ -268,7 +271,9 @@ export function DetailPanel({
                     )}
                     {progress && <ProgressHeader />}
                   </div>
-                  <div className="absolute top-0 right-0 z-20">{controls}</div>
+                  <div className="absolute top-0 right-0 z-20 lg:static lg:self-end">
+                    {controls}
+                  </div>
                 </div>
 
                 {progress && !brief && (
@@ -390,7 +395,7 @@ function WorkHeader({
         <m.span variants={ITEM} className="block">
           <span
             data-slot="detail-title"
-            className="block pr-24 text-base/snug font-semibold text-balance sm:text-xl/snug lg:text-lg/snug"
+            className="block pr-24 text-base/snug font-semibold text-balance sm:text-xl/snug lg:pr-0 lg:text-lg/snug"
           >
             {titleOf(work)}
           </span>
@@ -574,7 +579,7 @@ function WorkBrief({
         <m.span
           variants={ITEM}
           data-slot="detail-title"
-          className="line-clamp-2 pr-24 text-base/snug font-semibold"
+          className="line-clamp-2 pr-24 text-base/snug font-semibold lg:pr-0"
         >
           {titleOf(work)}
         </m.span>
@@ -666,7 +671,7 @@ function RouteHeader({ route }: { route: (typeof ROUTES)[number] }) {
       >
         <Signpost className="size-5" aria-hidden />
       </m.span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-24">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-24 lg:pr-0">
         <m.span variants={ITEM} className="text-xs text-muted-foreground">
           {t.routes}
         </m.span>
@@ -764,7 +769,7 @@ function CharacterHeader({ character, count }: { character: Character; count: nu
       <m.span variants={ITEM}>
         <Portrait character={character} className="size-14 shadow-md shadow-black/15" />
       </m.span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-24">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-24 lg:pr-0">
         <m.span variants={ITEM} className="text-xs text-muted-foreground">
           {t.character}
         </m.span>

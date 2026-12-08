@@ -47,6 +47,10 @@
 }
 
 :root {
+  /* The one width of everything that stands at a screen's side on a
+     computer: the card, Places' and Characters' lists, home's columns.
+     SIDE_WIDTH in side-list.tsx is the same in pixels. */
+  --side-width: 24rem;
   /* The whole app is a hologram (after the places' globe): a deep navy
      ground, fine lines, and one light, a cyan. Dark only: the light needs
      the dark to glow in. */

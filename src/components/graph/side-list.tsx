@@ -1,9 +1,14 @@
 import { cn } from "@/lib/utils";
 
-// The lists that stand either side of a view on a computer (places,
-// characters): each list's width, narrower between the sidebar and the
-// top bar.
-export const SIDE = { lg: 240, xl: 288 };
+// The width of everything at a screen's side on a computer (the card, the
+// lists either side of places and characters, home's columns), in pixels:
+// --side-width in globals.css.
+export const SIDE_WIDTH = 384;
+// Where a view's room starts on the left beside the card or the left list,
+// which stand in one place: their inset, their width and a gap.
+export const CARD_ROOM = 16 + SIDE_WIDTH + 24;
+// The same on the right, beside the right list: past the sidebar below xl.
+export const rightRoom = (wider: boolean) => (wider ? 16 : 112) + SIDE_WIDTH + 24;
 
 // A list row that's picked: lit, as the view turns to it.
 export const PRESSED =
@@ -14,7 +19,6 @@ export const SIDE_ROW =
 
 export function SideList({
   side,
-  width,
   wider = false,
   label,
   icon,
@@ -24,7 +28,6 @@ export function SideList({
   children,
 }: {
   side: "left" | "right";
-  width: number;
   wider?: boolean;
   label: string;
   icon: React.ReactNode;
@@ -36,12 +39,12 @@ export function SideList({
   return (
     <section
       aria-label={label}
-      style={{ width }}
       className={cn(
-        "absolute bottom-6 z-20 flex flex-col gap-2 rounded-surface hud-glass p-3",
-        // Below the top bar where it lines the top (xl); else from the top.
-        side === "left" ? "left-6" : wider ? "right-6" : "right-28",
-        wider ? "top-24" : "top-6",
+        "absolute bottom-4 z-20 flex w-(--side-width) flex-col gap-2 rounded-surface hud-glass p-3",
+        // Where the card stands, so it takes the left list's place exactly:
+        // below the top bar where it lines the top (xl); else from the top.
+        side === "left" ? "left-4" : wider ? "right-4" : "right-28",
+        wider ? "top-20" : "top-4",
         className,
       )}
     >

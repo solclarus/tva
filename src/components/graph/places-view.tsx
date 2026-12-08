@@ -16,7 +16,7 @@ import { Globe, middleOf, type GlobeView } from "./globe";
 import { Hint } from "./hint";
 import { Logo } from "./logo";
 import { Poster } from "./poster";
-import { PRESSED, SIDE, SIDE_ROW, SideList } from "./side-list";
+import { CARD_ROOM, PRESSED, rightRoom, SIDE_ROW, SideList } from "./side-list";
 import { SpaceMap } from "./space-map";
 import { WorkRow } from "./work-row";
 
@@ -91,10 +91,9 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
   // The globe as large as the room left by the card and the controls.
   // On a computer the lists stand either side (the card takes the left
   // when it's open).
-  const side = wider ? SIDE.xl : SIDE.lg;
   const room = {
-    left: wide ? (cardShown ? 544 : 24 + side + 24) : 16,
-    right: wide ? (wider ? 24 : 96) + side + 24 : 16,
+    left: wide ? CARD_ROOM : 16,
+    right: wide ? rightRoom(wider) : 16,
     top: !wide && cardShown ? 160 : wider ? 88 : 24,
     bottom: wide ? 24 : 96,
   };
@@ -180,7 +179,6 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
       {wide && !cardShown && (
         <SideList
           side="left"
-          width={side}
           wider={wider}
           label={t.placesWorks(PLACED_WORKS.length)}
           icon={<Film className="size-3.5 text-marquee" aria-hidden />}
@@ -224,7 +222,6 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
       {wide && (
         <SideList
           side="right"
-          width={side}
           wider={wider}
           label={t.placesIndex}
           icon={<MapPin className="size-3.5 text-marquee" aria-hidden />}
