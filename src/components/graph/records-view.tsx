@@ -1,7 +1,7 @@
 import {
   ChartColumnBig,
-  Check,
   ChevronRight,
+  LayoutGrid,
   ListChecks,
   MapPin,
   Play,
@@ -13,6 +13,7 @@ import { useMemo } from "react";
 
 import { CHARACTER_BY_ID, CHARACTERS } from "@/data/characters";
 import { placeLabel } from "@/data/locations";
+import { FRANCHISE_META, isUpcoming, WORKS, type Franchise } from "@/data/works";
 import { metCharacters, worksCount } from "@/lib/characters";
 import { WORK_BY_ID } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
@@ -38,6 +39,17 @@ interface Props {
   onMarkInList: () => void;
 }
 
+// Every work that's out, franchise by franchise (as the map orders them),
+// each in release order, for the collection.
+const GROUPS = (Object.keys(FRANCHISE_META) as Franchise[])
+  .map((franchise) => ({
+    franchise,
+    works: WORKS.filter((w) => w.franchise === franchise && !isUpcoming(w)).sort((a, b) =>
+      a.releaseDate.localeCompare(b.releaseDate),
+    ),
+  }))
+  .filter((group) => group.works.length > 0);
+
 // How many faces and places the page names before "+N".
 const FACES = 18;
 const PLACE_CHIPS = 10;
@@ -54,12 +66,10 @@ export function RecordsView({
   onOpenPlaces,
   onMarkInList,
 }: Props) {
-  const { t, titleOf, locale } = useI18n();
+  const { t, titleOf, locale, franchiseLabel } = useI18n();
   const watched = useWatched();
   const progress = useMemo(() => progressOf(watched), [watched]);
   const next = RECOMMENDED[journeyIndex(watched)];
-  // Marked in order, so the newest is last; shown newest first.
-  const seen = [...watched].reverse().flatMap((id) => WORK_BY_ID.get(id) ?? []);
   const none = progress.works.watched === 0;
   // Everyone met in what's watched, the most widely seen first.
   const met = useMemo(
@@ -255,31 +265,62 @@ export function RecordsView({
           <Heading id="records-routes" icon={RouteIcon}>
             {t.routes}
           </Heading>
-          <RouteRows onPick={onOpenRoute} />
+          <RouteRows onPick={onOpenRoute} size="large" />
         </m.section>
 
-        {seen.length > 0 && (
-          <m.section variants={ITEM} aria-labelledby="records-seen">
-            <Heading id="records-seen" icon={Check}>
-              {t.recordsSeen(seen.length)}
-            </Heading>
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2 sm:grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))]">
-              {seen.map((work) => (
-                <li key={work.id}>
-                  <button
-                    type="button"
-                    onClick={() => onOpenWork(work.id)}
-                    title={titleOf(work)}
-                    aria-label={titleOf(work)}
-                    className={cn("block w-full transition hover:brightness-125", FOCUS)}
-                  >
-                    <Art id={work.id} fill />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </m.section>
-        )}
+        {/* Every work out, by franchise and in release order within each:
+            those watched lit, the rest dim, so what's left shows as plainly
+            as what's done. */}
+        <m.section variants={ITEM} aria-labelledby="records-all">
+          <Heading id="records-all" icon={LayoutGrid}>
+            {t.recordsAll(progress.works.watched, progress.works.total)}
+          </Heading>
+          <div className="flex flex-col gap-6">
+            {GROUPS.map(({ franchise, works }) => {
+              const seen = works.filter((w) => watched.has(w.id)).length;
+              return (
+                <section key={franchise} aria-label={franchiseLabel(franchise)}>
+                  <h3 className="mb-2 flex items-center gap-2 text-xs">
+                    <span
+                      className={cn("size-2 rounded-full", FRANCHISE_META[franchise].colorClass)}
+                      aria-hidden
+                    />
+                    <span className="font-medium text-foreground/85">
+                      {franchiseLabel(franchise)}
+                    </span>
+                    <span className="font-mono text-muted-foreground tabular-nums">
+                      {t.worksOf(seen, works.length)}
+                    </span>
+                  </h3>
+                  <ul className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2 sm:grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))]">
+                    {works.map((work) => {
+                      const on = watched.has(work.id);
+                      return (
+                        <li key={work.id}>
+                          <button
+                            type="button"
+                            onClick={() => onOpenWork(work.id)}
+                            title={titleOf(work)}
+                            aria-label={`${titleOf(work)}${on ? t.watchedSuffix : ""}`}
+                            className={cn(
+                              "block w-full rounded-thumb transition",
+                              on
+                                ? "ring-2 ring-marquee/70 hover:brightness-125"
+                                : "opacity-35 grayscale hover:opacity-80 hover:grayscale-0",
+                              FOCUS,
+                            )}
+                          >
+                            <Art id={work.id} fill />
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              );
+            })}
+          </div>
+        </m.section>
       </m.div>
     </main>
   );

@@ -97,7 +97,9 @@ test("a whole list is marked at once, and Your watching counts it", async ({ pag
     has: page.getByRole("heading", { name: "The MCU by phase" }),
   });
   await expect(phases.locator("li").first()).toContainText("Phase 15 of 6");
-  await expect(records.getByRole("heading", { name: "Watched · 5" })).toBeVisible();
+  await expect(
+    records.getByRole("heading", { name: /^Every work · 5 of \d+ watched$/ }),
+  ).toBeVisible();
 
   // In the list, a section's "Select all" picks the saga to unmark at once.
   await page.goto("./?view=list");

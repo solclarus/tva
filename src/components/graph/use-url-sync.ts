@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 import { useI18n } from "@/lib/i18n";
-import { serializeUrlState, type Display, type UrlState } from "@/lib/url-state";
+import { DEFAULT_URL_STATE, serializeUrlState, type Display, type UrlState } from "@/lib/url-state";
 
 // Mirrors the view into the query string so any state can be shared as a
 // link. replaceState, not pushState: Back should leave the app, not step
@@ -20,7 +20,14 @@ export function useUrlSync({
 }: Omit<UrlState, "display"> & { display: Display }) {
   const { locale } = useI18n();
   useEffect(() => {
-    const state = { mode, selectedId, groupBy, visibleGroups, media, listFocus };
+    // The works' order and filters bear only on the map and the list; other
+    // screens leave them out of the address (they're kept for the works).
+    const works = display === "map" || display === "list";
+    const state = {
+      ...(works ? { mode, groupBy, visibleGroups, media } : DEFAULT_URL_STATE),
+      selectedId,
+      listFocus,
+    };
     // Home is the bare address; every other screen is named, so a link
     // says where it opens. Home is named too whenever anything else rides
     // along, or the link would read as the device's own screen.

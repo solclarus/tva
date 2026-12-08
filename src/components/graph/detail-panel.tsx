@@ -280,45 +280,44 @@ export function DetailPanel({
                 </div>
 
                 <AnimatePresence initial={false}>
-                  {!brief &&
-                    ((items && items.length > 0) || (cast && cast.length > 0)) && (
-                      <m.div
-                        // Switching tabs replays the fold.
-                        key={`${cardKey}:${cast ? "cast" : "list"}`}
-                        // A list of a few keeps at least 10rem as the card
-                        // shortens, so it never folds to nothing; closing takes
-                        // that floor down with it, at once.
-                        initial={{ height: 0, minHeight: 0, opacity: 0 }}
-                        animate={{
-                          height: "auto",
-                          minHeight: (cast ?? items ?? []).length > 2 ? 160 : 0,
-                          opacity: 1,
-                        }}
-                        exit={{
-                          height: 0,
-                          minHeight: 0,
-                          opacity: 0,
-                          transition: { duration: 0.2, ease: "easeIn" },
-                        }}
-                        transition={{ ...FLOAT, opacity: { duration: 0.2 } }}
-                        className="relative -mx-2 flex flex-col overflow-hidden"
-                      >
-                        {cast ? (
-                          <CastList
-                            cast={cast}
-                            label={work ? t.charactersIn(titleOf(work)) : labelOf(view)}
-                            onPick={onCharacter}
-                          />
-                        ) : (
-                          <CardList
-                            items={items!}
-                            label={work ? t.watchBefore(titleOf(work)) : labelOf(view)}
-                            showTotal={!!work || !!character}
-                            onPick={onPick}
-                          />
-                        )}
-                      </m.div>
-                    )}
+                  {!brief && ((items && items.length > 0) || (cast && cast.length > 0)) && (
+                    <m.div
+                      // Switching tabs replays the fold.
+                      key={`${cardKey}:${cast ? "cast" : "list"}`}
+                      // A list of a few keeps at least 10rem as the card
+                      // shortens, so it never folds to nothing; closing takes
+                      // that floor down with it, at once.
+                      initial={{ height: 0, minHeight: 0, opacity: 0 }}
+                      animate={{
+                        height: "auto",
+                        minHeight: (cast ?? items ?? []).length > 2 ? 160 : 0,
+                        opacity: 1,
+                      }}
+                      exit={{
+                        height: 0,
+                        minHeight: 0,
+                        opacity: 0,
+                        transition: { duration: 0.2, ease: "easeIn" },
+                      }}
+                      transition={{ ...FLOAT, opacity: { duration: 0.2 } }}
+                      className="relative -mx-2 flex flex-col overflow-hidden"
+                    >
+                      {cast ? (
+                        <CastList
+                          cast={cast}
+                          label={work ? t.charactersIn(titleOf(work)) : labelOf(view)}
+                          onPick={onCharacter}
+                        />
+                      ) : (
+                        <CardList
+                          items={items!}
+                          label={work ? t.watchBefore(titleOf(work)) : labelOf(view)}
+                          showTotal={!!work || !!character}
+                          onPick={onPick}
+                        />
+                      )}
+                    </m.div>
+                  )}
                 </AnimatePresence>
               </div>
             )}

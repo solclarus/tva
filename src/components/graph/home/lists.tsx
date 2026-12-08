@@ -140,11 +140,22 @@ export function Ring({ share, size = 28 }: { share: number; size?: number }) {
   );
 }
 
-export function RouteRows({ onPick }: { onPick: (id: string) => void }) {
+// The routes, each a ring of how far through it the viewer is, its name,
+// and its works' posters in a row, those watched lit, so a route shows what
+// it holds. Home's narrow column takes them small; the records page large.
+export function RouteRows({
+  onPick,
+  size = "small",
+}: {
+  onPick: (id: string) => void;
+  size?: "small" | "large";
+}) {
   const { t, locale } = useI18n();
   const watched = useWatched();
+  const large = size === "large";
+  const shown = large ? 10 : 5;
   return (
-    <ul className="grid grid-cols-2 gap-1.5">
+    <ul className={cn("grid gap-1.5", large ? "gap-2 md:grid-cols-2" : "grid-cols-2")}>
       {ROUTES.map((route) => {
         // Routes span every kind of work, whatever the map's filters.
         const works = routeWorks(route, WORK_GRAPHS.all).filter((w) => !isUpcoming(w));
@@ -155,15 +166,62 @@ export function RouteRows({ onPick }: { onPick: (id: string) => void }) {
             <button
               type="button"
               onClick={() => onPick(route.id)}
-              aria-label={`${title}: ${t.routeWatched(seen, works.length)}`}
               className={cn(
-                "flex w-full items-center gap-2 rounded-item bg-tint/5 p-1.5 text-left transition-colors hover:bg-tint/9",
+                "flex w-full flex-col gap-1.5 rounded-item bg-tint/5 text-left transition-colors hover:bg-tint/9",
+                large ? "p-3" : "p-1.5",
                 FOCUS,
               )}
             >
-              <Ring share={works.length > 0 ? seen / works.length : 0} />
-              <span aria-hidden className="line-clamp-2 min-w-0 flex-1 text-[0.6875rem]/tight">
-                {title}
+              {/* Named by what it shows; how far through it is, in words, for
+                  screen readers. */}
+              <span className="flex w-full items-center gap-2">
+                <Ring share={works.length > 0 ? seen / works.length : 0} />
+                <span
+                  className={cn(
+                    "line-clamp-2 min-w-0 flex-1",
+                    large ? "text-sm font-medium" : "text-[0.6875rem]/tight",
+                  )}
+                >
+                  {title}
+                  <span className="sr-only">({t.routeWatched(seen, works.length)})</span>
+                </span>
+                {large && (
+                  <span
+                    aria-hidden
+                    className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums"
+                  >
+                    {seen}/{works.length}
+                  </span>
+                )}
+              </span>
+              <span
+                aria-hidden
+                className={cn(
+                  "flex items-center gap-1",
+                  // Home fits a computer's screen without scrolling: there
+                  // the posters wait for a tall one.
+                  !large && "lg:hidden lg:[@media(min-height:1000px)]:flex",
+                )}
+              >
+                {works.slice(0, shown).map((work) => (
+                  <span
+                    key={work.id}
+                    className={cn(
+                      "relative shrink-0 overflow-hidden rounded-xs ring-1",
+                      large ? "h-12 w-8" : "h-7 w-4.5",
+                      watched.has(work.id)
+                        ? "ring-marquee/70"
+                        : "opacity-40 ring-tint/15 grayscale",
+                    )}
+                  >
+                    <Poster work={work} compact />
+                  </span>
+                ))}
+                {works.length > shown && (
+                  <span className="pl-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+                    +{works.length - shown}
+                  </span>
+                )}
               </span>
             </button>
           </li>
