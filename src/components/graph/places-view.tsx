@@ -16,7 +16,7 @@ import { Globe, middleOf, type GlobeView } from "./globe";
 import { Hint } from "./hint";
 import { Logo } from "./logo";
 import { Poster } from "./poster";
-import { CARD_ROOM, PRESSED, rightRoom, SIDE_ROW, SideList } from "./side-list";
+import { CARD_ROOM, PRESSED, rightRoom, SIDE_ROW, SideCount, SideList } from "./side-list";
 import { SpaceMap } from "./space-map";
 import { useTapAway } from "./use-tap-away";
 import { WorkRow } from "./work-row";
@@ -289,9 +289,11 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
                     aria-hidden
                   />
                   <span className={cn("min-w-0 flex-1 truncate", on && "font-medium")}>{name}</span>
-                  <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
-                    {t.routeCount(place.works.length)}
-                  </span>
+                  <SideCount
+                    icon={Film}
+                    n={place.works.length}
+                    label={t.routeCount(place.works.length)}
+                  />
                 </button>
                 <ul
                   aria-label={t.worksHere(name)}

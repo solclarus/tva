@@ -1,4 +1,4 @@
-import { Globe2, Users } from "lucide-react";
+import { Film, Globe2, Users } from "lucide-react";
 import { useMemo } from "react";
 
 import { CHARACTERS, type Character } from "@/data/characters";
@@ -13,7 +13,7 @@ import { useWatched } from "@/lib/watched";
 import { EarthCircles, shortName } from "./earth-circles";
 import { Hint } from "./hint";
 import { Portrait } from "./portrait";
-import { CARD_ROOM, PRESSED, rightRoom, SIDE_ROW, SideList } from "./side-list";
+import { CARD_ROOM, PRESSED, rightRoom, SIDE_ROW, SideCount, SideList } from "./side-list";
 
 interface Props {
   currentId: string | null;
@@ -165,20 +165,26 @@ export function CharacterMap({
                     "flex-col items-stretch gap-0.5 py-0.5 after:absolute after:inset-0 after:rounded-item hover:bg-transparent",
                   )}
                 >
-                  {/* What the Earth is leads; its number, in its color,
-                      and how many live there under it. */}
-                  <span className="truncate text-[0.8125rem] font-medium">{about ?? label}</span>
-                  <span className="flex items-center gap-1.5 font-mono text-[0.6875rem] text-muted-foreground tabular-nums">
+                  {/* What the Earth is, in its color, and how many live
+                      there; its number and the rest are the card's. */}
+                  <span className="flex items-center gap-2">
                     <span
                       aria-hidden
-                      className={cn("size-1.5 shrink-0 rounded-full", EARTH_META[earth].colorClass)}
+                      className={cn("size-2 shrink-0 rounded-full", EARTH_META[earth].colorClass)}
                     />
-                    {about && <span>{label}</span>}
-                    <span className="ml-auto">
-                      {metHere === null
-                        ? t.peopleCount(people.length)
-                        : t.metOf(metHere, people.length)}
+                    <span className="min-w-0 flex-1 truncate text-[0.8125rem] font-medium">
+                      {about ?? label}
                     </span>
+                    {about && <span className="sr-only">{label}</span>}
+                    <SideCount
+                      icon={Users}
+                      n={metHere === null ? people.length : `${metHere}/${people.length}`}
+                      label={
+                        metHere === null
+                          ? t.peopleCount(people.length)
+                          : t.metOf(metHere, people.length)
+                      }
+                    />
                   </span>
                 </button>
                 <ul
@@ -262,9 +268,7 @@ function PersonRow({
         )}
       </span>
       <span className="sr-only">{`${name} (${earthLabel(character.earth)})`}</span>
-      <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
-        {t.routeCount(works)}
-      </span>
+      <SideCount icon={Film} n={works} label={t.routeCount(works)} />
     </button>
   );
 }
