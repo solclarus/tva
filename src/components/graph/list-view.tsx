@@ -2,9 +2,9 @@ import { CheckCheck } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { FRANCHISE_META, isUpcoming, type Franchise, type WorkNode } from "@/data/works";
-import type { Grouping } from "@/lib/graph/groups";
+import { GROUPS, type Grouping } from "@/lib/graph/groups";
 import { timelineYear, type ViewMode } from "@/lib/graph/layout";
-import { listPhaseOf, listSections, runKey } from "@/lib/graph/list";
+import { listPhaseOf, listSections, runKey, type ListSection } from "@/lib/graph/list";
 import type { WorkGraph } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -35,7 +35,9 @@ export function ListView({
   cardShown,
   startSelecting = false,
 }: Props) {
-  const { t, franchiseLabel } = useI18n();
+  const { t, franchiseLabel, groupLabel } = useI18n();
+  const sectionLabel = (section: ListSection) =>
+    section.kind === "group" ? groupLabel(section.by, section.key) : t.decade(section.decade);
   // The sections and their runs depend only on the order, filters and
   // graph, not on picking or the selection.
   const sections = useMemo(
@@ -124,10 +126,16 @@ export function ListView({
           </button>
         </div>
         {sections.map((section) => (
-          <section key={section.kind === "saga" ? section.saga : section.decade}>
+          <section key={section.kind === "group" ? section.key : section.decade}>
             <div className="mb-2 flex items-center justify-between gap-2 px-2">
               <h2 className="flex items-baseline gap-2 text-xs font-medium text-muted-foreground">
-                {section.kind === "saga" ? t.saga(section.saga) : t.decade(section.decade)}
+                {section.kind === "group" && (
+                  <span
+                    className={cn("size-2 self-center rounded-full", groupDot(section))}
+                    aria-hidden
+                  />
+                )}
+                {sectionLabel(section)}
                 <span className="font-normal tabular-nums">
                   {t.workCount(section.works.length)}
                 </span>
@@ -137,22 +145,32 @@ export function ListView({
                   works={section.works}
                   picked={picked}
                   onChange={setPicked}
-                  label={section.kind === "saga" ? t.saga(section.saga) : t.decade(section.decade)}
+                  label={sectionLabel(section)}
                 />
               )}
             </div>
             <div className="flex flex-col gap-3">
               {section.runs.map((run) => (
                 <div key={run.works[0].id}>
-                  <h3 className="mb-1 flex items-center gap-1.5 px-2 text-[0.6875rem] font-medium text-muted-foreground">
-                    {run.dot && <span className={`size-1.5 rounded-full ${run.dot}`} aria-hidden />}
-                    {run.kind === "phase"
-                      ? // Named with its franchise, as on the card: "MCU · Phase 1".
-                        `${franchiseLabel(run.works[0].franchise)} · ${t.phase(run.phase)}`
-                      : run.kind === "franchise"
-                        ? franchiseLabel(run.franchise)
-                        : run.year}
-                  </h3>
+                  {/* A franchise's own run under its own section needs no
+                      heading of its own. */}
+                  {!(
+                    section.kind === "group" &&
+                    section.by === "franchise" &&
+                    run.kind === "franchise"
+                  ) && (
+                    <h3 className="mb-1 flex items-center gap-1.5 px-2 text-[0.6875rem] font-medium text-muted-foreground">
+                      {run.dot && (
+                        <span className={`size-1.5 rounded-full ${run.dot}`} aria-hidden />
+                      )}
+                      {run.kind === "phase"
+                        ? // Named with its franchise, as on the card: "MCU · Phase 1".
+                          `${franchiseLabel(run.works[0].franchise)} · ${t.phase(run.phase)}`
+                        : run.kind === "franchise"
+                          ? franchiseLabel(run.franchise)
+                          : run.year}
+                    </h3>
+                  )}
                   <ol className="grid grid-cols-1 gap-1 @3xl:grid-cols-2 @6xl:grid-cols-3">
                     {run.works.map((work) => (
                       <WorkRow
@@ -261,4 +279,9 @@ function runsOf(works: WorkNode[], mode: ViewMode): Run[] {
     .filter((r) => r.kind === "phase")
     .sort((a, b) => (a.kind === "phase" && b.kind === "phase" ? a.phase - b.phase : 0));
   return [...phases, ...runs.filter((r) => r.kind !== "phase")];
+}
+
+// A franchise's or an Earth's color, for its section's dot.
+function groupDot(section: Extract<ListSection, { kind: "group" }>): string | undefined {
+  return GROUPS[section.by].find((g) => g.key === section.key)?.colorClass;
 }

@@ -101,11 +101,11 @@ test("a whole list is marked at once, and Your watching counts it", async ({ pag
     records.getByRole("heading", { name: /^Every work · 5 of \d+ watched$/ }),
   ).toBeVisible();
 
-  // In the list, a section's "Select all" picks the saga to unmark at once.
+  // In the list, a section's "Select all" picks the franchise to unmark at once.
   await page.goto("./?view=list");
-  await expect(page.getByRole("button", { name: /: The Infinity Saga$/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /: MCU$/ })).toHaveCount(0);
   await page.getByRole("button", { name: "Select", exact: true }).click();
-  await page.getByRole("button", { name: "Select all: The Infinity Saga" }).click();
+  await page.getByRole("button", { name: "Select all: MCU" }).click();
   await page.getByRole("toolbar").getByRole("button", { name: "Not watched" }).click();
   // An old link to the progress card opens the page.
   await page.goto("./?list=progress");
