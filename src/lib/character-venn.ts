@@ -74,11 +74,34 @@ export function ringLayout(count: number): { x: number; y: number }[] {
   return options.sort((p, q) => outer(p) - outer(q))[0];
 }
 
-// A circle big enough for `count` icons in their pattern (see ringLayout),
+// The pattern for an Earth's people: one alone sits in the middle; more
+// leave the middle to the Earth's name and sit round it, the first ring
+// far enough out for the name to fit between them.
+export const HUB = SPACING * 1.3;
+export function hollowLayout(count: number): { x: number; y: number }[] {
+  if (count <= 1) return ringLayout(count);
+  if (count <= 7) {
+    const r = Math.max(HUB, SPACING / (2 * Math.sin(Math.PI / count)));
+    return Array.from({ length: count }, (_, i) => {
+      const a = -Math.PI / 2 + (i * 2 * Math.PI) / count;
+      return { x: Math.cos(a) * r, y: Math.sin(a) * r };
+    });
+  }
+  // Rings round a middle with the middle left out, pushed out so the first
+  // ring clears the name.
+  const points = ringLayout(count + 1).filter((p) => p.x !== 0 || p.y !== 0);
+  const push = HUB - SPACING;
+  return points.map((p) => {
+    const d = Math.hypot(p.x, p.y);
+    return { x: p.x * (1 + push / d), y: p.y * (1 + push / d) };
+  });
+}
+
+// A circle big enough for `count` icons in their pattern (see hollowLayout),
 // with room for the icons and the names under the lowest.
 function radiusFor(count: number) {
   if (count <= 1) return 64;
-  const points = ringLayout(count);
+  const points = hollowLayout(count);
   return Math.ceil(Math.max(...points.map((p) => Math.hypot(p.x, p.y))) + INSIDE + 22);
 }
 
@@ -342,14 +365,15 @@ export interface Placed {
 const distance = (x: number, y: number, c: { x: number; y: number }) =>
   Math.hypot(x - c.x, y - c.y);
 
-// `count` slots over a circle, in their pattern (see ringLayout) round its
+// `count` slots over a circle, in their pattern (see hollowLayout) round its
 // middle.
 export function evenSlots(circle: Circle, count: number): { x: number; y: number }[] {
-  return ringLayout(count).map((p) => ({ x: circle.x + p.x, y: circle.y + p.y }));
+  return hollowLayout(count).map((p) => ({ x: circle.x + p.x, y: circle.y + p.y }));
 }
 
 // Places every character with a circle on its slots (see evenSlots). The
-// Earth's lead, the top-billed, takes the middle. Those who crossed to
+// Earth's lead, the top-billed, takes the slot nearest the middle (the
+// middle itself when alone). Those who crossed to
 // another Earth go next, each taking the free slot nearest
 // the side facing where they went (the slots turning about the circle's
 // middle to whichever angle suits them best). Then the rest, the most
@@ -373,8 +397,8 @@ export function placeCharacters(): Placed[] {
         y: circle.y + ((target.y - circle.y) / d) * circle.r,
       };
     };
-    // The Earth's lead, the top-billed, takes the middle whether they
-    // crossed or not: Tobey Maguire's Peter on his, Miles on his.
+    // The Earth's lead, the top-billed, goes first, nearest the middle,
+    // whether they crossed or not: Tobey Maguire's Peter on his, Miles on his.
     const [lead] = [...here].sort((a, b) => weight(b) - weight(a) || a.id.localeCompare(b.id));
     const crossers = here.filter((c) => c !== lead && facing(c));
     const rest = here
@@ -403,7 +427,9 @@ export function placeCharacters(): Placed[] {
         seats.push({ character, crossings: crossingsOf(character.id), ...slot });
         return slot;
       };
-      if (lead) take(lead, (s) => distance(s.x, s.y, circle));
+      // Of the slots nearest the middle, the lowest, so the lead's name,
+      // under their face, points away from the Earth's name in the middle.
+      if (lead) take(lead, (s) => Math.round(distance(s.x, s.y, circle)) - (s.y - circle.y) / 1000);
       for (const character of crossers) {
         const toward = facing(character)!;
         const slot = take(character, (s) => distance(s.x, s.y, toward));

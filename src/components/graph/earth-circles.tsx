@@ -158,6 +158,7 @@ export function EarthCircles({
           "--label-scale": far ? grow(1.6) : 1,
           "--lead-scale": grow(1.5),
           "--pin-scale": grow(2.4),
+          "--hub-scale": grow(1.25),
         } as React.CSSProperties
       }
     >
@@ -257,8 +258,7 @@ export function EarthCircles({
                       (thread.a === pickedEarth || thread.b === pickedEarth);
                     const faded = (pickedEarth !== null && !lit) || crossings.length > 0;
                     // Not all at once: each starts a little after the last.
-                    const start = (i * 0.29) % 1.6;
-                    const delay = `${start}s`;
+                    const delay = `${(i * 0.37) % 2.4}s`;
                     const { bridge, d, back } = threadPath(
                       CIRCLE_BY_EARTH.get(thread.a)!,
                       CIRCLE_BY_EARTH.get(thread.b)!,
@@ -276,23 +276,19 @@ export function EarthCircles({
                           )}
                           style={faded ? undefined : { animationDelay: delay }}
                         />
-                        {/* Each beat pushes a surge from where most left: the
-                            strong one, then the weaker just after. */}
-                        {!faded &&
-                          [0, 0.22].map((after, n) => (
-                            <path
-                              key={n}
-                              d={thread.toward === thread.b ? d : back}
-                              pathLength={100}
-                              fill="none"
-                              stroke="currentColor"
-                              strokeLinecap="round"
-                              strokeWidth={n === 0 ? 8 : 6}
-                              strokeOpacity={n === 0 ? 1 : 0.6}
-                              className="thread-surge blur-[2px]"
-                              style={{ animationDelay: `${start + after}s` }}
-                            />
-                          ))}
+                        {/* With each beat a surge runs from where most left. */}
+                        {!faded && (
+                          <path
+                            d={thread.toward === thread.b ? d : back}
+                            pathLength={100}
+                            fill="none"
+                            stroke="currentColor"
+                            strokeLinecap="round"
+                            strokeWidth={7}
+                            className="thread-surge blur-[2px]"
+                            style={{ animationDelay: delay }}
+                          />
+                        )}
                       </g>
                     );
                   })}
@@ -348,8 +344,11 @@ export function EarthCircles({
                   </div>
                 ))}
                 {CIRCLES.map((c) => {
-                  const at = labelAnchor(c);
                   const count = counts.get(c.earth) ?? 0;
+                  // An Earth of several has its name in its middle, which
+                  // its people leave free; one alone, or none, outside.
+                  const inside = count > 1;
+                  const at = inside ? c : labelAnchor(c);
                   return (
                     <div
                       key={c.earth}
@@ -357,9 +356,19 @@ export function EarthCircles({
                         "absolute z-10 flex -translate-1/2 flex-col items-center text-center transition-opacity [text-shadow:0_0_6px_var(--canvas),0_0_12px_var(--canvas)]",
                         pickedEarth && pickedEarth !== c.earth && "opacity-35",
                       )}
-                      style={{ left: at.x, top: at.y, scale: "var(--label-scale)" }}
+                      style={{
+                        left: at.x,
+                        top: at.y,
+                        // In the middle it can't grow past its people.
+                        scale: inside ? "var(--hub-scale)" : "var(--label-scale)",
+                      }}
                     >
-                      <span className="flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap">
+                      <span
+                        className={cn(
+                          "flex items-center gap-1.5 font-semibold whitespace-nowrap",
+                          inside ? "text-base" : "text-sm",
+                        )}
+                      >
                         <span
                           className={`size-2.5 rounded-full ${EARTH_META[c.earth].colorClass}`}
                         />
@@ -382,7 +391,8 @@ export function EarthCircles({
                       {/* Far out, the line about the Earth is only read out. */}
                       <span
                         className={cn(
-                          "text-xs whitespace-nowrap text-muted-foreground",
+                          "text-xs text-muted-foreground",
+                          inside ? "max-w-32 text-balance" : "whitespace-nowrap",
                           far && "sr-only",
                         )}
                       >
