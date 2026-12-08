@@ -1,9 +1,12 @@
-import { ChevronLeft, Earth, Film, MapPin, Orbit, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { ChevronRight, Earth, Film, MapPin, Orbit, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { EARTH, PLACES, placeLabel, SPACE, spaceOf, SPOTS } from "@/data/locations";
+import type { WorkNode } from "@/data/works";
 import { WORK_BY_ID } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
+import { motionMs } from "@/lib/motion";
+import { useNodeArt } from "@/lib/node-art";
 import { useWide, useWider } from "@/lib/use-wide";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +14,7 @@ import { ICON_BUTTON } from "./card-buttons";
 import { Segmented } from "./filter-controls";
 import { Globe, middleOf, type GlobeView } from "./globe";
 import { Hint } from "./hint";
+import { Logo } from "./logo";
 import { Poster } from "./poster";
 import { SpaceMap } from "./space-map";
 import { WorkRow } from "./work-row";
@@ -42,30 +46,43 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
   const wide = useWide();
   const wider = useWider();
   const [picked, setPicked] = useState<string | null>(null);
+  // A work picked in the list of works: its places light and the globe
+  // turns to them, but no card opens, so the list stays (its row marked).
+  const [focused, setFocused] = useState<string | null>(null);
+  const focusId = selectedId ?? focused;
   // Which scale: Earth's places on the globe, or the worlds in space. A
   // work set mostly off Earth opens on space, one mostly on it on the globe;
   // picking Earth in space, or switching, changes it.
-  const mostlyOff = !!selectedId && spaceOf(selectedId).length > (PLACES[selectedId]?.length ?? 0);
+  const mostlyOff = !!focusId && spaceOf(focusId).length > (PLACES[focusId]?.length ?? 0);
   const [scale, setScale] = useState<"earth" | "space">(mostlyOff ? "space" : "earth");
-  const [lastSelected, setLastSelected] = useState(selectedId);
-  if (selectedId !== lastSelected) {
-    setLastSelected(selectedId);
-    if (selectedId) setScale(mostlyOff ? "space" : "earth");
+  const [lastFocus, setLastFocus] = useState(focusId);
+  if (focusId !== lastFocus) {
+    setLastFocus(focusId);
+    if (focusId) setScale(mostlyOff ? "space" : "earth");
   }
   const spot = SPOTS.find((s) => s.key === picked) ?? null;
   const world = SPACE.find((s) => s.key === picked && s.key !== EARTH) ?? null;
   const shown = spot ?? world;
 
-  const own = selectedId ? PLACES[selectedId] : undefined;
+  const own = focusId ? PLACES[focusId] : undefined;
   const ownKeys = useMemo(
     () =>
       new Set([
         ...(own?.map((p) => `${p.lat},${p.lon},${p.name}`) ?? []),
-        ...(selectedId ? spaceOf(selectedId).map((w) => w.key) : []),
+        ...(focusId ? spaceOf(focusId).map((w) => w.key) : []),
         ...(own ? [EARTH] : []),
       ]),
-    [own, selectedId],
+    [own, focusId],
   );
+  // A place picked on the globe or in space is brought into view in the
+  // list of places, which is never narrowed to it.
+  const placesList = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    if (!picked) return;
+    placesList.current
+      ?.querySelector(`[data-place="${CSS.escape(picked)}"]`)
+      ?.scrollIntoView({ block: "nearest", behavior: motionMs(1) ? "smooth" : "auto" });
+  }, [picked]);
 
   const target = useMemo<GlobeView>(() => {
     if (spot) return { lat: spot.lat, lon: spot.lon };
@@ -122,7 +139,7 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
             pins={pins}
             target={target}
             size={size}
-            still={!!selectedId || picked !== null}
+            still={!!focusId || picked !== null}
             onPin={(key) => setPicked((current) => (current === key ? null : key))}
           />
         ) : (
@@ -158,7 +175,7 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
         />
       </div>
 
-      {!shown && !selectedId && scale === "earth" && (
+      {!shown && !focusId && scale === "earth" && (
         <Hint className="lg:bottom-20">{t.placesHint}</Hint>
       )}
 
@@ -170,26 +187,40 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
           label={t.placesWorks(PLACED_WORKS.length)}
           icon={<Film className="size-3.5 text-marquee" aria-hidden />}
         >
-          {PLACED_WORKS.map((work) => (
-            <li key={work.id}>
-              <button
-                type="button"
-                onClick={() => {
-                  setPicked(null);
-                  onSelect(work.id);
-                }}
-                className={SIDE_ROW}
-              >
-                <span className="relative h-8 w-5.5 shrink-0 overflow-hidden rounded-xs ring-1 ring-tint/15">
-                  <Poster work={work} compact />
-                </span>
-                <span className="min-w-0 flex-1 truncate">{titleOf(work)}</span>
-                <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
-                  {work.releaseDate.slice(0, 4)}
-                </span>
-              </button>
-            </li>
-          ))}
+          {PLACED_WORKS.map((work) => {
+            const on = work.id === focused;
+            return (
+              <li key={work.id} className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPicked(null);
+                    setFocused(on ? null : work.id);
+                  }}
+                  aria-pressed={on}
+                  className={cn(SIDE_ROW, PRESSED)}
+                >
+                  <Thumb work={work} poster="h-8 w-5.5" logo="h-6 w-11" />
+                  <span className="min-w-0 flex-1 truncate">{titleOf(work)}</span>
+                  {!on && (
+                    <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
+                      {work.releaseDate.slice(0, 4)}
+                    </span>
+                  )}
+                </button>
+                {on && (
+                  <button
+                    type="button"
+                    onClick={() => onSelect(work.id)}
+                    className="inline-flex h-7 shrink-0 items-center gap-0.5 rounded-full border border-marquee/50 bg-marquee/10 pr-1.5 pl-2.5 text-xs transition-colors hover:bg-marquee/20 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+                  >
+                    {t.homeOpen}
+                    <ChevronRight className="size-3.5" aria-hidden />
+                  </button>
+                )}
+              </li>
+            );
+          })}
         </SideList>
       )}
       {wide && (
@@ -197,57 +228,75 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
           side="right"
           width={side}
           wider={wider}
-          label={
-            shown
-              ? spot
-                ? placeLabel(spot, locale === "ja")
-                : locale === "ja"
-                  ? shown.nameJa
-                  : shown.name
-              : t.placesIndex
-          }
+          label={t.placesIndex}
           icon={<MapPin className="size-3.5 text-marquee" aria-hidden />}
-          onBack={shown ? () => setPicked(null) : undefined}
-          backLabel={t.placesIndex}
-          listLabel={
-            shown ? t.worksHere(locale === "ja" ? shown.nameJa : shown.name) : t.placesIndex
-          }
+          listLabel={t.placesIndex}
+          listRef={placesList}
         >
-          {shown
-            ? shown.works.map((id) => {
-                const work = WORK_BY_ID.get(id)!;
-                return (
-                  <li key={id}>
-                    <button
-                      type="button"
-                      onClick={() => onSelect(id)}
-                      aria-pressed={id === selectedId}
-                      className={cn(SIDE_ROW, "aria-pressed:bg-marquee/10")}
-                    >
-                      <span className="relative h-8 w-5.5 shrink-0 overflow-hidden rounded-xs ring-1 ring-tint/15">
-                        <Poster work={work} compact />
-                      </span>
-                      <span className="min-w-0 flex-1 truncate">{titleOf(work)}</span>
-                    </button>
-                  </li>
-                );
-              })
-            : (scale === "earth" ? EARTH_INDEX : SPACE_INDEX).map((place) => (
-                <li key={place.key}>
-                  <button type="button" onClick={() => setPicked(place.key)} className={SIDE_ROW}>
-                    <span className="min-w-0 flex-1 truncate">
-                      {"lat" in place
-                        ? placeLabel(place, locale === "ja")
-                        : locale === "ja"
-                          ? place.nameJa
-                          : place.name}
-                    </span>
-                    <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
-                      {t.routeCount(place.works.length)}
-                    </span>
-                  </button>
-                </li>
-              ))}
+          {(scale === "earth" ? EARTH_INDEX : SPACE_INDEX).map((place) => {
+            const name =
+              "lat" in place
+                ? placeLabel(place, locale === "ja")
+                : locale === "ja"
+                  ? place.nameJa
+                  : place.name;
+            const on = place.key === picked;
+            return (
+              // The place, and under it its works' posters in a row, so the
+              // list says what's set there, not only how many; a poster
+              // opens its work.
+              <li
+                key={place.key}
+                data-place={place.key}
+                className={cn(
+                  "flex flex-col gap-1.5 rounded-item py-1.5 transition-colors",
+                  on && "bg-marquee/10 ring-1 ring-marquee/40",
+                )}
+              >
+                <button
+                  type="button"
+                  onClick={() => setPicked(on ? null : place.key)}
+                  aria-pressed={on}
+                  className={cn(SIDE_ROW, "py-0.5")}
+                >
+                  <MapPin
+                    className={cn(
+                      "size-3 shrink-0",
+                      on ? "text-marquee" : "text-muted-foreground/60",
+                    )}
+                    aria-hidden
+                  />
+                  <span className={cn("min-w-0 flex-1 truncate", on && "font-medium")}>{name}</span>
+                  <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
+                    {t.routeCount(place.works.length)}
+                  </span>
+                </button>
+                <ul aria-label={t.worksHere(name)} className="flex items-center gap-1 px-1.5">
+                  {place.works.slice(0, POSTERS_PER_PLACE).map((id) => {
+                    const work = WORK_BY_ID.get(id)!;
+                    return (
+                      <li key={id}>
+                        <button
+                          type="button"
+                          onClick={() => onSelect(id)}
+                          title={titleOf(work)}
+                          aria-label={titleOf(work)}
+                          className="block rounded-xs transition hover:brightness-125 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+                        >
+                          <Thumb work={work} poster="h-9 w-6" logo="h-6 w-11" />
+                        </button>
+                      </li>
+                    );
+                  })}
+                  {place.works.length > POSTERS_PER_PLACE && (
+                    <li className="pl-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+                      +{place.works.length - POSTERS_PER_PLACE}
+                    </li>
+                  )}
+                </ul>
+              </li>
+            );
+          })}
         </SideList>
       )}
 
@@ -310,6 +359,29 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
   );
 }
 
+// How many of a place's posters its row in the list shows.
+const POSTERS_PER_PLACE = 7;
+
+// A work's picture in the side lists: its poster, or its title logo on a
+// wider tile, as Settings has it.
+function Thumb({ work, poster, logo }: { work: WorkNode; poster: string; logo: string }) {
+  const [art] = useNodeArt();
+  return (
+    <span
+      className={cn(
+        "relative block shrink-0 overflow-hidden rounded-xs bg-muted ring-1 ring-tint/15",
+        art === "logo" ? logo : poster,
+      )}
+    >
+      {art === "logo" ? <Logo work={work} /> : <Poster work={work} compact />}
+    </span>
+  );
+}
+
+// A list row that's picked: lit, as the globe turns to it.
+const PRESSED =
+  "aria-pressed:bg-marquee/10 aria-pressed:font-medium aria-pressed:ring-1 aria-pressed:ring-marquee/40";
+
 const SIDE_ROW =
   "flex w-full items-center gap-2 rounded-item px-1.5 py-1 text-left text-xs transition-colors hover:bg-tint/8 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none";
 
@@ -319,9 +391,8 @@ function SideList({
   wider = false,
   label,
   icon,
-  onBack,
-  backLabel,
   listLabel,
+  listRef,
   children,
 }: {
   side: "left" | "right";
@@ -329,9 +400,8 @@ function SideList({
   wider?: boolean;
   label: string;
   icon: React.ReactNode;
-  onBack?: () => void;
-  backLabel?: string;
   listLabel?: string;
+  listRef?: React.Ref<HTMLOListElement>;
   children: React.ReactNode;
 }) {
   return (
@@ -345,21 +415,12 @@ function SideList({
         wider ? "top-24" : "top-6",
       )}
     >
-      {onBack && (
-        <button
-          type="button"
-          onClick={onBack}
-          className="-mb-1 flex items-center gap-0.5 self-start rounded-full py-0.5 pr-2 pl-1 text-xs text-muted-foreground transition-colors hover:bg-tint/10 hover:text-foreground"
-        >
-          <ChevronLeft className="size-3.5" aria-hidden />
-          {backLabel}
-        </button>
-      )}
       <h2 className="flex items-center gap-2 text-xs font-medium">
         {icon}
         <span className="min-w-0 truncate">{label}</span>
       </h2>
       <ol
+        ref={listRef}
         aria-label={listLabel ?? label}
         className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
       >

@@ -94,9 +94,14 @@ test("the places view goes up to space, where Earth is one world, and back", asy
   await page.goto("./?view=places&work=guardians-of-the-galaxy-vol-2");
   const view = page.getByRole("main", { name: "Places" });
   await view.getByRole("button", { name: "Berhert", exact: true }).click();
-  await expect(page.getByRole("list", { name: "Works set in Berhert" })).toContainText(
-    "Guardians of the Galaxy Vol. 2",
-  );
+  // The list of places marks it, with its works' posters, and stays whole.
+  await expect(page.getByRole("button", { name: /^Berhert \d/, pressed: true })).toBeVisible();
+  await expect(
+    page
+      .getByRole("list", { name: "Works set in Berhert" })
+      .getByRole("button", { name: "Guardians of the Galaxy Vol. 2" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Asgard \d/ })).toBeVisible();
   // Earth, picked in space, comes down to the globe.
   await view.getByRole("button", { name: "Earth", exact: true }).first().click();
   await expect(
@@ -109,19 +114,28 @@ test("on a computer the places stand beside the globe: every work, and every pla
 }) => {
   await page.goto("./?view=places");
   const places = page.getByRole("list", { name: "Every place, most works first" });
+  // Picking a place marks it and turns the globe there; the list stays whole.
+  const newYork = places.getByRole("button", { name: /^New York, United States \d/ });
+  await newYork.click();
+  await expect(newYork).toHaveAttribute("aria-pressed", "true");
+  await expect(places.getByRole("button", { name: /^London, United Kingdom \d/ })).toBeVisible();
+  // Its posters open their works.
   await places
-    .getByRole("button", { name: /^New York/ })
+    .getByRole("list", { name: "Works set in New York, United States" })
+    .getByRole("listitem")
     .first()
+    .getByRole("button")
     .click();
-  const works = page.getByRole("list", { name: /^Works set in New York/ });
-  await expect(works.getByRole("listitem").first()).toBeVisible();
-  await page.getByRole("button", { name: "Every place, most works first" }).click();
-  await expect(places).toBeVisible();
+  await expect(page.locator("[data-slot=detail-title]").first()).toBeVisible();
+  await page.keyboard.press("Escape");
 
-  // The works with a place, on the left: one opens its card.
-  await page
-    .getByRole("list", { name: /^Works with a place/ })
-    .getByRole("button", { name: "Iron Man 2008", exact: true })
-    .click();
+  // The works with a place, on the left: picking one marks it and turns the
+  // globe to its places, without a card; Open opens it.
+  const works = page.getByRole("list", { name: /^Works with a place/ });
+  const ironMan = works.getByRole("button", { name: "Iron Man 2008", exact: true });
+  await ironMan.click();
+  await expect(works.getByRole("button", { name: /^Iron Man/, pressed: true })).toBeVisible();
+  await expect(page.locator("[data-slot=detail-title]")).toHaveCount(0);
+  await works.getByRole("button", { name: "Open", exact: true }).click();
   await expect(page.locator("[data-slot=detail-title]").first()).toHaveText("Iron Man");
 });

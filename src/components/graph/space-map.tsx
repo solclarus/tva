@@ -2,16 +2,11 @@ import { useEffect, useRef } from "react";
 import {
   AdditiveBlending,
   BufferGeometry,
-  Color,
   Float32BufferAttribute,
   Group,
-  LineBasicMaterial,
-  LineLoop,
-  LineSegments,
   Mesh,
   PerspectiveCamera,
   Points,
-  PointsMaterial,
   Scene,
   ShaderMaterial,
   SphereGeometry,
@@ -77,58 +72,135 @@ function sphereMaterial() {
   });
 }
 
-function grid() {
-  const [r, g, b] = ACCENT;
-  const material = new LineBasicMaterial({
-    color: new Color(r, g, b),
-    transparent: true,
-    opacity: 0.14,
-  });
-  const group = new Group();
-  for (const radius of [0.45, 0.9, 1.35, 1.8]) {
-    const points = Array.from({ length: 128 }, (_, i) => {
-      const a = (i / 128) * Math.PI * 2;
-      return new Vector3(Math.cos(a) * radius, 0, Math.sin(a) * radius);
-    });
-    group.add(new LineLoop(new BufferGeometry().setFromPoints(points), material));
-  }
-  const spokes = Array.from({ length: 12 }, (_, i) => {
-    const a = (i / 12) * Math.PI * 2;
-    return [new Vector3(0, 0, 0), new Vector3(Math.cos(a) * 1.8, 0, Math.sin(a) * 1.8)];
-  }).flat();
-  group.add(new LineSegments(new BufferGeometry().setFromPoints(spokes), material));
-  return group;
-}
-
-function stars() {
-  const positions: number[] = [];
-  for (let i = 0; i < 500; i++) {
-    const r = (n: number) => {
-      const v = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453;
-      return v - Math.floor(v);
-    };
-    const θ = r(1) * Math.PI * 2;
-    const φ = Math.acos(r(2) * 2 - 1);
-    const d = 5 + r(3) * 3;
-    positions.push(d * Math.sin(φ) * Math.cos(θ), d * Math.cos(φ), d * Math.sin(φ) * Math.sin(θ));
-  }
+// Soft round points, each its own size and brightness, added together: the
+// galaxy's dust and core, and the stars.
+function glowPoints(positions: number[], sizes: number[], alphas: number[], colors: number[]) {
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
-  const [r, g, b] = ACCENT;
+  geometry.setAttribute("size", new Float32BufferAttribute(sizes, 1));
+  geometry.setAttribute("alpha", new Float32BufferAttribute(alphas, 1));
+  geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
   return new Points(
     geometry,
-    new PointsMaterial({
-      color: new Color(r, g, b),
-      size: 0.035,
+    new ShaderMaterial({
+      vertexShader: `
+        attribute float size;
+        attribute float alpha;
+        attribute vec3 color;
+        uniform float scale;
+        varying float vAlpha;
+        varying vec3 vColor;
+        void main() {
+          vAlpha = alpha;
+          vColor = color;
+          vec4 view = modelViewMatrix * vec4(position, 1.0);
+          gl_PointSize = size * scale / -view.z;
+          gl_Position = projectionMatrix * view;
+        }`,
+      fragmentShader: `
+        varying float vAlpha;
+        varying vec3 vColor;
+        void main() {
+          float d = length(gl_PointCoord - 0.5) * 2.0;
+          float glow = pow(max(0.0, 1.0 - d), 2.2);
+          gl_FragColor = vec4(vColor, glow * vAlpha);
+        }`,
+      uniforms: { scale: { value: 1 } },
       transparent: true,
-      opacity: 0.6,
+      depthWrite: false,
+      blending: AdditiveBlending,
     }),
   );
+}
+
+// The same random numbers every time, so space looks the same each visit.
+const seeded = (i: number, n: number) => {
+  const v = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453;
+  return v - Math.floor(v);
+};
+
+// A spiral galaxy seen from above and a little to the side: two arms of
+// dust wound out from a bright core, cyan toward the middle and violet at
+// the rim, over a faint disc.
+function galaxyDust() {
+  const positions: number[] = [];
+  const sizes: number[] = [];
+  const alphas: number[] = [];
+  const colors: number[] = [];
+  const [cr, cg, cb] = ACCENT;
+  const rim = [0.62, 0.45, 1];
+  const add = (x: number, y: number, z: number, size: number, alpha: number, t: number) => {
+    positions.push(x, y, z);
+    sizes.push(size);
+    alphas.push(alpha);
+    colors.push(cr + (rim[0] - cr) * t, cg + (rim[1] - cg) * t, cb + (rim[2] - cb) * t);
+  };
+  const RADIUS = 1.7;
+  for (let i = 0; i < 3200; i++) {
+    const arm = i % 2;
+    const along = seeded(i, 1);
+    const r = 0.08 + along * RADIUS;
+    const scatter = (seeded(i, 2) - 0.5) * (0.5 + along * 0.9);
+    const a = arm * Math.PI + r * 2.4 + scatter;
+    const y = (seeded(i, 3) - 0.5) * 0.06 * (1.2 - along);
+    add(
+      Math.cos(a) * r,
+      y,
+      Math.sin(a) * r,
+      24 + seeded(i, 4) * 48,
+      0.07 + 0.17 * (1 - along * 0.7),
+      along,
+    );
+  }
+  // The disc between the arms, fainter.
+  for (let i = 0; i < 900; i++) {
+    const r = Math.sqrt(seeded(i, 5)) * RADIUS;
+    const a = seeded(i, 6) * Math.PI * 2;
+    add(Math.cos(a) * r, 0, Math.sin(a) * r, 70, 0.03, r / RADIUS);
+  }
+  // The core: a few large soft glows on top of one another.
+  for (const [size, alpha] of [
+    [1100, 0.16],
+    [520, 0.26],
+    [200, 0.5],
+  ]) {
+    add(0, 0, 0, size, alpha, 0);
+  }
+  return glowPoints(positions, sizes, alphas, colors);
+}
+
+// The sky round the galaxy: stars of different sizes and brightness.
+function stars() {
+  const positions: number[] = [];
+  const sizes: number[] = [];
+  const alphas: number[] = [];
+  const colors: number[] = [];
+  for (let i = 0; i < 700; i++) {
+    const θ = seeded(i, 1) * Math.PI * 2;
+    const φ = Math.acos(seeded(i, 2) * 2 - 1);
+    const d = 5 + seeded(i, 3) * 3;
+    positions.push(d * Math.sin(φ) * Math.cos(θ), d * Math.cos(φ), d * Math.sin(φ) * Math.sin(θ));
+    sizes.push(6 + seeded(i, 4) ** 4 * 30);
+    alphas.push(0.25 + seeded(i, 5) * 0.6);
+    colors.push(0.85, 0.93, 1);
+  }
+  return glowPoints(positions, sizes, alphas, colors);
+}
+
+// Each world's halo, lit like its sphere (see light()).
+function halo() {
+  const [r, g, b] = ACCENT;
+  return glowPoints([0, 0, 0], [90], [0.5], [r, g, b]);
 }
 
 function light(mesh: Mesh, strength: number, scale: number) {
   (mesh.material as ShaderMaterial).uniforms.strength.value = strength;
   mesh.scale.setScalar(scale);
+  const glow = mesh.children[0] as Points | undefined;
+  if (glow) {
+    (glow.geometry.getAttribute("alpha") as Float32BufferAttribute).setX(0, 0.22 + strength * 0.3);
+    glow.geometry.getAttribute("alpha").needsUpdate = true;
+  }
 }
 
 export function SpaceMap({
@@ -169,18 +241,30 @@ export function SpaceMap({
     camera.lookAt(0, -0.15, 0);
     const world = new Scene();
     const galaxy = new Group();
-    galaxy.add(grid());
+    const dust = galaxyDust();
+    galaxy.add(dust);
     const spheres = new Map<string, Mesh>();
+    const glows: Points[] = [dust];
     for (const spot of SPACE) {
       const mesh = new Mesh(
-        new SphereGeometry(spot.key === EARTH ? 0.032 : 0.022, 32, 24),
+        new SphereGeometry(spot.key === EARTH ? 0.05 : 0.034, 32, 24),
         sphereMaterial(),
       );
+      const glow = halo();
+      mesh.add(glow);
+      glows.push(glow);
       mesh.position.copy(placeOf(spot));
       spheres.set(spot.key, mesh);
       galaxy.add(mesh);
     }
-    world.add(stars(), galaxy);
+    const sky = stars();
+    glows.push(sky);
+    // Point sizes are in pixels at a unit's distance: scale with the canvas.
+    for (const points of glows) {
+      (points.material as ShaderMaterial).uniforms.scale.value =
+        (size / 640) * renderer.getPixelRatio();
+    }
+    world.add(sky, galaxy);
 
     const render = () => {
       galaxy.rotation.y = turn.current;
@@ -261,6 +345,9 @@ export function SpaceMap({
           const on = marked.has(world.key) || world.key === picked;
           const dim = marked.size > 0 && !on;
           const name = locale === "ja" ? world.nameJa : world.name;
+          // Named all the time: Earth, the busier worlds and what's lit; the
+          // rest when pointed at, so the names don't pile up.
+          const named = on || world.key === EARTH || world.works.length >= 2;
           return (
             <button
               key={world.key}
@@ -270,14 +357,15 @@ export function SpaceMap({
               aria-label={name}
               aria-pressed={world.key === picked}
               className={cn(
-                "pointer-events-auto absolute top-0 left-0 -mt-3.5 -ml-3.5 flex size-7 items-center justify-center rounded-full opacity-(--depth) focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none",
+                "group pointer-events-auto absolute top-0 left-0 -mt-3.5 -ml-3.5 flex size-7 items-center justify-center rounded-full opacity-(--depth) focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none",
                 dim && "opacity-[calc(var(--depth)*0.5)]",
               )}
             >
               <span
                 className={cn(
-                  "absolute top-full mt-0.5 text-[10.5px] tracking-wide whitespace-nowrap",
-                  on ? "font-medium text-foreground" : "text-muted-foreground",
+                  "absolute top-full mt-0.5 rounded-full bg-background/50 px-1.5 text-[11px] tracking-wide whitespace-nowrap backdrop-blur-sm transition-opacity",
+                  on ? "font-medium text-foreground" : "text-foreground/70",
+                  !named && "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100",
                 )}
               >
                 {name}
