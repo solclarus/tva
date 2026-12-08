@@ -127,6 +127,7 @@ export function CommandBar({
             type="button"
             onClick={() => onDisplayChange("home")}
             aria-label={t.brandHome}
+            aria-current={display === "home" ? "page" : undefined}
             className="mr-1 rounded-full py-0.5 pr-3 pl-1 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
           >
             <Brand />

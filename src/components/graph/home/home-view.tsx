@@ -67,7 +67,7 @@ export function HomeView({
         "relative h-dvh overflow-y-auto overscroll-contain hud-ground lg:overflow-hidden",
         // Clear of the command bar: along the bottom on phones, the controls'
         // column on the right (lg), then the bar along the top (xl).
-        "px-4 pt-5 pb-28 sm:px-6 lg:pt-20 lg:pr-28 lg:pb-5 lg:pl-6 xl:pt-22 xl:pr-6",
+        "px-4 pt-5 pb-28 sm:px-6 lg:pt-20 lg:pr-28 lg:pb-4 lg:pl-4 xl:pt-20 xl:pr-4",
       )}
     >
       <m.div

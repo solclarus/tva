@@ -7,7 +7,7 @@ export function Brand({ tagline = false, className }: { tagline?: boolean; class
   const { t } = useI18n();
   return (
     <span className={cn("flex items-center gap-2.5", className)}>
-      <img src="./favicon-dark.svg" alt="" width={28} height={28} className="size-7 rounded-md" />
+      <img src="./mark.svg" alt="" width={28} height={28} className="size-7" />
       <span className="flex flex-col leading-tight">
         <span className="font-mono text-sm font-semibold tracking-wider text-foreground">TVA</span>
         {tagline && <span className="text-xs text-muted-foreground">{t.brandTagline}</span>}

@@ -44,7 +44,11 @@ export function ViewToolbar({
         label={t.displayLabel}
         value={view}
         onChange={onDisplayChange}
-        options={VIEWS.map((v) => ({ ...v, label: t[v.label] }))}
+        // Home is the TVA mark at the bar's start, not a choice of its own.
+        options={VIEWS.filter((v) => v.value !== "home").map((v) => ({
+          ...v,
+          label: t[v.label],
+        }))}
       />
       {showsWorks(view) && isWorksDisplay(display) && (
         <>
