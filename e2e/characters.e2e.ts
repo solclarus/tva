@@ -75,6 +75,23 @@ test("on a computer the characters view lists everyone and every Earth beside it
   const fox = earths.getByRole("button", { name: /Earth-10005/ });
   await fox.click();
   await expect(fox).toHaveAttribute("aria-pressed", "true");
+  // Picking an Earth focuses it and lists its people in the card, its lead
+  // first; one of them opens their card, and ‹ leads back to the Earth.
+  await expect(page).toHaveURL(/list=earth%3A10005/);
+  const title = page.locator("[data-slot=detail-title]");
+  await expect(title).toHaveText("Fox's X-Men universe");
+  await page
+    .getByRole("list", { name: "Fox's X-Men universe" })
+    .getByRole("button")
+    .first()
+    .click();
+  await expect(title).toHaveText(/Wolverine/);
+  await page.getByRole("button", { name: "Back to Fox's X-Men universe" }).click();
+  await expect(title).toHaveText("Fox's X-Men universe");
+  // Picking it again lets go of it.
+  await fox.click();
+  await expect(title).toHaveCount(0);
+  await fox.click();
   // A face in an Earth's row opens that card.
   await earths
     .getByRole("list", { name: "The people of Earth-10005" })

@@ -1,6 +1,6 @@
-import { APPEARANCES } from "@/data/appearances";
+import { APPEARANCES, BILLING, LEADS } from "@/data/appearances";
 import { CHARACTERS, type Character } from "@/data/characters";
-import type { WorkNode } from "@/data/works";
+import type { EarthId, WorkNode } from "@/data/works";
 import type { Appearance } from "@/lib/credits";
 import { WORK_GRAPHS } from "@/lib/graph/relations";
 import { inWatchOrder } from "@/lib/graph/watch-order";
@@ -45,5 +45,15 @@ export function metCharacters(watched: ReadonlySet<string>): Set<string> {
       const { main = [], cameo = [] } = APPEARANCES[id] ?? {};
       return main.some((w) => watched.has(w)) || cameo.some((w) => watched.has(w));
     }).map((c) => c.id),
+  );
+}
+
+// An Earth's people, the most central first: those who lead the most works
+// (billed first), then by how high they're billed across the rest, so its
+// lead comes first, as on the characters view.
+export function peopleOf(earth: EarthId): Character[] {
+  const weight = (c: Character) => (LEADS[c.id] ?? 0) * 1000 + (BILLING[c.id] ?? 0);
+  return CHARACTERS.filter((c) => c.earth === earth).sort(
+    (a, b) => weight(b) - weight(a) || a.id.localeCompare(b.id),
   );
 }

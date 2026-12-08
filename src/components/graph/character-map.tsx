@@ -1,5 +1,5 @@
 import { Globe2, Users } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
 import { CHARACTERS, type Character } from "@/data/characters";
 import { EARTH_META, type EarthId } from "@/data/works";
@@ -20,6 +20,10 @@ interface Props {
   onPick: (id: string) => void;
   // Closes the card.
   onDeselect: () => void;
+  // The Earth focused: its people's card is open. Picking one opens that
+  // card; picking it again closes it.
+  pickedEarth: EarthId | null;
+  onPickEarth: (earth: EarthId | null) => void;
   cardShown: boolean;
 }
 
@@ -39,7 +43,14 @@ const BY_WORKS = CHARACTERS.filter((c) => worksCount(c.id) > 0).sort(
 // How many of an Earth's faces its row in the list shows.
 const FACES_PER_EARTH = 8;
 
-export function CharacterMap({ currentId, onPick, onDeselect, cardShown }: Props) {
+export function CharacterMap({
+  currentId,
+  onPick,
+  onDeselect,
+  pickedEarth,
+  onPickEarth,
+  cardShown,
+}: Props) {
   const { t, earthLabel, locale } = useI18n();
   const wide = useWide();
   // The view controls line the top from `xl`.
@@ -53,8 +64,6 @@ export function CharacterMap({ currentId, onPick, onDeselect, cardShown }: Props
     for (const p of placed) by.set(p.character.earth, (by.get(p.character.earth) ?? 0) + 1);
     return by;
   }, [placed]);
-  // An Earth picked in the list: the view goes to it and the rest dim.
-  const [pickedEarth, setPickedEarth] = useState<EarthId | null>(null);
 
   // Who's on each Earth, its lead first, then those who stand out, then by
   // how many works they're in.
@@ -95,10 +104,8 @@ export function CharacterMap({ currentId, onPick, onDeselect, cardShown }: Props
         currentId={currentId}
         pickedEarth={pickedEarth}
         onPick={onPick}
-        onTapAway={() => {
-          setPickedEarth(null);
-          onDeselect();
-        }}
+        onPickEarth={onPickEarth}
+        onTapAway={onDeselect}
         fitKey={fitKey}
       />
 
@@ -141,17 +148,22 @@ export function CharacterMap({ currentId, onPick, onDeselect, cardShown }: Props
             return (
               <li
                 key={earth}
+                // The whole tile picks the Earth: its name's button reaches
+                // over it; only a face, above that, opens that person instead.
                 className={cn(
-                  "flex flex-col gap-1.5 border-t border-tint/8 py-2 first:border-t-0",
+                  "relative flex flex-col gap-1.5 border-t border-tint/8 py-2 first:border-t-0 has-[>button:hover]:bg-tint/8",
                   on && "rounded-item border-transparent bg-marquee/10 ring-1 ring-marquee/40",
                 )}
               >
                 <button
                   type="button"
                   aria-pressed={on}
-                  onClick={() => setPickedEarth(on ? null : earth)}
+                  onClick={() => onPickEarth(on ? null : earth)}
                   title={about}
-                  className={cn(SIDE_ROW, "flex-col items-stretch gap-0.5 py-0.5")}
+                  className={cn(
+                    SIDE_ROW,
+                    "flex-col items-stretch gap-0.5 py-0.5 after:absolute after:inset-0 after:rounded-item hover:bg-transparent",
+                  )}
                 >
                   {/* What the Earth is leads; its number, in its color,
                       and how many live there under it. */}
@@ -169,7 +181,10 @@ export function CharacterMap({ currentId, onPick, onDeselect, cardShown }: Props
                     </span>
                   </span>
                 </button>
-                <ul aria-label={t.peopleOn(label)} className="flex items-center -space-x-1 px-1.5">
+                <ul
+                  aria-label={t.peopleOn(label)}
+                  className="relative z-10 flex items-center -space-x-1 self-start px-1.5"
+                >
                   {people.slice(0, FACES_PER_EARTH).map((character) => {
                     const name = locale === "ja" ? character.nameJa : character.name;
                     return (

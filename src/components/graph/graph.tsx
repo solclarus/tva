@@ -510,6 +510,8 @@ export function Graph() {
             currentId={current?.kind === "character" ? current.id : null}
             onPick={(id) => card.openCharacter(id, "search")}
             onDeselect={card.close}
+            pickedEarth={current?.kind === "earth" ? current.id : null}
+            onPickEarth={(earth) => (earth ? card.openEarth(earth) : card.close())}
             cardShown={card.current !== null}
           />
         </Suspense>

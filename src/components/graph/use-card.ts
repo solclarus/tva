@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import type { EarthId } from "@/data/works";
 import type { ListFocus } from "@/lib/url-state";
 
 // What the card at the top shows: a work (with its watch-first list or its
@@ -12,7 +13,9 @@ export type CardView =
   | { kind: "work"; id: string; panel: WorkPanel | null }
   | { kind: "route"; id: string }
   | { kind: "character"; id: string }
-  | { kind: "progress" };
+  | { kind: "progress" }
+  // An Earth's people, from the characters view; the Earth is focused there.
+  | { kind: "earth"; id: EarthId };
 
 // The card is the one place a selection lives, and it never switches the
 // map or list behind it. Picking a work from its list moves the card to
@@ -25,6 +28,7 @@ export function useCard(initial: { selectedId: string | null; listFocus: ListFoc
     if (focus?.kind === "route") return { kind: "route", id: focus.id };
     if (focus?.kind === "character") return { kind: "character", id: focus.id };
     if (focus?.kind === "progress") return { kind: "progress" };
+    if (focus?.kind === "earth") return { kind: "earth", id: focus.id };
     if (focus?.kind === "before") return { kind: "work", id: focus.id, panel: "before" };
     return initial.selectedId ? { kind: "work", id: initial.selectedId, panel: null } : null;
   });
@@ -45,6 +49,7 @@ export function useCard(initial: { selectedId: string | null; listFocus: ListFoc
     select: (id: string | null) => startOver(id ? { kind: "work", id, panel: null } : null),
     openRoute: (id: string) => startOver({ kind: "route", id }),
     openProgress: () => startOver({ kind: "progress" }),
+    openEarth: (id: EarthId) => startOver({ kind: "earth", id }),
     // From search, a fresh card; from a work's card, one ‹ leads back from.
     openCharacter: (id: string, from: "search" | "card") => {
       if (from === "card" && current) setHistory((stack) => [...stack, current]);
@@ -79,8 +84,10 @@ export function useCard(initial: { selectedId: string | null; listFocus: ListFoc
       ? { kind: current.kind, id: current.id }
       : current?.kind === "progress"
         ? { kind: "progress" }
-        : current?.kind === "work" && current.panel === "before"
-          ? { kind: "before", id: current.id }
-          : null) satisfies ListFocus | null,
+        : current?.kind === "earth"
+          ? { kind: "earth", id: current.id }
+          : current?.kind === "work" && current.panel === "before"
+            ? { kind: "before", id: current.id }
+            : null) satisfies ListFocus | null,
   };
 }
