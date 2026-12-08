@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { isUpcoming, type WorkNode } from "@/data/works";
+import { WORK_BY_ID } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
+import { RECOMMENDED } from "@/lib/next-up";
 import { useOverlay } from "@/lib/overlay";
 import type { Progress } from "@/lib/progress";
 import { progressImage } from "@/lib/progress-image";
@@ -35,8 +37,16 @@ export const ICON_BUTTON =
 // Shares the viewer's progress as a picture (see progress-image.ts) with a
 // line of text and the site's address. Phones hand both to the share sheet;
 // elsewhere a preview opens to save or copy them.
-export function ShareProgress({ progress }: { progress: Progress }) {
+export function ShareProgress({
+  progress,
+  prominent = false,
+}: {
+  progress: Progress;
+  // A named, lit button (the records page), rather than an icon.
+  prominent?: boolean;
+}) {
   const { t, locale } = useI18n();
+  const watchedIds = useWatched();
   const [open, setOpen] = useOverlay("share");
   const [image, setImage] = useState<{ blob: Blob; url: string } | null>(null);
   const [copied, setCopied] = useState<"image" | "text" | null>(null);
@@ -63,7 +73,9 @@ export function ShareProgress({ progress }: { progress: Progress }) {
   );
 
   const share = async () => {
-    const blob = await progressImage(progress, t, site);
+    const watched = [...watchedIds].reverse().flatMap((id) => WORK_BY_ID.get(id) ?? []);
+    const next = RECOMMENDED.filter((w) => !watchedIds.has(w.id));
+    const blob = await progressImage(progress, t, site, { watched, next });
     const file = new File([blob], "tva-progress.png", { type: "image/png" });
     if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
       // Dismissing the sheet rejects; nothing to do then.
@@ -87,9 +99,21 @@ export function ShareProgress({ progress }: { progress: Progress }) {
   const action = SHARE_ACTION;
   return (
     <>
-      <button type="button" onClick={share} className={ICON_BUTTON} aria-label={t.shareProgress}>
-        <Share className="size-4" />
-      </button>
+      {prominent ? (
+        <button
+          type="button"
+          onClick={share}
+          aria-label={t.shareProgress}
+          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-marquee px-5 text-sm font-semibold text-background shadow-[0_0_24px_rgb(92_214_255/0.35)] transition-colors hover:bg-marquee/90 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+        >
+          <Share className="size-4" aria-hidden />
+          {t.share}
+        </button>
+      ) : (
+        <button type="button" onClick={share} className={ICON_BUTTON} aria-label={t.shareProgress}>
+          <Share className="size-4" />
+        </button>
+      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent closeLabel={t.close} className="max-w-2xl">
           <DialogTitle>{t.shareProgress}</DialogTitle>

@@ -104,7 +104,7 @@ export function HomeView({
           <Widget
             icon={ChartColumnBig}
             title={t.progress}
-            actions={[{ label: t.homeDetails, onClick: onOpenProgress }]}
+            actions={[{ label: t.homeOpenRecords, onClick: onOpenProgress }]}
             className="order-3 lg:order-0"
           >
             <Gauge works={progress.works} minutes={progress.minutes} />
