@@ -24,6 +24,7 @@ export function WorkRow({
   onSelect,
   id,
   note,
+  brief = false,
 }: {
   work: WorkNode;
   selected?: boolean;
@@ -34,6 +35,9 @@ export function WorkRow({
   id?: string;
   // A word on how the work belongs in the list, such as a cameo.
   note?: string;
+  // In a card's list, whose card says the rest: the kind as its icon and
+  // the franchise as its dot, the names read out only, the year alone.
+  brief?: boolean;
 }) {
   const { t, titleOf, franchiseLabel } = useI18n();
   const runtime = runtimeOf(work);
@@ -101,18 +105,28 @@ export function WorkRow({
             )}
             <span className="flex items-center gap-1.5" title={franchiseLabel(work.franchise)}>
               <MediumIcon className="size-3.5 shrink-0" aria-hidden />
-              <span className="sr-only sm:not-sr-only">{t[MEDIUM_META[mediumOf(work)].label]}</span>
+              <span className={cn("sr-only", !brief && "sm:not-sr-only")}>
+                {t[MEDIUM_META[mediumOf(work)].label]}
+              </span>
               <span
                 aria-hidden
-                className={`hidden size-1.5 shrink-0 rounded-full sm:block ${FRANCHISE_META[work.franchise].colorClass}`}
+                className={cn(
+                  "size-1.5 shrink-0 rounded-full",
+                  brief ? "block" : "hidden sm:block",
+                  FRANCHISE_META[work.franchise].colorClass,
+                )}
               />
-              <span className="sr-only sm:not-sr-only">{franchiseLabel(work.franchise)}</span>
+              <span className={cn("sr-only", !brief && "sm:not-sr-only")}>
+                {franchiseLabel(work.franchise)}
+              </span>
             </span>
-            {work.phase !== undefined && (
+            {work.phase !== undefined && !brief && (
               <span className="hidden sm:inline">· {t.phase(work.phase)}</span>
             )}
             <span className="tabular-nums">· {work.releaseDate.slice(0, 4)}</span>
-            {runtime && <span className="tabular-nums">· {t.duration(runtime.minutes)}</span>}
+            {runtime && !brief && (
+              <span className="tabular-nums">· {t.duration(runtime.minutes)}</span>
+            )}
           </span>
         </span>
         {/* Watched: a check at the row's end, clear of the poster. */}

@@ -14,6 +14,7 @@ import {
   Signpost,
   Users,
   X,
+  Film,
 } from "lucide-react";
 import { AnimatePresence, type Variants } from "motion/react";
 import * as m from "motion/react-m";
@@ -48,6 +49,7 @@ import { MEDIUM_META } from "./medium-badge";
 import { Portrait } from "./portrait";
 import { Poster } from "./poster";
 import { ProgressBreakdown, ProgressHeader, ProgressStats } from "./progress-card";
+import { SideCount } from "./side-list";
 import type { CardSize, CardView, WorkPanel } from "./use-card";
 import { WorkRow } from "./work-row";
 
@@ -783,11 +785,14 @@ function CastList({
                         {t.cameo}
                       </span>
                     )}
+                    {/* Their Earth, named, and their works as a count: the
+                        card they open says the rest. */}
                     <span
+                      aria-hidden
                       className={`size-1.5 rounded-full ${EARTH_META[character.earth].colorClass}`}
                     />
                     {earthLabel(character.earth)}
-                    <span className="tabular-nums">· {t.appearsIn(works)}</span>
+                    <SideCount icon={Film} n={works} label={t.appearsIn(works)} className="ml-1" />
                   </span>
                 </span>
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -895,7 +900,14 @@ function CardList({
         className="flex max-h-[min(52dvh,26rem)] min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-2 lg:max-h-none lg:flex-1"
       >
         {items.map(({ work, note }) => (
-          <WorkRow key={work.id} id={`card-${work.id}`} work={work} note={note} onSelect={onPick} />
+          <WorkRow
+            key={work.id}
+            id={`card-${work.id}`}
+            work={work}
+            note={note}
+            onSelect={onPick}
+            brief
+          />
         ))}
       </ol>
     </div>
