@@ -58,6 +58,12 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
     setLastFocus(focusId);
     if (focusId) setScale(mostlyOff ? "space" : "earth");
   }
+  // Picking a place, or picking it again to let it go, lets go of a work
+  // picked in the list too, so only the place is lit.
+  const togglePlace = (key: string) => {
+    setFocused(null);
+    setPicked((current) => (current === key ? null : key));
+  };
   const spot = SPOTS.find((s) => s.key === picked) ?? null;
   const world = SPACE.find((s) => s.key === picked && s.key !== EARTH) ?? null;
   const shown = spot ?? world;
@@ -137,7 +143,7 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
             target={target}
             size={size}
             still={!!focusId || picked !== null}
-            onPin={(key) => setPicked((current) => (current === key ? null : key))}
+            onPin={togglePlace}
           />
         ) : (
           <SpaceMap
@@ -150,7 +156,7 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
                 setScale("earth");
                 return;
               }
-              setPicked((current) => (current === key ? null : key));
+              togglePlace(key);
             }}
           />
         )}
@@ -240,7 +246,7 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
               >
                 <button
                   type="button"
-                  onClick={() => setPicked(on ? null : place.key)}
+                  onClick={() => togglePlace(place.key)}
                   aria-pressed={on}
                   className={cn(
                     SIDE_ROW,
