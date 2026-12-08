@@ -165,19 +165,20 @@ export function CharacterMap({
                     "flex-col items-stretch gap-0.5 py-0.5 after:absolute after:inset-0 after:rounded-item hover:bg-transparent",
                   )}
                 >
-                  {/* What the Earth is, in its color, and how many live
-                      there; its number and the rest are the card's. */}
+                  {/* The Earth by number, in its color, then what it is, and
+                      how many live there; the rest is the card's. */}
                   <span className="flex items-center gap-2">
                     <span
                       aria-hidden
                       className={cn("size-2 shrink-0 rounded-full", EARTH_META[earth].colorClass)}
                     />
-                    <span className="min-w-0 flex-1 truncate text-[0.8125rem] font-medium">
-                      {about ?? label}
-                    </span>
-                    {about && <span className="sr-only">{label}</span>}
+                    <span className="shrink-0 text-[0.8125rem] font-medium">{label}</span>
+                    {about && (
+                      <span className="min-w-0 flex-1 truncate text-muted-foreground">{about}</span>
+                    )}
                     <SideCount
                       icon={Users}
+                      className="ml-auto"
                       n={metHere === null ? people.length : `${metHere}/${people.length}`}
                       label={
                         metHere === null

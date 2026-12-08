@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 
-import { FRANCHISE_META, mediumOf, type WorkNode } from "@/data/works";
+import { EARTH_META, earthsOf, FRANCHISE_META, mediumOf, type WorkNode } from "@/data/works";
 import { useI18n } from "@/lib/i18n";
 import { useNodeArt } from "@/lib/node-art";
 import { runtimeOf } from "@/lib/runtime";
@@ -35,11 +35,13 @@ export function WorkRow({
   id?: string;
   // A word on how the work belongs in the list, such as a cameo.
   note?: string;
-  // In a card's list, whose card says the rest: the kind as its icon and
-  // the franchise as its dot, the names read out only, the year alone.
+  // In a card's list, whose card says the rest: the kind as its icon, the
+  // Earth it's set on named in its color, and the year; the kind's and
+  // franchise's names read out only.
   brief?: boolean;
 }) {
-  const { t, titleOf, franchiseLabel } = useI18n();
+  const { t, titleOf, franchiseLabel, earthLabel } = useI18n();
+  const home = earthsOf(work)[0];
   const runtime = runtimeOf(work);
   const watched = useWatched().has(work.id);
   const MediumIcon = MEDIUM_META[mediumOf(work)].icon;
@@ -112,13 +114,15 @@ export function WorkRow({
                 aria-hidden
                 className={cn(
                   "size-1.5 shrink-0 rounded-full",
-                  brief ? "block" : "hidden sm:block",
-                  FRANCHISE_META[work.franchise].colorClass,
+                  brief
+                    ? `block ${EARTH_META[home].colorClass}`
+                    : `hidden sm:block ${FRANCHISE_META[work.franchise].colorClass}`,
                 )}
               />
               <span className={cn("sr-only", !brief && "sm:not-sr-only")}>
                 {franchiseLabel(work.franchise)}
               </span>
+              {brief && <span>{earthLabel(home)}</span>}
             </span>
             {work.phase !== undefined && !brief && (
               <span className="hidden sm:inline">· {t.phase(work.phase)}</span>
