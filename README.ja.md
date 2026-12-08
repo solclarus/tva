@@ -27,7 +27,7 @@ _For all titles. Always._ · [English](README.md)
 
 日本語と英語に対応。表示の状態はすべて URL に残るので、どの画面もリンクで共有できます。
 
-作品・順番・キャラクター・舞台に誤りや抜けがあれば、[Issue](https://github.com/solclarus/tva/issues/new/choose) で教えてください。データの修正がいちばん助かります。
+作品・順番・キャラクター・舞台に誤りや抜けがあれば、[Issue](https://github.com/solclarus/tva/issues/new/choose) で教えてください。データの修正がいちばん助かります。自分で直す場合は [CONTRIBUTING.md](CONTRIBUTING.md#日本語) にデータの場所をまとめています。
 
 画面ごとの詳しい説明は [docs/guide.md](docs/guide.md)、データの管理方法（地図に載せる基準や、新作が出たときの手順）は [docs/data.md](docs/data.md) にあります（どちらも英語）。開発の手順は [README.md](README.md#development) を見てください。
 

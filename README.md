@@ -27,7 +27,7 @@ An unofficial, fan-made map of Marvel viewing order: the MCU, Netflix's Defender
 
 English and Japanese. Every view is kept in the URL, so any state can be shared as a link, and a work's card shares its watch-first list straight to X.
 
-Something wrong or missing — a work, its order, a character, a place? [Open an issue](https://github.com/solclarus/tva/issues/new/choose); corrections to the data are the most welcome kind.
+Something wrong or missing — a work, its order, a character, a place? [Open an issue](https://github.com/solclarus/tva/issues/new/choose); corrections to the data are the most welcome kind, and [CONTRIBUTING.md](CONTRIBUTING.md) shows where each piece of it lives.
 
 [docs/guide.md](docs/guide.md) covers every screen in full, and [docs/data.md](docs/data.md) covers how the data is kept, including what goes on the map and what to do when a work comes out.
 
