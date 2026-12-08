@@ -14,6 +14,7 @@ import {
   Signpost,
   Users,
   X,
+  Film,
 } from "lucide-react";
 import { AnimatePresence, type Variants } from "motion/react";
 import * as m from "motion/react-m";
@@ -29,9 +30,10 @@ import {
   isUpcoming,
   mediumOf,
   posterUrl,
+  type EarthId,
   type WorkNode,
 } from "@/data/works";
-import { characterWorks, charactersIn } from "@/lib/characters";
+import { characterWorks, charactersIn, peopleOf } from "@/lib/characters";
 import { WORK_BY_ID, WORK_GRAPHS, type WorkGraph } from "@/lib/graph/relations";
 import { routeWorks, watchFirst } from "@/lib/graph/watch-order";
 import { useI18n } from "@/lib/i18n";
@@ -47,6 +49,7 @@ import { MEDIUM_META } from "./medium-badge";
 import { Portrait } from "./portrait";
 import { Poster } from "./poster";
 import { ProgressBreakdown, ProgressHeader, ProgressStats } from "./progress-card";
+import { SideCount } from "./side-list";
 import type { CardSize, CardView, WorkPanel } from "./use-card";
 import { WorkRow } from "./work-row";
 
@@ -88,7 +91,7 @@ export function DetailPanel({
   onResize,
   onCharacter,
 }: Props) {
-  const { t, titleOf, locale } = useI18n();
+  const { t, titleOf, locale, earthLabel } = useI18n();
   const wide = useWide();
   const compact = size === "small";
   const brief = size === "medium";
@@ -98,8 +101,10 @@ export function DetailPanel({
   const watched = useWatched();
   const progress = view?.kind === "progress" ? progressOf(watched) : null;
   const character = view?.kind === "character" ? CHARACTER_BY_ID.get(view.id) : undefined;
+  const earth = view?.kind === "earth" ? view.id : undefined;
   const labelOf = (card: CardView) => {
     if (card.kind === "work") return titleOf(WORK_BY_ID.get(card.id)!);
+    if (card.kind === "earth") return t.earthHome[card.id] ?? earthLabel(card.id);
     if (card.kind === "progress") return t.progress;
     if (card.kind === "character") {
       const { name, nameJa } = CHARACTER_BY_ID.get(card.id)!;
@@ -122,8 +127,12 @@ export function DetailPanel({
       : view?.kind === "work" && view.panel === "before"
         ? steps
         : null;
-  const cast =
-    work && view?.kind === "work" && view.panel === "cast" ? charactersIn(work.id) : null;
+  // Who's in a work (folded out), or everyone on an Earth.
+  const cast = earth
+    ? peopleOf(earth).map((c) => ({ character: c, appearance: "main" as const }))
+    : work && view?.kind === "work" && view.panel === "cast"
+      ? charactersIn(work.id)
+      : null;
   const cardKey = view ? (view.kind === "progress" ? view.kind : `${view.kind}:${view.id}`) : "";
 
   // Along the card's top right: share (progress), a step smaller or larger,
@@ -185,7 +194,7 @@ export function DetailPanel({
       {/* The card floats in and out once; moving to another work or route
             only replays its contents, so it stays in place. */}
       <AnimatePresence>
-        {view && (work || route || character || progress) && (
+        {view && (work || route || character || earth || progress) && (
           <m.div
             key="detail-panel"
             initial={wide ? { x: -24, opacity: 0 } : { y: -16, scale: 0.96 }}
@@ -262,6 +271,7 @@ export function DetailPanel({
                       />
                     )}
                     {route && <RouteHeader key={route.id} route={route} />}
+                    {earth && <EarthHeader key={earth} earth={earth} count={cast?.length ?? 0} />}
                     {character && (
                       <CharacterHeader
                         key={character.id}
@@ -311,7 +321,7 @@ export function DetailPanel({
                         {cast ? (
                           <CastList
                             cast={cast}
-                            label={t.charactersIn(titleOf(work!))}
+                            label={work ? t.charactersIn(titleOf(work)) : labelOf(view)}
                             onPick={onCharacter}
                           />
                         ) : (
@@ -654,6 +664,41 @@ function Fact({
   );
 }
 
+// An Earth: what it is, its number in its color, and how many live there,
+// its people listed below.
+function EarthHeader({ earth, count }: { earth: EarthId; count: number }) {
+  const { t, earthLabel } = useI18n();
+  const about = t.earthHome[earth];
+  return (
+    <m.div
+      variants={CONTENTS}
+      initial="hidden"
+      animate="shown"
+      className="flex items-start gap-3 sm:gap-4"
+    >
+      <m.span
+        variants={ITEM}
+        className="flex size-11 shrink-0 items-center justify-center rounded-full ring-1 ring-tint/15"
+      >
+        <span aria-hidden className={cn("size-4 rounded-full", EARTH_META[earth].colorClass)} />
+      </m.span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-24 lg:pr-0">
+        <m.span
+          variants={ITEM}
+          data-slot="detail-title"
+          className="block text-base/snug font-semibold text-balance sm:text-xl/snug lg:text-lg/snug"
+        >
+          {about ?? earthLabel(earth)}
+        </m.span>
+        <m.span variants={ITEM} className="text-xs text-muted-foreground tabular-nums">
+          {about && `${earthLabel(earth)} · `}
+          {t.peopleCount(count)}
+        </m.span>
+      </span>
+    </m.div>
+  );
+}
+
 function RouteHeader({ route }: { route: (typeof ROUTES)[number] }) {
   const { t, locale } = useI18n();
   const ja = locale === "ja";
@@ -740,11 +785,14 @@ function CastList({
                         {t.cameo}
                       </span>
                     )}
+                    {/* Their Earth, named, and their works as a count: the
+                        card they open says the rest. */}
                     <span
+                      aria-hidden
                       className={`size-1.5 rounded-full ${EARTH_META[character.earth].colorClass}`}
                     />
                     {earthLabel(character.earth)}
-                    <span className="tabular-nums">· {t.appearsIn(works)}</span>
+                    <SideCount icon={Film} n={works} label={t.appearsIn(works)} className="ml-1" />
                   </span>
                 </span>
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -771,9 +819,6 @@ function CharacterHeader({ character, count }: { character: Character; count: nu
         <Portrait character={character} className="size-14 shadow-md shadow-black/15" />
       </m.span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-24 lg:pr-0">
-        <m.span variants={ITEM} className="text-xs text-muted-foreground">
-          {t.character}
-        </m.span>
         <m.span
           variants={ITEM}
           data-slot="detail-title"
@@ -855,7 +900,14 @@ function CardList({
         className="flex max-h-[min(52dvh,26rem)] min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-2 lg:max-h-none lg:flex-1"
       >
         {items.map(({ work, note }) => (
-          <WorkRow key={work.id} id={`card-${work.id}`} work={work} note={note} onSelect={onPick} />
+          <WorkRow
+            key={work.id}
+            id={`card-${work.id}`}
+            work={work}
+            note={note}
+            onSelect={onPick}
+            brief
+          />
         ))}
       </ol>
     </div>

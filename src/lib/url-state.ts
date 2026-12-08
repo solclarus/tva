@@ -1,6 +1,6 @@
 import { CHARACTER_BY_ID } from "@/data/characters";
 import { ROUTES } from "@/data/routes";
-import { MEDIA, mediumOf, type Medium } from "@/data/works";
+import { EARTH_META, MEDIA, mediumOf, type EarthId, type Medium } from "@/data/works";
 import {
   DEFAULT_VISIBLE_GROUPS,
   GROUPS,
@@ -30,7 +30,8 @@ export type ListFocus =
   | { kind: "before"; id: string }
   | { kind: "route"; id: string }
   | { kind: "character"; id: string }
-  | { kind: "progress" };
+  | { kind: "progress" }
+  | { kind: "earth"; id: EarthId };
 
 export type Display = "home" | "map" | "list" | "characters" | "places";
 const DISPLAYS: readonly Display[] = ["home", "map", "list", "characters", "places"];
@@ -49,13 +50,15 @@ export const DEFAULT_URL_STATE: UrlState = {
 };
 
 // `list=before:thor-ragnarok`, `list=route:fox-x-men`,
-// `list=character:tony-stark` or `list=progress`.
+// `list=character:tony-stark`, `list=earth:96283` (an Earth's people) or
+// `list=progress`.
 function parseListFocus(value: string | null): ListFocus | null {
   if (value === "progress") return { kind: "progress" };
   const [kind, id] = (value ?? "").split(":");
   if (kind === "before" && id && WORK_BY_ID.has(id)) return { kind, id };
   if (kind === "route" && id && ROUTES.some((r) => r.id === id)) return { kind, id };
   if (kind === "character" && id && CHARACTER_BY_ID.has(id)) return { kind, id };
+  if (kind === "earth" && id && id in EARTH_META) return { kind, id: id as EarthId };
   return null;
 }
 

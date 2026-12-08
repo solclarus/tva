@@ -57,6 +57,7 @@ export function EarthCircles({
   currentId,
   pickedEarth,
   onPick,
+  onPickEarth,
   onTapAway,
   fitKey,
 }: {
@@ -69,6 +70,8 @@ export function EarthCircles({
   currentId: string | null;
   pickedEarth: EarthId | null;
   onPick: (id: string) => void;
+  // A tap inside an Earth's circle, between its faces: focuses it.
+  onPickEarth: (earth: EarthId) => void;
   // A tap on the ground, between the Earths: lets go of what's picked.
   onTapAway: () => void;
   // Changes when the room does, to fit again.
@@ -122,19 +125,30 @@ export function EarthCircles({
 
   // An Earth picked in the list comes to the middle, as large as it fits.
   const transform = useRef<ReactZoomPanPinchRef>(null);
-  const tapAway = useTapAway(onTapAway);
-  useEffect(() => {
-    if (!pickedEarth) return;
-    const c = CIRCLE_BY_EARTH.get(pickedEarth);
-    if (!c) return;
+  // A tap on the canvas: inside a circle focuses its Earth, between them
+  // lets go. The canvas is scaled, so the point is measured against it.
+  const tapAway = useTapAway((event) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = ((event.clientX - box.left) * CANVAS.width) / box.width;
+    const y = ((event.clientY - box.top) * CANVAS.height) / box.height;
+    const hit = CIRCLES.find((c) => Math.hypot(x - c.x, y - c.y) <= c.r);
+    if (hit) onPickEarth(hit.earth);
+    else onTapAway();
+  });
+  const framing = (earth: EarthId | null) => {
+    const c = earth && CIRCLE_BY_EARTH.get(earth);
+    if (!c) return null;
     const s = Math.min(1.4, Math.min(width, height) / (c.r * 2.4));
-    transform.current?.setTransform(
-      room.left + width / 2 - c.x * s,
-      room.top + height / 2 - c.y * s,
-      s,
-      motionMs(400),
-    );
-  }, [pickedEarth, room.left, room.top, width, height]);
+    return { x: room.left + width / 2 - c.x * s, y: room.top + height / 2 - c.y * s, s };
+  };
+  // Picking one with the card already open moves there; opening the card
+  // refits the view, which then starts there (below).
+  const framed = framing(pickedEarth);
+  useEffect(() => {
+    if (framed) transform.current?.setTransform(framed.x, framed.y, framed.s, motionMs(400));
+    // Only a new Earth moves the view; the room changing refits it anyway.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pickedEarth]);
 
   // Someone picked who crossed comes to the middle with the Earths they went
   // to, so where they went is in sight, clear of the lists.
@@ -170,9 +184,9 @@ export function EarthCircles({
       <TransformWrapper
         key={fitKey}
         ref={transform}
-        initialScale={openScale}
-        initialPositionX={openX}
-        initialPositionY={openY}
+        initialScale={framed?.s ?? openScale}
+        initialPositionX={framed?.x ?? openX}
+        initialPositionY={framed?.y ?? openY}
         minScale={MIN_ZOOM}
         maxScale={MAX_ZOOM}
         onTransform={(_ref, state) =>
@@ -191,7 +205,11 @@ export function EarthCircles({
             ref.setTransform(next.x, next.y, s, motionMs(200));
           }
         }}
-        onInit={(ref) => attachDesktopInput(ref, { minScale: MIN_ZOOM, maxScale: MAX_ZOOM })}
+        onInit={(ref) => {
+          attachDesktopInput(ref, { minScale: MIN_ZOOM, maxScale: MAX_ZOOM });
+          // It may start framed on an Earth rather than at the opening scale.
+          setZoomed({ fitKey, zoom: Math.round(ref.instance.state.scale * 100) / 100 });
+        }}
       >
         {(utils) => (
           <>

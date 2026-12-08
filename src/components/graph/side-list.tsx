@@ -17,6 +17,33 @@ export const PRESSED =
 export const SIDE_ROW =
   "flex w-full items-center gap-2 rounded-item px-1.5 py-1 text-left text-xs transition-colors hover:bg-tint/8 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none";
 
+// A count in a side list: an icon and the number, the words read out only;
+// the card the row opens says it in full.
+export function SideCount({
+  icon: Icon,
+  n,
+  label,
+  className,
+}: {
+  icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+  n: React.ReactNode;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1 font-mono text-muted-foreground tabular-nums",
+        className,
+      )}
+    >
+      <Icon className="size-3 opacity-70" aria-hidden />
+      <span aria-hidden>{n}</span>
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
+
 export function SideList({
   side,
   wider = false,

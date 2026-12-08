@@ -4,7 +4,7 @@ import { APPEARANCES } from "@/data/appearances";
 import { CHARACTERS } from "@/data/characters";
 import { WORK_BY_ID } from "@/lib/graph/relations";
 
-import { characterWorks, charactersIn } from "./characters";
+import { characterWorks, charactersIn, peopleOf } from "./characters";
 
 describe("characters", () => {
   it("have unique ids, and every appearance is a work on the map", () => {
@@ -26,5 +26,14 @@ describe("characters", () => {
     expect(cast[0].character.id).toBe("bruce-banner");
     // Tony Stark's scene at the end is a cameo, listed last.
     expect(cast.at(-1)).toMatchObject({ appearance: "cameo", character: { id: "tony-stark" } });
+  });
+});
+
+describe("an Earth's people", () => {
+  it("are everyone on it, its lead first", () => {
+    const mcu = peopleOf("616");
+    expect(mcu[0].id).toBe("tony-stark");
+    expect(mcu.every((c) => c.earth === "616")).toBe(true);
+    expect(peopleOf("96283")[0].id).toBe("peter-parker-raimi");
   });
 });
