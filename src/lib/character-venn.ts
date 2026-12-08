@@ -1,5 +1,5 @@
 import { BILLING, LEADS } from "@/data/appearances";
-import { CHARACTERS, type Character, type Team } from "@/data/characters";
+import { CHARACTER_BY_ID, CHARACTERS, type Character, type Team } from "@/data/characters";
 import { CROSSINGS, type Crossing } from "@/data/crossings";
 import type { EarthId } from "@/data/works";
 
@@ -14,8 +14,8 @@ import type { EarthId } from "@/data/works";
 export const ICON = 44;
 export const SPACING = 76;
 // How far inside its circle an icon's centre must sit: its radius and a
-// little, so the icon never straddles the edge.
-const INSIDE = ICON / 2 + 8;
+// band along the rim, which carries the MCU's team names.
+const INSIDE = ICON / 2 + 20;
 
 export interface Circle {
   earth: EarthId;
@@ -442,5 +442,59 @@ export function crossingPath(from: Point, to: Circle) {
     d: `M ${start.x} ${start.y} L ${end.x} ${end.y}`,
     // Halfway along, for a label.
     middle: { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 },
+    end,
   };
+}
+
+// A thread between two Earths: everyone who crossed from one onto the
+// other, either way, and the works they did it in.
+export interface Thread {
+  a: EarthId;
+  b: EarthId;
+  people: string[];
+  works: string[];
+  // The Earths people went to along it: one end, or both if they crossed
+  // both ways.
+  toward: EarthId[];
+}
+export function earthThreads(crossings: Crossing[] = CROSSINGS): Thread[] {
+  const by = new Map<string, Thread>();
+  for (const crossing of crossings) {
+    const from = CHARACTER_BY_ID.get(crossing.character)?.earth;
+    if (!from || from === crossing.to) continue;
+    const [a, b] = [from, crossing.to].sort() as [EarthId, EarthId];
+    const thread = by.get(`${a}|${b}`) ?? { a, b, people: [], works: [], toward: [] };
+    if (!thread.toward.includes(crossing.to)) thread.toward.push(crossing.to);
+    if (!thread.people.includes(crossing.character)) thread.people.push(crossing.character);
+    if (!thread.works.includes(crossing.work)) thread.works.push(crossing.work);
+    by.set(`${a}|${b}`, thread);
+  }
+  return [...by.values()];
+}
+
+// A thread's line: straight from one circle's edge to the other's, its
+// ends where it meets each rim, for a soft light to sit on.
+export function threadPath(a: Circle, b: Circle) {
+  const d = distance(a.x, a.y, b) || 1;
+  const ux = (b.x - a.x) / d;
+  const uy = (b.y - a.y) / d;
+  const start = { x: a.x + ux * a.r, y: a.y + uy * a.r };
+  const end = { x: b.x - ux * b.r, y: b.y - uy * b.r };
+  return { d: `M ${start.x} ${start.y} L ${end.x} ${end.y}`, start, end };
+}
+
+// Where each of the MCU's teams (but the Avengers, its middle) sits round
+// its circle: the angle of its people's middle, in radians.
+export function teamAngles(placed: Placed[]): { team: Team; angle: number }[] {
+  const by = new Map<Team, { x: number; y: number }>();
+  const mcu = CIRCLE_BY_EARTH.get("616")!;
+  for (const p of placed) {
+    const team = p.character.earth === "616" ? p.character.team : undefined;
+    if (!team || team === "avengers") continue;
+    const sum = by.get(team) ?? { x: 0, y: 0 };
+    sum.x += p.x - mcu.x;
+    sum.y += p.y - mcu.y;
+    by.set(team, sum);
+  }
+  return [...by].map(([team, { x, y }]) => ({ team, angle: Math.atan2(y, x) }));
 }

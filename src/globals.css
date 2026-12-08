@@ -186,6 +186,31 @@
     opacity: 0.4;
   }
 }
+/* A bead of light down a thread between Earths, swelling in and out as it
+   goes, like a pulse; the paths are drawn with pathLength="100". */
+.thread-pulse {
+  stroke-dasharray: 14 86;
+  animation: thread-pulse 2.8s ease-in-out infinite;
+}
+@keyframes thread-pulse {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  25%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thread-pulse {
+    display: none;
+  }
+}
 @keyframes hologram-spin {
   to {
     rotate: 360deg;

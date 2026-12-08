@@ -6,6 +6,9 @@ import { CROSSINGS } from "@/data/crossings";
 import { earthsOf, WORKS } from "@/data/works";
 
 import {
+  earthThreads,
+  placeCharacters as placeForTeams,
+  teamAngles,
   CANVAS,
   CIRCLES,
   LABEL,
@@ -162,5 +165,25 @@ describe("the characters' Earths", () => {
         .map((q) => `${p.character.id} / ${q.character.id}`),
     );
     expect(overlapping).toEqual([]);
+  });
+});
+
+describe("threads between Earths", () => {
+  const threads = earthThreads();
+  it("gathers everyone who crossed between two Earths into one thread, either way", () => {
+    const raimi = threads.find((t) => t.a === "616" && t.b === "96283")!;
+    expect(raimi.people).toEqual(
+      expect.arrayContaining(["peter-parker-raimi", "norman-osborn", "otto-octavius"]),
+    );
+    expect(raimi.works).toEqual(["spider-man-no-way-home"]);
+    // They came to the MCU's Earth: the way its pulse runs.
+    expect(raimi.toward).toEqual(["616"]);
+    const keys = threads.map((t) => `${t.a}|${t.b}`);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+  it("names the MCU's teams round its circle, the Avengers being its middle", () => {
+    const teams = teamAngles(placeForTeams()).map((t) => t.team);
+    expect(teams).not.toContain("avengers");
+    expect(teams).toContain("guardians");
   });
 });
