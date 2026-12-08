@@ -119,50 +119,80 @@ const seeded = (i: number, n: number) => {
   return v - Math.floor(v);
 };
 
-// A spiral galaxy seen from above and a little to the side: two arms of
-// dust wound out from a bright core, cyan toward the middle and violet at
-// the rim, over a faint disc.
+// A normal deviate from two of the seeded numbers (Box–Muller).
+const gauss = (i: number, n: number) =>
+  Math.sqrt(-2 * Math.log(Math.max(1e-6, seeded(i, n)))) * Math.cos(2 * Math.PI * seeded(i, n + 1));
+
+// A spiral galaxy seen from above and a little to the side, made of fine
+// grains rather than clouds: a round soft bulge in the middle; two arms
+// wound out from it, densest along their spines and toward the middle;
+// a faint scatter of the disc between; and only a breath of haze along
+// the arms. Cyan toward the middle, fading to violet at the rim.
 function galaxyDust() {
   const positions: number[] = [];
   const sizes: number[] = [];
   const alphas: number[] = [];
   const colors: number[] = [];
   const [cr, cg, cb] = ACCENT;
-  const rim = [0.62, 0.45, 1];
+  const rim = [0.6, 0.5, 0.95];
   const add = (x: number, y: number, z: number, size: number, alpha: number, t: number) => {
     positions.push(x, y, z);
     sizes.push(size);
     alphas.push(alpha);
-    colors.push(cr + (rim[0] - cr) * t, cg + (rim[1] - cg) * t, cb + (rim[2] - cb) * t);
+    const k = Math.min(1, t);
+    colors.push(cr + (rim[0] - cr) * k, cg + (rim[1] - cg) * k, cb + (rim[2] - cb) * k);
   };
   const RADIUS = 1.7;
-  for (let i = 0; i < 3200; i++) {
+  // How far round an arm has wound at radius r: a loose logarithmic spiral.
+  const wind = (r: number) => Math.log(1 + r * 4) * 3.3;
+  // The arms: most grains near the middle, thinning outward.
+  for (let i = 0; i < 12000; i++) {
     const arm = i % 2;
-    const along = seeded(i, 1);
-    const r = 0.08 + along * RADIUS;
-    const scatter = (seeded(i, 2) - 0.5) * (0.5 + along * 0.9);
-    const a = arm * Math.PI + r * 2.4 + scatter;
-    const y = (seeded(i, 3) - 0.5) * 0.06 * (1.2 - along);
+    const r = 0.22 + (1 - Math.sqrt(1 - seeded(i, 1))) * (RADIUS - 0.22);
+    const t = r / RADIUS;
+    // Across the arm, wider the further out.
+    const spread = gauss(i, 2) * (0.05 + t * 0.14);
+    const a = arm * Math.PI + wind(r) + spread / Math.max(r, 0.3);
+    const y = gauss(i, 4) * 0.012 * (1.4 - t);
     add(
       Math.cos(a) * r,
       y,
       Math.sin(a) * r,
-      24 + seeded(i, 4) * 48,
-      0.07 + 0.17 * (1 - along * 0.7),
-      along,
+      5 + seeded(i, 6) ** 3 * 14,
+      (0.55 + seeded(i, 7) * 0.45) * (1 - t * 0.55),
+      t,
     );
   }
-  // The disc between the arms, fainter.
-  for (let i = 0; i < 900; i++) {
-    const r = Math.sqrt(seeded(i, 5)) * RADIUS;
-    const a = seeded(i, 6) * Math.PI * 2;
-    add(Math.cos(a) * r, 0, Math.sin(a) * r, 70, 0.03, r / RADIUS);
+  // The disc between the arms: sparse, dim grains.
+  for (let i = 0; i < 3200; i++) {
+    const r = Math.abs(gauss(i, 10)) * RADIUS * 0.45;
+    const a = seeded(i, 12) * Math.PI * 2;
+    add(
+      Math.cos(a) * r,
+      gauss(i, 13) * 0.01,
+      Math.sin(a) * r,
+      4 + seeded(i, 15) * 5,
+      0.28,
+      r / RADIUS,
+    );
   }
-  // The core: a few large soft glows on top of one another.
+  // The bulge: a round crowd of grains in the middle.
+  for (let i = 0; i < 1500; i++) {
+    const r = Math.abs(gauss(i, 20)) * 0.16;
+    const a = seeded(i, 22) * Math.PI * 2;
+    add(Math.cos(a) * r, gauss(i, 23) * 0.04, Math.sin(a) * r, 6 + seeded(i, 25) * 8, 0.7, 0);
+  }
+  // A breath of haze along the arms, barely there.
+  for (let i = 0; i < 260; i++) {
+    const arm = i % 2;
+    const r = 0.3 + seeded(i, 30) * (RADIUS - 0.5);
+    const a = arm * Math.PI + wind(r) + gauss(i, 31) * 0.12;
+    add(Math.cos(a) * r, 0, Math.sin(a) * r, 110 + seeded(i, 33) * 70, 0.035, r / RADIUS);
+  }
+  // The core's glow, soft and round.
   for (const [size, alpha] of [
-    [1100, 0.16],
-    [520, 0.26],
-    [200, 0.5],
+    [700, 0.1],
+    [260, 0.3],
   ]) {
     add(0, 0, 0, size, alpha, 0);
   }
