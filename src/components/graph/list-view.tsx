@@ -147,7 +147,8 @@ export function ListView({
                   <h3 className="mb-1 flex items-center gap-1.5 px-2 text-[0.6875rem] font-medium text-muted-foreground">
                     {run.dot && <span className={`size-1.5 rounded-full ${run.dot}`} aria-hidden />}
                     {run.kind === "phase"
-                      ? t.phase(run.phase)
+                      ? // Named with its franchise, as on the card: "MCU · Phase 1".
+                        `${franchiseLabel(run.works[0].franchise)} · ${t.phase(run.phase)}`
                       : run.kind === "franchise"
                         ? franchiseLabel(run.franchise)
                         : run.year}
