@@ -161,7 +161,9 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
           />
         ) : (
           <SpaceMap
-            size={size}
+            // Larger than the room between the lists: the galaxy's rim may
+            // run under them, as the characters' Earths do.
+            size={Math.round(size * 1.3)}
             marked={ownKeys}
             picked={picked}
             onPick={(key) => {
