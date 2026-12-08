@@ -54,6 +54,11 @@ test("the characters view shows who lives on which Earth, and opens their cards"
   await page.goto("./?view=characters");
   const view = page.getByRole("main", { name: "Characters" });
   await expect(view).toContainText("Sam Raimi's Spider-Man");
+  // Picking an Earth in the list brings it to the middle, clear of the lists.
+  await page
+    .getByRole("region", { name: "Every Earth, most people first" })
+    .getByRole("button", { name: /Earth-96283/ })
+    .click();
   // Each Earth's Peter Parker is a character of their own.
   const raimi = view.getByRole("button", { name: "Peter Parker / Spider-Man, Earth-96283" });
   await raimi.click();
@@ -95,21 +100,25 @@ test("the characters view opens on the MCU's Earth, zooms, and fits the whole", 
   const start = await percent();
   await page.getByRole("button", { name: "Zoom in" }).click();
   await expect.poll(percent).toBeGreaterThan(start);
-  // Fitting shows every Earth: further out than it opens.
+  // Fitting shows every Earth: further out than it opens, or as far out as
+  // it goes (where faces stay faces), which on a smaller screen it opens at.
   await fit.click();
-  await expect.poll(percent).toBeLessThan(start);
+  await expect.poll(percent).toBeLessThanOrEqual(start);
+  await expect.poll(percent).toBeGreaterThanOrEqual(35);
 });
 
-test("the places view puts the works on a globe, and opens one from a place", async ({ page }) => {
+test("the places view puts the works on a globe, and picks one from a place", async ({ page }) => {
   await page.goto("./?view=places");
   const view = page.getByRole("main", { name: "Places" });
   await view.getByRole("button", { name: "Prague, Czechia", exact: true }).click({ force: true });
   const works = page.getByRole("list", { name: "Works set in Prague" });
   await expect(works.getByRole("listitem")).toHaveCount(1);
+  // On a computer its poster picks the work in the list of works, no card.
   await works.getByRole("button", { name: /Spider-Man: Far From Home/ }).click();
-  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText(
-    "Spider-Man: Far From Home",
-  );
+  await expect(
+    page.getByRole("list", { name: /^Works with a place/ }).getByRole("button", { pressed: true }),
+  ).toContainText("Spider-Man: Far From Home");
+  await expect(page.locator("[data-slot=detail-title]")).toHaveCount(0);
   await expect(page).toHaveURL(/view=places/);
 });
 
