@@ -88,6 +88,20 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
       ?.scrollIntoView({ block: "nearest", behavior: motionMs(1) ? "smooth" : "auto" });
   }, [picked]);
 
+  // A work picked from a place's posters is picked in the list of works
+  // (and brought into view there), as picking its row would.
+  const worksList = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    if (!focused) return;
+    worksList.current
+      ?.querySelector(`[data-work="${CSS.escape(focused)}"]`)
+      ?.scrollIntoView({ block: "nearest", behavior: motionMs(1) ? "smooth" : "auto" });
+  }, [focused]);
+  const focusWork = (id: string) => {
+    setPicked(null);
+    setFocused(id);
+  };
+
   const target = useMemo<GlobeView>(() => {
     if (spot) return { lat: spot.lat, lon: spot.lon };
     if (own) return middleOf(own);
@@ -188,11 +202,12 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
           wider={wider}
           label={t.placesWorks(PLACED_WORKS.length)}
           icon={<Film className="size-3.5 text-marquee" aria-hidden />}
+          listRef={worksList}
         >
           {PLACED_WORKS.map((work) => {
             const on = work.id === focused;
             return (
-              <li key={work.id} className="flex items-center gap-1">
+              <li key={work.id} data-work={work.id} className="flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -275,7 +290,9 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
                       <li key={id}>
                         <button
                           type="button"
-                          onClick={() => onSelect(id)}
+                          // With the card open (the list of works giving way to
+                          // it) a poster moves the card to its work instead.
+                          onClick={() => (cardShown ? onSelect(id) : focusWork(id))}
                           title={titleOf(work)}
                           aria-label={titleOf(work)}
                           className="block rounded-xs transition hover:brightness-125 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"

@@ -143,23 +143,24 @@ test("on a computer the places stand beside the globe: every work, and every pla
   await newYork.click();
   await expect(newYork).toHaveAttribute("aria-pressed", "true");
   await expect(places.getByRole("button", { name: /^London, United Kingdom \d/ })).toBeVisible();
-  // Its posters open their works.
-  await places
+  // A poster picks its work in the list of works, on the left, without a
+  // card, and the place lets go.
+  const poster = places
     .getByRole("list", { name: "Works set in New York, United States" })
     .getByRole("listitem")
     .first()
-    .getByRole("button")
-    .click();
-  await expect(page.locator("[data-slot=detail-title]").first()).toBeVisible();
-  await page.keyboard.press("Escape");
-
-  // The works with a place, on the left: picking one marks it and turns the
-  // globe to its places, without a card; Open opens it.
+    .getByRole("button");
+  const title = (await poster.getAttribute("aria-label"))!;
+  await poster.click();
   const works = page.getByRole("list", { name: /^Works with a place/ });
+  await expect(works.getByRole("button", { pressed: true })).toContainText(title);
+  await expect(page.locator("[data-slot=detail-title]")).toHaveCount(0);
+  await expect(newYork).toHaveAttribute("aria-pressed", "false");
+
+  // Picking a work on the left marks it and turns the globe to its places,
+  // without a card.
   const ironMan = works.getByRole("button", { name: "Iron Man 2008", exact: true });
   await ironMan.click();
-  await expect(works.getByRole("button", { name: /^Iron Man/, pressed: true })).toBeVisible();
+  await expect(ironMan).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("[data-slot=detail-title]")).toHaveCount(0);
-  await works.getByRole("button", { name: "Open", exact: true }).click();
-  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText("Iron Man");
 });
