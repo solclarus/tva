@@ -127,7 +127,7 @@ export function CommandBar({
             type="button"
             onClick={() => onDisplayChange("home")}
             aria-label={t.brandHome}
-            className="mr-1 rounded-full py-0.5 pr-3 pl-1 transition-colors hover:bg-tint/10 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+            className="mr-1 rounded-full py-0.5 pr-3 pl-1 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
           >
             <Brand />
           </button>
