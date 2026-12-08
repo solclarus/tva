@@ -500,6 +500,7 @@ export function Graph() {
           <PlacesView
             selectedId={selectedId}
             onSelect={(id) => card.select(id)}
+            onDeselect={card.close}
             cardShown={card.current !== null}
           />
         </Suspense>
@@ -508,6 +509,7 @@ export function Graph() {
           <CharacterMap
             currentId={current?.kind === "character" ? current.id : null}
             onPick={(id) => card.openCharacter(id, "search")}
+            onDeselect={card.close}
             cardShown={card.current !== null}
           />
         </Suspense>

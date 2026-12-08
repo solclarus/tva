@@ -383,7 +383,10 @@ export function SpaceMap({
               key={world.key}
               type="button"
               data-key={world.key}
-              onClick={() => onPick(world.key)}
+              onClick={(event) => {
+                event.stopPropagation();
+                onPick(world.key);
+              }}
               aria-label={name}
               aria-pressed={world.key === picked}
               className={cn(

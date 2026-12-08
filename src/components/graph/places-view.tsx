@@ -18,11 +18,14 @@ import { Logo } from "./logo";
 import { Poster } from "./poster";
 import { CARD_ROOM, PRESSED, rightRoom, SIDE_ROW, SideList } from "./side-list";
 import { SpaceMap } from "./space-map";
+import { useTapAway } from "./use-tap-away";
 import { WorkRow } from "./work-row";
 
 interface Props {
   selectedId: string | null;
   onSelect: (id: string) => void;
+  // Closes the card.
+  onDeselect: () => void;
   cardShown: boolean;
 }
 
@@ -39,7 +42,7 @@ const PLACED_WORKS = [...new Set([...Object.keys(PLACES), ...SPACE.flatMap((s) =
   .flatMap((id) => WORK_BY_ID.get(id) ?? [])
   .sort((a, b) => a.releaseDate.localeCompare(b.releaseDate));
 
-export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
+export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Props) {
   const { t, titleOf, locale } = useI18n();
   const wide = useWide();
   const wider = useWider();
@@ -64,6 +67,12 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
     setFocused(null);
     setPicked((current) => (current === key ? null : key));
   };
+  // A tap on space or the globe's ground lets go of everything picked.
+  const tapAway = useTapAway(() => {
+    setPicked(null);
+    setFocused(null);
+    onDeselect();
+  });
   const spot = SPOTS.find((s) => s.key === picked) ?? null;
   const world = SPACE.find((s) => s.key === picked && s.key !== EARTH) ?? null;
   const shown = spot ?? world;
@@ -143,6 +152,7 @@ export function PlacesView({ selectedId, onSelect, cardShown }: Props) {
   return (
     <main aria-label={t.displayPlaces} className="relative h-dvh overflow-hidden hud-ground">
       <div
+        {...tapAway}
         className="absolute flex items-center justify-center"
         style={{
           left: room.left,

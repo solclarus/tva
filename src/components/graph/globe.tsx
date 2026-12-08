@@ -409,7 +409,10 @@ export function Globe({
             type="button"
             data-lat={pin.lat}
             data-lon={pin.lon}
-            onClick={() => onPin?.(pin.key)}
+            onClick={(event) => {
+              event.stopPropagation();
+              onPin?.(pin.key);
+            }}
             disabled={!interactive}
             tabIndex={interactive ? undefined : -1}
             aria-label={pin.label}

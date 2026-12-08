@@ -18,6 +18,8 @@ import { CARD_ROOM, PRESSED, rightRoom, SIDE_ROW, SideList } from "./side-list";
 interface Props {
   currentId: string | null;
   onPick: (id: string) => void;
+  // Closes the card.
+  onDeselect: () => void;
   cardShown: boolean;
 }
 
@@ -37,7 +39,7 @@ const BY_WORKS = CHARACTERS.filter((c) => worksCount(c.id) > 0).sort(
 // How many of an Earth's faces its row in the list shows.
 const FACES_PER_EARTH = 8;
 
-export function CharacterMap({ currentId, onPick, cardShown }: Props) {
+export function CharacterMap({ currentId, onPick, onDeselect, cardShown }: Props) {
   const { t, earthLabel, locale } = useI18n();
   const wide = useWide();
   // The view controls line the top from `xl`.
@@ -93,6 +95,10 @@ export function CharacterMap({ currentId, onPick, cardShown }: Props) {
         currentId={currentId}
         pickedEarth={pickedEarth}
         onPick={onPick}
+        onTapAway={() => {
+          setPickedEarth(null);
+          onDeselect();
+        }}
         fitKey={fitKey}
       />
 

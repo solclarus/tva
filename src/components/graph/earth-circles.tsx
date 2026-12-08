@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils";
 import type { Room } from "./character-map";
 import { attachDesktopInput, keepInView } from "./desktop-input";
 import { Portrait } from "./portrait";
+import { useTapAway } from "./use-tap-away";
 import { ZoomFab } from "./zoom-fab";
 
 const CIRCLE_BY_EARTH = new Map(CIRCLES.map((c) => [c.earth, c]));
@@ -56,6 +57,7 @@ export function EarthCircles({
   currentId,
   pickedEarth,
   onPick,
+  onTapAway,
   fitKey,
 }: {
   room: Room;
@@ -67,6 +69,8 @@ export function EarthCircles({
   currentId: string | null;
   pickedEarth: EarthId | null;
   onPick: (id: string) => void;
+  // A tap on the ground, between the Earths: lets go of what's picked.
+  onTapAway: () => void;
   // Changes when the room does, to fit again.
   fitKey: string;
 }) {
@@ -118,6 +122,7 @@ export function EarthCircles({
 
   // An Earth picked in the list comes to the middle, as large as it fits.
   const transform = useRef<ReactZoomPanPinchRef>(null);
+  const tapAway = useTapAway(onTapAway);
   useEffect(() => {
     if (!pickedEarth) return;
     const c = CIRCLE_BY_EARTH.get(pickedEarth);
@@ -194,7 +199,11 @@ export function EarthCircles({
               wrapperStyle={{ width: "100vw", height: "100dvh" }}
               contentStyle={{ width: CANVAS.width, height: CANVAS.height }}
             >
-              <div className="relative" style={{ width: CANVAS.width, height: CANVAS.height }}>
+              <div
+                {...tapAway}
+                className="relative"
+                style={{ width: CANVAS.width, height: CANVAS.height }}
+              >
                 {CIRCLES.map((c) => {
                   const box = { left: c.x - c.r, top: c.y - c.r, width: c.r * 2, height: c.r * 2 };
                   const on = pickedEarth === c.earth;
@@ -482,7 +491,10 @@ function Icon({
   return (
     <button
       type="button"
-      onClick={() => onPick(character.id)}
+      onClick={(event) => {
+        event.stopPropagation();
+        onPick(character.id);
+      }}
       aria-pressed={current}
       title={name}
       className={cn(
