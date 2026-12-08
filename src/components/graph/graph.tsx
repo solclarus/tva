@@ -507,7 +507,6 @@ export function Graph() {
           <CharacterMap
             currentId={current?.kind === "character" ? current.id : null}
             onPick={(id) => card.openCharacter(id, "search")}
-            onSelectWork={(id) => card.select(id)}
             cardShown={card.current !== null}
           />
         </Suspense>

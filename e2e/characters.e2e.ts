@@ -86,23 +86,6 @@ test("on a computer the characters view lists everyone and every Earth beside it
   await expect(page.locator("[data-slot=detail-title]")).toHaveText(/Nick Fury/);
 });
 
-test("the characters view shows the Earths as lanes through time, and opens a work from one", async ({
-  page,
-}) => {
-  await page.goto("./?view=characters");
-  await page.getByRole("button", { name: "Timeline", exact: true }).click();
-  const fox = page.getByRole("region", { name: "Earth-10005", exact: true });
-  await fox
-    .getByRole("list", { name: "Works set in Earth-10005" })
-    .getByRole("button", { name: "Deadpool & Wolverine" })
-    .click({ force: true });
-  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText("Deadpool & Wolverine");
-  // Where people crossed, their faces sit on the line between the lanes.
-  await expect(
-    page.getByRole("list", { name: "Spider-Man: No Way Home: 4 crossed" }).first(),
-  ).toBeAttached();
-});
-
 test("the characters view opens on the MCU's Earth, zooms, and fits the whole", async ({
   page,
 }) => {

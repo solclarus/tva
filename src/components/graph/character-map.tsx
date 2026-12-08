@@ -1,4 +1,4 @@
-import { GitBranch, Globe2, Orbit, Users } from "lucide-react";
+import { Globe2, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { CHARACTERS, type Character } from "@/data/characters";
@@ -11,8 +11,6 @@ import { cn } from "@/lib/utils";
 import { useWatched } from "@/lib/watched";
 
 import { EarthCircles, shortName } from "./earth-circles";
-import { EarthTimeline } from "./earth-timeline";
-import { Segmented } from "./filter-controls";
 import { Hint } from "./hint";
 import { Portrait } from "./portrait";
 import { PRESSED, SIDE, SIDE_ROW, SideList } from "./side-list";
@@ -20,7 +18,6 @@ import { PRESSED, SIDE, SIDE_ROW, SideList } from "./side-list";
 interface Props {
   currentId: string | null;
   onPick: (id: string) => void;
-  onSelectWork: (id: string) => void;
   cardShown: boolean;
 }
 
@@ -40,9 +37,7 @@ const BY_WORKS = CHARACTERS.filter((c) => worksCount(c.id) > 0).sort(
 // How many of an Earth's faces its row in the list shows.
 const FACES_PER_EARTH = 8;
 
-type Layout = "earths" | "timeline";
-
-export function CharacterMap({ currentId, onPick, onSelectWork, cardShown }: Props) {
+export function CharacterMap({ currentId, onPick, cardShown }: Props) {
   const { t, earthLabel, locale } = useI18n();
   const wide = useWide();
   // The view controls line the top from `xl`.
@@ -56,7 +51,6 @@ export function CharacterMap({ currentId, onPick, onSelectWork, cardShown }: Pro
     for (const p of placed) by.set(p.character.earth, (by.get(p.character.earth) ?? 0) + 1);
     return by;
   }, [placed]);
-  const [layout, setLayout] = useState<Layout>("earths");
   // An Earth picked in the list: the view goes to it and the rest dim.
   const [pickedEarth, setPickedEarth] = useState<EarthId | null>(null);
 
@@ -75,10 +69,6 @@ export function CharacterMap({ currentId, onPick, onSelectWork, cardShown }: Pro
       }))
       .sort((a, b) => b.people.length - a.people.length);
   }, [placed, standing, counts]);
-  const leads = useMemo(
-    () => new Map(earths.map(({ earth, people }) => [earth, people[0]] as const)),
-    [earths],
-  );
 
   // On a computer the lists stand either side, as on places (the card
   // takes the left when it's open).
@@ -88,54 +78,26 @@ export function CharacterMap({ currentId, onPick, onSelectWork, cardShown }: Pro
     right: wide ? (wider ? 24 : 96) + side + 24 : 12,
     // Below the card on narrow screens, the controls along the top on wide.
     top: !wide && cardShown ? 150 : wider ? 88 : 16,
-    bottom: wide ? 72 : 96,
+    bottom: wide ? 24 : 96,
   };
   // Refit when the card comes or goes.
   const fitKey = `${cardShown}-${wide}-${wider}`;
 
   return (
     <main aria-label={t.displayCharacters} className="relative h-dvh overflow-hidden hud-ground">
-      {layout === "earths" ? (
-        <EarthCircles
-          room={room}
-          placed={placed}
-          standing={standing}
-          counts={counts}
-          met={met}
-          currentId={currentId}
-          pickedEarth={pickedEarth}
-          onPick={onPick}
-          fitKey={fitKey}
-        />
-      ) : (
-        <EarthTimeline
-          room={room}
-          leads={leads}
-          currentId={currentId}
-          pickedEarth={pickedEarth}
-          onPick={onPick}
-          onSelectWork={onSelectWork}
-          fitKey={fitKey}
-        />
-      )}
+      <EarthCircles
+        room={room}
+        placed={placed}
+        standing={standing}
+        counts={counts}
+        met={met}
+        currentId={currentId}
+        pickedEarth={pickedEarth}
+        onPick={onPick}
+        fitKey={fitKey}
+      />
 
-      <div className="absolute top-4 left-1/2 z-20 -translate-x-1/2 lg:top-auto lg:bottom-6">
-        <Segmented
-          inline
-          label={t.charactersLayout}
-          value={layout}
-          onChange={setLayout}
-          options={[
-            { value: "earths", label: t.layoutEarths, icon: Orbit },
-            { value: "timeline", label: t.layoutTimeline, icon: GitBranch },
-          ]}
-        />
-      </div>
-      {!cardShown && !pickedEarth && (
-        <Hint className="lg:bottom-20">
-          {layout === "earths" ? t.charactersHint : t.timelineHint}
-        </Hint>
-      )}
+      {!cardShown && !pickedEarth && <Hint>{t.charactersHint}</Hint>}
 
       {wide && !cardShown && (
         <SideList

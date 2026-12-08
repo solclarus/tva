@@ -248,20 +248,28 @@ export function EarthCircles({
                       <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
                     </marker>
                   </defs>
-                  {/* The threads between Earths, always there, each the
-                      same weight. */}
+                  {/* The threads between Earths, always there, each a
+                      bridge grown from both rims. */}
                   {THREADS.map((thread, i) => {
                     const key = `${thread.a}|${thread.b}`;
                     const lit =
                       pickedEarth !== null &&
                       (thread.a === pickedEarth || thread.b === pickedEarth);
                     const faded = (pickedEarth !== null && !lit) || crossings.length > 0;
-                    const d = threadPath(
+                    const { bridge, d } = threadPath(
                       CIRCLE_BY_EARTH.get(thread.a)!,
                       CIRCLE_BY_EARTH.get(thread.b)!,
                     );
                     return (
                       <g key={key}>
+                        <path
+                          d={bridge}
+                          fill="currentColor"
+                          className={cn(
+                            "transition-opacity",
+                            lit ? "opacity-90" : faded ? "opacity-10" : "opacity-50",
+                          )}
+                        />
                         {/* A pulse runs the way people went: from a to b along the
                             path, back the other way by running it in
                             reverse, both if they crossed both ways. */}
@@ -282,17 +290,6 @@ export function EarthCircles({
                               }}
                             />
                           ))}
-                        <path
-                          d={d}
-                          fill="none"
-                          stroke="currentColor"
-                          strokeLinecap="round"
-                          strokeWidth={2}
-                          className={cn(
-                            "transition-opacity",
-                            lit ? "opacity-90" : faded ? "opacity-10" : "opacity-45",
-                          )}
-                        />
                       </g>
                     );
                   })}
