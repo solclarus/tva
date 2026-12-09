@@ -9,6 +9,7 @@ import type { MediaFilter } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
+import { BarTip } from "./fab";
 import { MEDIUM_META } from "./medium-badge";
 
 export function SectionLabel({ children }: { children: React.ReactNode }) {
@@ -32,21 +33,19 @@ interface Option<T extends string> {
 
 // A switch: the choices side by side, the current one filled. Under a
 // label in a panel; `inline`, unlabelled and sized to its choices, for the
-// top bar, where `compact` shows icons alone but on the widest screens.
+// top bar, where its choices show their icons alone.
 export function Segmented<T extends string>({
   label,
   value,
   options,
   onChange,
   inline = false,
-  compact = false,
 }: {
   label: string;
   value: T;
   options: Option<T>[];
   onChange: (value: T) => void;
   inline?: boolean;
-  compact?: boolean;
 }) {
   const group = (
     <ToggleGroup
@@ -59,18 +58,22 @@ export function Segmented<T extends string>({
         inline ? "flex" : "grid auto-cols-fr grid-flow-col",
       )}
     >
-      {options.map(({ value: option, label: optionLabel, icon: Icon, lang }) => (
-        <Toggle
-          key={option}
-          value={option}
-          lang={lang}
-          title={inline ? optionLabel : undefined}
-          className={PILL_CLASS}
-        >
-          {Icon && <Icon className="size-3.5" />}
-          <span className={cn(compact && "sr-only 2xl:not-sr-only")}>{optionLabel}</span>
-        </Toggle>
-      ))}
+      {options.map(({ value: option, label: optionLabel, icon: Icon, lang }) => {
+        const toggle = (
+          <Toggle key={option} value={option} lang={lang} className={PILL_CLASS}>
+            {Icon && <Icon className="size-3.5" />}
+            <span className={cn(inline && Icon && "sr-only")}>{optionLabel}</span>
+          </Toggle>
+        );
+        // Along the top bar the choices are icons, named on hover.
+        return inline && Icon ? (
+          <BarTip key={option} label={optionLabel} side="bottom">
+            {toggle}
+          </BarTip>
+        ) : (
+          toggle
+        );
+      })}
     </ToggleGroup>
   );
   if (inline) return group;

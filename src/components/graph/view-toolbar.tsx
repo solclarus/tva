@@ -5,6 +5,7 @@ import { useI18n } from "@/lib/i18n";
 import { useOverlay } from "@/lib/overlay";
 import { cn } from "@/lib/utils";
 
+import { BarTip } from "./fab";
 import { FilterDot, FilterSection, PILL_CLASS, Segmented } from "./filter-controls";
 import {
   isFiltered,
@@ -81,35 +82,36 @@ export function ViewToolbar({
             onChange={onModeChange}
             options={ordersFor(display).map((o) => ({ ...o, label: t[o.label] }))}
           />
-          <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger
-              aria-label={filtered ? `${t.filterSection} (${t.filtered})` : t.filterSection}
-              className={cn(
-                PILL_CLASS,
-                "relative bg-black/30 hover:bg-black/40",
-                filtered && "text-foreground",
-              )}
-            >
-              <ListFilter className="size-3.5" />
-              {t.filterSection}
-              {filtered && <FilterDot />}
-            </PopoverTrigger>
-            <PopoverContent
-              side="bottom"
-              align="end"
-              sideOffset={12}
-              className="flex max-h-[min(80dvh,40rem)] w-[min(24rem,calc(100vw-2rem))] flex-col gap-3 overflow-y-auto overscroll-contain"
-            >
-              <FilterSection
-                media={media}
-                onMediaChange={onMediaChange}
-                grouping={grouping}
-                onVisibleChange={onVisibleChange}
-                onPhasesChange={onPhasesChange}
-                onGroupByChange={onGroupByChange}
-              />
-            </PopoverContent>
-          </Popover>
+          <BarTip label={t.filterSection} side="bottom">
+            <Popover open={open} onOpenChange={setOpen}>
+              <PopoverTrigger
+                aria-label={filtered ? `${t.filterSection} (${t.filtered})` : t.filterSection}
+                className={cn(
+                  PILL_CLASS,
+                  "relative bg-black/30 hover:bg-black/40",
+                  filtered && "text-foreground",
+                )}
+              >
+                <ListFilter className="size-3.5" />
+                {filtered && <FilterDot />}
+              </PopoverTrigger>
+              <PopoverContent
+                side="bottom"
+                align="end"
+                sideOffset={12}
+                className="flex max-h-[min(80dvh,40rem)] w-[min(24rem,calc(100vw-2rem))] flex-col gap-3 overflow-y-auto overscroll-contain"
+              >
+                <FilterSection
+                  media={media}
+                  onMediaChange={onMediaChange}
+                  grouping={grouping}
+                  onVisibleChange={onVisibleChange}
+                  onPhasesChange={onPhasesChange}
+                  onGroupByChange={onGroupByChange}
+                />
+              </PopoverContent>
+            </Popover>
+          </BarTip>
         </>
       )}
     </div>
