@@ -44,7 +44,7 @@ export function CharacterTiles({
           <section
             key={earth}
             aria-label={earthLabel(earth)}
-            className="min-w-40"
+            className="max-w-full"
             style={
               earth === "616"
                 ? { flexBasis: "100%" }
@@ -62,15 +62,9 @@ export function CharacterTiles({
                   {people.length}
                 </span>
               </span>
-              {/* Two lines' room, so Earths sharing a row line their people up. */}
-              <span
-                className={cn(
-                  "pl-4 text-muted-foreground",
-                  earth !== "616" && "line-clamp-2 min-h-[2lh]",
-                )}
-              >
-                {t.earthHome[earth]}
-              </span>
+              {/* One line: an Earth is at least as wide as it, so one that
+                  would need two drops to the next row instead. */}
+              <span className="truncate pl-4 text-muted-foreground">{t.earthHome[earth]}</span>
             </h2>
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-3">
               {people.map((character) => {
