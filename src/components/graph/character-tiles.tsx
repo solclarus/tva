@@ -37,18 +37,39 @@ export function CharacterTiles({
       aria-label={t.displayCharacters}
       className="h-dvh overflow-y-auto overscroll-contain hud-ground px-4 pt-6 pb-28 sm:px-6 lg:pt-20 lg:pr-28 lg:pb-10 xl:pt-24 xl:pr-6"
     >
-      <div className="mx-auto flex max-w-6xl flex-col gap-8">
+      {/* Earth-616 takes a row of its own; the smaller Earths share rows,
+          each as wide as its people need (a tile and its gap apiece). */}
+      <div className="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-8">
         {earths.map(({ earth, people }) => (
-          <section key={earth} aria-label={earthLabel(earth)}>
-            <h2 className="mb-3 flex items-baseline gap-2 border-b border-tint/10 pb-2 text-xs">
+          <section
+            key={earth}
+            aria-label={earthLabel(earth)}
+            className="min-w-40"
+            style={
+              earth === "616"
+                ? { flexBasis: "100%" }
+                : { flexGrow: people.length, flexBasis: `${people.length * 6.25}rem` }
+            }
+          >
+            <h2 className="mb-3 flex flex-col gap-0.5 border-b border-tint/10 pb-2 text-xs">
+              <span className="flex items-center gap-2">
+                <span
+                  aria-hidden
+                  className={cn("size-2 rounded-full", EARTH_META[earth].colorClass)}
+                />
+                <span className="font-medium">{earthLabel(earth)}</span>
+                <span className="ml-auto shrink-0 font-mono text-muted-foreground tabular-nums">
+                  {people.length}
+                </span>
+              </span>
+              {/* Two lines' room, so Earths sharing a row line their people up. */}
               <span
-                aria-hidden
-                className={cn("size-2 self-center rounded-full", EARTH_META[earth].colorClass)}
-              />
-              <span className="font-medium">{earthLabel(earth)}</span>
-              <span className="min-w-0 truncate text-muted-foreground">{t.earthHome[earth]}</span>
-              <span className="ml-auto shrink-0 font-mono text-muted-foreground tabular-nums">
-                {people.length}
+                className={cn(
+                  "pl-4 text-muted-foreground",
+                  earth !== "616" && "line-clamp-2 min-h-[2lh]",
+                )}
+              >
+                {t.earthHome[earth]}
               </span>
             </h2>
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-3">
