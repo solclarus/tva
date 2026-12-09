@@ -111,9 +111,9 @@ export function ListView({
         // where there is one (lg), and of nothing once they line the top (xl).
         "h-dvh overflow-y-auto overscroll-contain hud-ground px-3 transition-[padding] duration-200 sm:px-6 lg:px-28 xl:pr-6",
         selecting ? "pb-44 lg:pb-24" : "pb-28 lg:pb-8",
-        // Under the card, or beside it where it's a sidebar; on wide
-        // screens, below the search at the top right too.
-        cardShown ? "pt-36 sm:pt-44 lg:pt-20 lg:pl-136" : "pt-4 lg:pt-20 xl:pl-6",
+        // Under the card, which floats over the top; on wide screens, below
+        // the search at the top right too.
+        cardShown ? "pt-36 sm:pt-44" : "pt-4 lg:pt-20 xl:pl-6",
       )}
     >
       <div className="@container mx-auto flex w-full max-w-7xl flex-col gap-6">

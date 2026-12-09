@@ -7,8 +7,6 @@ import { fitBox } from "@/lib/graph/wheel-zoom";
 import { motionMs } from "@/lib/motion";
 import { BREAKPOINTS } from "@/lib/use-wide";
 
-import { CARD_ROOM } from "./side-list";
-
 const PAD = 24;
 const ANIMATION_MS = 450;
 
@@ -76,21 +74,25 @@ export function useSelectionFit({
         const phone = viewport.width < 640;
         const sidebar = viewport.width >= BREAKPOINTS.lg;
         const { min, max } = scale[phone ? "phone" : "desktop"];
-        // Floating across the top, the card covers what its own height does
+        // Floating at the top, the card covers what its own height does
         // (folded, a bar; open, much of a phone), so the fit goes below it,
-        // keeping at least 40% of the screen for the map.
+        // keeping at least 40% of the screen for the map; with no card, below
+        // the bar along the top on the widest screens.
         const card = document.querySelector("[data-slot=detail-card]")?.getBoundingClientRect();
         const cardBottom =
           card && card.height > 0 ? card.bottom - wrapper.getBoundingClientRect().top + 12 : 0;
-        const below = Math.min(Math.max(phone ? 120 : 150, cardBottom), viewport.height * 0.6 - 88);
+        const floor = viewport.width >= BREAKPOINTS.xl ? 96 : sidebar ? 32 : 24;
+        const below = Math.min(
+          Math.max(floor, cardBottom, selectedId ? (phone ? 120 : 150) : 0),
+          viewport.height * 0.6 - 88,
+        );
         const next = fitBox(
           box,
           viewport,
           {
-            // Below the bar along the top on the widest screens.
-            top: sidebar ? (viewport.width >= BREAKPOINTS.xl ? 96 : 32) : below,
+            top: below,
             bottom: sidebar ? 24 : 88,
-            left: sidebar ? CARD_ROOM : 24,
+            left: 24,
             // The desktop zoom controls sit on the right.
             right: viewport.width >= BREAKPOINTS.md ? 96 : 24,
           },
