@@ -116,7 +116,8 @@ export function HomeView({
             icon={RouteIcon}
             title={t.routes}
             // On a short screen they give way: search and the menu list them too.
-            className="order-4 lg:order-0 lg:[@media(max-height:860px)]:hidden"
+            // On a computer it gives up whole rows to fit the column.
+            className="order-4 lg:order-0 lg:shrink lg:[@media(max-height:860px)]:hidden"
           >
             <RouteRows onPick={onOpenRoute} />
           </Widget>

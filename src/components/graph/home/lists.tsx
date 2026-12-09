@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { useWatched } from "@/lib/watched";
 
 import { Poster } from "../poster";
-import { FOCUS } from "./shared";
+import { FOCUS, ROWS } from "./shared";
 
 export function PosterTile({
   work,
@@ -129,79 +129,98 @@ export function RouteRows({
   const watched = useWatched();
   const large = size === "large";
   const shown = large ? 10 : 5;
-  return (
-    <ul className={cn("grid gap-1.5", large ? "gap-2 md:grid-cols-2" : "grid-cols-2")}>
-      {ROUTES.map((route) => {
-        // Routes span every kind of work, whatever the map's filters.
-        const works = routeWorks(route, WORK_GRAPHS.all).filter((w) => !isUpcoming(w));
-        const seen = works.filter((w) => watched.has(w.id)).length;
-        const title = locale === "ja" ? route.titleJa : route.title;
-        return (
-          <li key={route.id} className="min-w-0">
-            <button
-              type="button"
-              onClick={() => onPick(route.id)}
+  const item = (route: (typeof ROUTES)[number]) => {
+    // Routes span every kind of work, whatever the map's filters.
+    const works = routeWorks(route, WORK_GRAPHS.all).filter((w) => !isUpcoming(w));
+    const seen = works.filter((w) => watched.has(w.id)).length;
+    const title = locale === "ja" ? route.titleJa : route.title;
+    return (
+      <button
+        type="button"
+        onClick={() => onPick(route.id)}
+        className={cn(
+          "flex w-full flex-col gap-1.5 rounded-item bg-tint/5 text-left transition-colors hover:bg-tint/9",
+          large ? "p-3" : "p-1.5",
+          FOCUS,
+        )}
+      >
+        {/* Named by what it shows; how far through it is, in words, for
+                  screen readers. */}
+        <span className="flex w-full items-center gap-2">
+          <Ring share={works.length > 0 ? seen / works.length : 0} />
+          <span
+            className={cn(
+              "line-clamp-2 min-w-0 flex-1",
+              large ? "text-sm font-medium" : "text-[0.6875rem]/tight",
+            )}
+          >
+            {title}
+            <span className="sr-only">({t.routeWatched(seen, works.length)})</span>
+          </span>
+          {large && (
+            <span
+              aria-hidden
+              className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums"
+            >
+              {seen}/{works.length}
+            </span>
+          )}
+        </span>
+        <span
+          aria-hidden
+          className={cn(
+            "flex items-center gap-1",
+            // Home fits a computer's screen without scrolling: there
+            // the posters wait for a tall one.
+            !large && "lg:hidden lg:[@media(min-height:1000px)]:flex",
+          )}
+        >
+          {works.slice(0, shown).map((work) => (
+            <span
+              key={work.id}
               className={cn(
-                "flex w-full flex-col gap-1.5 rounded-item bg-tint/5 text-left transition-colors hover:bg-tint/9",
-                large ? "p-3" : "p-1.5",
-                FOCUS,
+                "relative shrink-0 overflow-hidden rounded-xs ring-1",
+                large ? "h-12 w-8" : "h-7 w-4.5",
+                watched.has(work.id) ? "ring-marquee/70" : "opacity-40 ring-tint/15 grayscale",
               )}
             >
-              {/* Named by what it shows; how far through it is, in words, for
-                  screen readers. */}
-              <span className="flex w-full items-center gap-2">
-                <Ring share={works.length > 0 ? seen / works.length : 0} />
-                <span
-                  className={cn(
-                    "line-clamp-2 min-w-0 flex-1",
-                    large ? "text-sm font-medium" : "text-[0.6875rem]/tight",
-                  )}
-                >
-                  {title}
-                  <span className="sr-only">({t.routeWatched(seen, works.length)})</span>
-                </span>
-                {large && (
-                  <span
-                    aria-hidden
-                    className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums"
-                  >
-                    {seen}/{works.length}
-                  </span>
-                )}
-              </span>
-              <span
-                aria-hidden
-                className={cn(
-                  "flex items-center gap-1",
-                  // Home fits a computer's screen without scrolling: there
-                  // the posters wait for a tall one.
-                  !large && "lg:hidden lg:[@media(min-height:1000px)]:flex",
-                )}
-              >
-                {works.slice(0, shown).map((work) => (
-                  <span
-                    key={work.id}
-                    className={cn(
-                      "relative shrink-0 overflow-hidden rounded-xs ring-1",
-                      large ? "h-12 w-8" : "h-7 w-4.5",
-                      watched.has(work.id)
-                        ? "ring-marquee/70"
-                        : "opacity-40 ring-tint/15 grayscale",
-                    )}
-                  >
-                    <Poster work={work} compact />
-                  </span>
-                ))}
-                {works.length > shown && (
-                  <span className="pl-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
-                    +{works.length - shown}
-                  </span>
-                )}
-              </span>
-            </button>
+              <Poster work={work} compact />
+            </span>
+          ))}
+          {works.length > shown && (
+            <span className="pl-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+              +{works.length - shown}
+            </span>
+          )}
+        </span>
+      </button>
+    );
+  };
+  if (large) {
+    return (
+      <ul className="grid gap-2 md:grid-cols-2">
+        {ROUTES.map((route) => (
+          <li key={route.id} className="min-w-0">
+            {item(route)}
           </li>
-        );
-      })}
+        ))}
+      </ul>
+    );
+  }
+  // Two to a row, each row whole: on a computer, home's column shows only
+  // the rows that fit, the rest wrapping out of sight rather than cut off.
+  const rows = ROUTES.flatMap((route, i) => (i % 2 === 0 ? [ROUTES.slice(i, i + 2)] : []));
+  return (
+    <ul className={cn(ROWS, "gap-1.5")}>
+      {rows.map((row) => (
+        <li key={row[0].id} className="grid w-full shrink-0 grid-cols-2 gap-1.5">
+          {row.map((route) => (
+            <div key={route.id} className="min-w-0">
+              {item(route)}
+            </div>
+          ))}
+        </li>
+      ))}
     </ul>
   );
 }
