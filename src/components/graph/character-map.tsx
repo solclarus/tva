@@ -109,7 +109,48 @@ export function CharacterMap({
         fitKey={fitKey}
       />
 
-      {!cardShown && !pickedEarth && <Hint>{t.charactersHint}</Hint>}
+      {!cardShown && !pickedEarth && wide && <Hint>{t.charactersHint}</Hint>}
+
+      {!wide &&
+        !cardShown && (
+          // A phone has no side lists: the Earths run along the foot instead,
+          // the most crowded first, each with a few of its faces; one is
+          // focused as from the list on a computer.
+          <nav
+            aria-label={t.charactersEarths}
+            className="absolute inset-x-0 bottom-24 z-20 flex snap-x snap-mandatory scrollbar-none gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1"
+          >
+            {earths.map(({ earth, people }) => (
+              <button
+                key={earth}
+                type="button"
+                aria-pressed={earth === pickedEarth}
+                onClick={() => onPickEarth(earth === pickedEarth ? null : earth)}
+                className="flex w-40 shrink-0 snap-start flex-col gap-1.5 rounded-item hud-glass p-2 text-left focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-pressed:ring-1 aria-pressed:ring-marquee/60"
+              >
+                <span className="flex items-center gap-1.5 text-xs">
+                  <span
+                    aria-hidden
+                    className={cn("size-2 shrink-0 rounded-full", EARTH_META[earth].colorClass)}
+                  />
+                  <span className="min-w-0 flex-1 truncate font-medium">{earthLabel(earth)}</span>
+                  <span className="shrink-0 font-mono text-[0.625rem] text-muted-foreground tabular-nums">
+                    {people.length}
+                  </span>
+                </span>
+                <span aria-hidden className="flex -space-x-1.5">
+                  {people.slice(0, 5).map((character) => (
+                    <Portrait
+                      key={character.id}
+                      character={character}
+                      className="size-7 border-2 border-card"
+                    />
+                  ))}
+                </span>
+              </button>
+            ))}
+          </nav>
+        )}
 
       {wide && !cardShown && (
         <SideList

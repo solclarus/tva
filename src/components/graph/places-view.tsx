@@ -124,7 +124,8 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
     left: wide ? CARD_ROOM : 16,
     right: wide ? rightRoom(wider) : 16,
     top: !wide && cardShown ? 160 : wider ? 88 : 24,
-    bottom: wide ? 24 : 96,
+    // On a phone the strip of places stands over the bar.
+    bottom: wide ? 24 : 212,
   };
   const size = Math.max(
     200,
@@ -328,6 +329,52 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
           })}
         </SideList>
       )}
+
+      {!wide &&
+        !shown && (
+          // A phone has no side lists: the places run along the foot instead,
+          // the busiest first, each with its works' pictures; one turns the
+          // globe there and lists its works.
+          <nav
+            aria-label={t.placesIndex}
+            className="absolute inset-x-0 bottom-24 z-20 flex snap-x snap-mandatory scrollbar-none gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1"
+          >
+            {(scale === "earth" ? EARTH_INDEX : SPACE_INDEX).map((place) => {
+              const name =
+                "lat" in place
+                  ? placeLabel(place, locale === "ja")
+                  : locale === "ja"
+                    ? place.nameJa
+                    : place.name;
+              return (
+                <button
+                  key={place.key}
+                  type="button"
+                  onClick={() => setPicked(place.key)}
+                  className="flex w-40 shrink-0 snap-start flex-col gap-1.5 rounded-item hud-glass p-2 text-left focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+                >
+                  <span className="flex items-center gap-1.5 text-xs">
+                    <MapPin className="size-3 shrink-0 text-marquee" aria-hidden />
+                    <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
+                    <span className="shrink-0 font-mono text-[0.625rem] text-muted-foreground tabular-nums">
+                      {place.works.length}
+                    </span>
+                  </span>
+                  <span aria-hidden className="flex gap-1">
+                    {place.works.slice(0, 4).map((id) => (
+                      <Thumb
+                        key={id}
+                        work={WORK_BY_ID.get(id)!}
+                        poster="h-12 w-8"
+                        logo="h-8 w-14"
+                      />
+                    ))}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+        )}
 
       {shown && !wide && (
         <section
