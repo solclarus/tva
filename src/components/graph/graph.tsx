@@ -66,6 +66,7 @@ import { ListView } from "./list-view";
 import { MapBackdrop } from "./map-backdrop";
 import { MapLegend } from "./map-legend";
 import { RecordsView } from "./records-view";
+import { ScreenLoader } from "./screen-loader";
 import { TimelineLabels } from "./timeline-labels";
 import { useCard } from "./use-card";
 import { DEVICE_DISPLAY, useDisplay } from "./use-display";
@@ -532,7 +533,7 @@ export function Graph() {
           }}
         />
       ) : display === "places" ? (
-        <Suspense fallback={null}>
+        <Suspense fallback={<ScreenLoader />}>
           <PlacesView
             selectedId={selectedId}
             onSelect={(id) => card.select(id)}
@@ -541,7 +542,7 @@ export function Graph() {
           />
         </Suspense>
       ) : display === "characters" ? (
-        <Suspense fallback={null}>
+        <Suspense fallback={<ScreenLoader />}>
           <CharacterMap
             currentId={current?.kind === "character" ? current.id : null}
             onPick={(id) => card.openCharacter(id, "search")}

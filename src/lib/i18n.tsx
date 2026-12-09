@@ -21,6 +21,7 @@ const STORAGE_KEY = "marvel-timeline:locale";
 const en = {
   // Command bar
   search: "Search",
+  loading: "Loading",
   palette: "Commands",
   palettePlaceholder: "Type a command or a title",
   noMatches: "No matches",
@@ -329,6 +330,7 @@ export type MessageKey = {
 
 const ja: Messages = {
   search: "検索",
+  loading: "読み込み中",
   palette: "コマンド",
   palettePlaceholder: "コマンドか作品名を入力",
   noMatches: "見つかりません",

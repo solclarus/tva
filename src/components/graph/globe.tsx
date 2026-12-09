@@ -23,6 +23,8 @@ import { holdBoot } from "@/lib/boot";
 import { motionMs } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
+import { ScreenLoader } from "./screen-loader";
+
 // The land, once: 110m Natural Earth outlines, small enough to ship.
 const topology = land110m as unknown as Topology<{ land: GeometryCollection }>;
 const LAND = feature(topology, topology.objects.land);
@@ -372,93 +374,99 @@ export function Globe({
   const ordered = [...pins].sort((a, b) => Number(!!a.emphasis) - Number(!!b.emphasis));
 
   return (
-    <div
-      // In the hologram's cyan, for the instruments round it and the pins.
-      className={cn(
-        "relative text-marquee transition-opacity duration-700 select-none",
-        interactive ? "cursor-grab touch-none active:cursor-grabbing" : "pointer-events-none",
-        drawn ? "opacity-100" : "opacity-0",
-      )}
-      style={{ width: size, height: size }}
-      aria-hidden={interactive ? undefined : true}
-      onPointerDown={(event) => {
-        if (!interactive || (event.target as HTMLElement).closest("button")) return;
-        event.currentTarget.setPointerCapture(event.pointerId);
-        drag.current = { x: event.clientX, y: event.clientY, from: { ...facing.current } };
-      }}
-      onPointerMove={(event) => {
-        const start = drag.current;
-        if (!start) return;
-        facing.current = {
-          lon: start.from.lon - (event.clientX - start.x) * degreesPerPixel,
-          lat: Math.max(
-            -80,
-            Math.min(80, start.from.lat + (event.clientY - start.y) * degreesPerPixel),
-          ),
-        };
-        scene.current?.render();
-      }}
-      onPointerUp={() => (drag.current = null)}
-      onPointerCancel={() => (drag.current = null)}
-    >
-      <canvas ref={canvasRef} aria-hidden style={{ width: size, height: size }} />
-      {/* Scan lines over the hologram, drifting slowly, within its disc. */}
-      <Hud size={size} radius={globeRadius} />
-      <div ref={pinsRef} className="pointer-events-none absolute inset-0">
-        {ordered.map((pin) => (
-          <button
-            key={pin.key}
-            type="button"
-            data-lat={pin.lat}
-            data-lon={pin.lon}
-            onClick={(event) => {
-              event.stopPropagation();
-              onPin?.(pin.key);
-            }}
-            disabled={!interactive}
-            tabIndex={interactive ? undefined : -1}
-            aria-label={pin.label}
-            title={interactive ? pin.label : undefined}
-            className={cn(
-              "group pointer-events-auto absolute top-0 left-0 -mt-3 -ml-3 flex size-6 items-center justify-center rounded-full text-marquee transition-opacity focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none",
-              pin.dim && "opacity-40",
-            )}
-          >
-            {/* In the hologram's own light: a point, ringed when it's one of
-                what's selected; a fictional place's ring dashed. */}
-            {pin.picked && (
-              <span
-                aria-hidden
-                className="select-ping pointer-events-none absolute inset-0 rounded-full shadow-[0_0_10px_currentColor] ring-2 ring-current"
-              />
-            )}
-            <span
+    // The loader stands outside the fading globe, so it shows while the
+    // globe is still drawing (on a visit after the first, nothing holds
+    // the boot screen for it).
+    <div className="relative" style={{ width: size, height: size }}>
+      {!drawn && <ScreenLoader fill={false} className="absolute inset-0" />}
+      <div
+        // In the hologram's cyan, for the instruments round it and the pins.
+        className={cn(
+          "relative text-marquee transition-opacity duration-700 select-none",
+          interactive ? "cursor-grab touch-none active:cursor-grabbing" : "pointer-events-none",
+          drawn ? "opacity-100" : "opacity-0",
+        )}
+        style={{ width: size, height: size }}
+        aria-hidden={interactive ? undefined : true}
+        onPointerDown={(event) => {
+          if (!interactive || (event.target as HTMLElement).closest("button")) return;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          drag.current = { x: event.clientX, y: event.clientY, from: { ...facing.current } };
+        }}
+        onPointerMove={(event) => {
+          const start = drag.current;
+          if (!start) return;
+          facing.current = {
+            lon: start.from.lon - (event.clientX - start.x) * degreesPerPixel,
+            lat: Math.max(
+              -80,
+              Math.min(80, start.from.lat + (event.clientY - start.y) * degreesPerPixel),
+            ),
+          };
+          scene.current?.render();
+        }}
+        onPointerUp={() => (drag.current = null)}
+        onPointerCancel={() => (drag.current = null)}
+      >
+        <canvas ref={canvasRef} aria-hidden style={{ width: size, height: size }} />
+        {/* Scan lines over the hologram, drifting slowly, within its disc. */}
+        <Hud size={size} radius={globeRadius} />
+        <div ref={pinsRef} className="pointer-events-none absolute inset-0">
+          {ordered.map((pin) => (
+            <button
+              key={pin.key}
+              type="button"
+              data-lat={pin.lat}
+              data-lon={pin.lon}
+              onClick={(event) => {
+                event.stopPropagation();
+                onPin?.(pin.key);
+              }}
+              disabled={!interactive}
+              tabIndex={interactive ? undefined : -1}
+              aria-label={pin.label}
+              title={interactive ? pin.label : undefined}
               className={cn(
-                "relative flex items-center justify-center rounded-full",
-                pin.emphasis && "size-3.5 border border-current",
-                pin.emphasis && pin.fictional && "border-dashed",
+                "group pointer-events-auto absolute top-0 left-0 -mt-3 -ml-3 flex size-6 items-center justify-center rounded-full text-marquee transition-opacity focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none",
+                pin.dim && "opacity-40",
               )}
             >
+              {/* In the hologram's own light: a point, ringed when it's one of
+                  what's selected; a fictional place's ring dashed. */}
+              {pin.picked && (
+                <span
+                  aria-hidden
+                  className="select-ping pointer-events-none absolute inset-0 rounded-full shadow-[0_0_10px_currentColor] ring-2 ring-current"
+                />
+              )}
               <span
-                // A gentle pulse, each spot in its own time.
-                style={{ animationDelay: `${-((pin.lat * 7 + pin.lon * 3) % 24) / 10}s` }}
                 className={cn(
-                  "hologram-pulse rounded-full bg-current shadow-[0_0_6px_currentColor]",
-                  pin.emphasis ? "size-1.5" : "size-1",
-                  pin.fictional && !pin.emphasis && "opacity-60",
+                  "relative flex items-center justify-center rounded-full",
+                  pin.emphasis && "size-3.5 border border-current",
+                  pin.emphasis && pin.fictional && "border-dashed",
                 )}
-              />
-            </span>
-            {pin.emphasis && (
-              <span
-                data-label
-                className="absolute bottom-full mb-1 border-b border-current/40 px-0.5 text-[10.5px] font-medium tracking-wide whitespace-nowrap text-foreground/90"
               >
-                {pin.label}
+                <span
+                  // A gentle pulse, each spot in its own time.
+                  style={{ animationDelay: `${-((pin.lat * 7 + pin.lon * 3) % 24) / 10}s` }}
+                  className={cn(
+                    "hologram-pulse rounded-full bg-current shadow-[0_0_6px_currentColor]",
+                    pin.emphasis ? "size-1.5" : "size-1",
+                    pin.fictional && !pin.emphasis && "opacity-60",
+                  )}
+                />
               </span>
-            )}
-          </button>
-        ))}
+              {pin.emphasis && (
+                <span
+                  data-label
+                  className="absolute bottom-full mb-1 border-b border-current/40 px-0.5 text-[10.5px] font-medium tracking-wide whitespace-nowrap text-foreground/90"
+                >
+                  {pin.label}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
