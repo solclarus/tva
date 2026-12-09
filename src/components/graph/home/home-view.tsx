@@ -112,15 +112,6 @@ export function HomeView({
             <PhaseBars phases={progress.phases} />
             <FranchiseBars franchises={progress.franchises} />
           </Widget>
-          <Widget
-            icon={RouteIcon}
-            title={t.routes}
-            // On a short screen they give way: search and the menu list them too.
-            // On a computer it gives up whole rows to fit the column.
-            className="order-4 lg:order-0 lg:shrink lg:[@media(max-height:860px)]:hidden"
-          >
-            <RouteRows onPick={onOpenRoute} />
-          </Widget>
         </Column>
 
         {/* The middle: the map and the globe beneath the order's scale (a
@@ -154,6 +145,16 @@ export function HomeView({
         <Column>
           <Widget icon={CalendarClock} title={t.upcoming} className="order-2 lg:order-0">
             <Coming onOpen={onOpenWork} />
+          </Widget>
+          <Widget
+            icon={RouteIcon}
+            title={t.routes}
+            // On a short screen they give way: search and the menu list them too.
+            // On a computer it stands in the right-hand column, under
+            // what's coming, giving up whole rows to fit it.
+            className="order-4 lg:order-0 lg:shrink"
+          >
+            <RouteRows onPick={onOpenRoute} />
           </Widget>
           <Widget
             icon={LayoutGrid}

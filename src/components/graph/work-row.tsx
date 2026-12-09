@@ -141,3 +141,77 @@ export function WorkRow({
     </li>
   );
 }
+
+// One work as a tile: its poster (or title logo) large, the title under it,
+// the eye in the corner once watched. The list's tiles layout; picking and
+// checking work as on a row.
+export function WorkTile({
+  work,
+  selected = false,
+  dimmed = false,
+  check,
+  onSelect,
+  id,
+}: {
+  work: WorkNode;
+  selected?: boolean;
+  dimmed?: boolean;
+  check?: { checked: boolean; disabled?: boolean };
+  onSelect: (id: string, event: React.MouseEvent) => void;
+  id?: string;
+}) {
+  const { t, titleOf } = useI18n();
+  const watched = useWatched().has(work.id);
+  const [art] = useNodeArt();
+  return (
+    <li id={id}>
+      <button
+        type="button"
+        onClick={(event) => onSelect(work.id, event)}
+        aria-pressed={check ? check.checked : selected}
+        disabled={check?.disabled}
+        title={titleOf(work)}
+        className={cn(
+          "group flex w-full flex-col gap-1.5 rounded-item p-1 text-left transition-[opacity,background-color] duration-200 hover:bg-tint/8 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none",
+          selected && "bg-marquee/10 ring-1 ring-marquee/50",
+          check?.checked && "bg-marquee/10 ring-1 ring-marquee/60",
+          (dimmed || check?.disabled) && "opacity-35",
+        )}
+      >
+        <span
+          className={cn(
+            "relative block w-full overflow-hidden rounded-thumb bg-muted ring-1 ring-tint/10",
+            art === "logo" ? "aspect-5/3" : "aspect-2/3",
+          )}
+        >
+          {art === "logo" ? (
+            <Logo key={work.id} work={work} />
+          ) : (
+            <Poster key={work.id} work={work} />
+          )}
+          {watched && <WatchedMark className="absolute top-1.5 right-1.5" />}
+          {check && (
+            <span
+              aria-hidden
+              className={cn(
+                "absolute top-1.5 left-1.5 flex size-5 items-center justify-center rounded-full border transition-colors",
+                check.checked
+                  ? "border-marquee bg-marquee text-background shadow-[0_0_8px_var(--marquee)]"
+                  : "border-white/60 bg-black/40 text-transparent",
+              )}
+            >
+              <Check className="size-3.5" strokeWidth={3} />
+            </span>
+          )}
+        </span>
+        <span className="line-clamp-2 px-0.5 text-xs/snug font-medium">
+          {titleOf(work)}
+          {watched && <span className="sr-only">{t.watchedSuffix}</span>}
+        </span>
+        <span className="px-0.5 font-mono text-[0.625rem] text-muted-foreground tabular-nums">
+          {work.releaseDate.slice(0, 4)}
+        </span>
+      </button>
+    </li>
+  );
+}

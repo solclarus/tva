@@ -4,6 +4,7 @@ import {
   Earth,
   Gauge,
   GitFork,
+  Grid2x2,
   History,
   Image,
   LayoutGrid,
@@ -26,7 +27,7 @@ import type { Display } from "@/lib/url-state";
 // palette alike.
 
 export type View = "home" | "works" | "characters" | "places" | "records";
-export type WorksDisplay = Extract<Display, "map" | "list">;
+export type WorksDisplay = Extract<Display, "map" | "list" | "tiles">;
 
 interface Choice<T> {
   value: T;
@@ -45,6 +46,7 @@ export const VIEWS: Choice<View>[] = [
 export const LAYOUTS: Choice<WorksDisplay>[] = [
   { value: "map", label: "displayMap", icon: Map },
   { value: "list", label: "displayList", icon: List },
+  { value: "tiles", label: "displayTiles", icon: Grid2x2 },
 ];
 
 // The works' order: on the map, recommended draws how they connect and the
@@ -70,7 +72,7 @@ export const ARTS: Choice<NodeArt>[] = [
 ];
 
 export const isWorksDisplay = (display: Display): display is WorksDisplay =>
-  display === "map" || display === "list";
+  display === "map" || display === "list" || display === "tiles";
 
 export const viewOf = (display: Display): View => (isWorksDisplay(display) ? "works" : display);
 

@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { setWatched } from "@/lib/watched";
 
 import { SelectionBar } from "./selection-bar";
-import { WorkRow } from "./work-row";
+import { WorkRow, WorkTile } from "./work-row";
 
 interface Props {
   mode: ViewMode;
@@ -23,6 +23,8 @@ interface Props {
   onSelect: (id: string) => void;
   cardShown: boolean;
   startSelecting?: boolean;
+  // The works as tiles, posters large in a grid, rather than rows.
+  tiles?: boolean;
 }
 
 export function ListView({
@@ -34,6 +36,7 @@ export function ListView({
   onSelect,
   cardShown,
   startSelecting = false,
+  tiles = false,
 }: Props) {
   const { t, franchiseLabel, groupLabel } = useI18n();
   const sectionLabel = (section: ListSection) =>
@@ -171,22 +174,31 @@ export function ListView({
                           : run.year}
                     </h3>
                   )}
-                  <ol className="grid grid-cols-1 gap-1 @3xl:grid-cols-2 @6xl:grid-cols-3">
-                    {run.works.map((work) => (
-                      <WorkRow
-                        key={work.id}
-                        id={`list-${work.id}`}
-                        work={work}
-                        selected={work.id === selectedId}
-                        dimmed={activeSet !== null && !activeSet.has(work.id)}
-                        check={
-                          selecting
-                            ? { checked: picked.has(work.id), disabled: isUpcoming(work) }
-                            : undefined
-                        }
-                        onSelect={selecting ? pick : onSelect}
-                      />
-                    ))}
+                  <ol
+                    className={
+                      tiles
+                        ? "grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2 @3xl:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))]"
+                        : "grid grid-cols-1 gap-1 @3xl:grid-cols-2 @6xl:grid-cols-3"
+                    }
+                  >
+                    {run.works.map((work) => {
+                      const Item = tiles ? WorkTile : WorkRow;
+                      return (
+                        <Item
+                          key={work.id}
+                          id={`list-${work.id}`}
+                          work={work}
+                          selected={work.id === selectedId}
+                          dimmed={activeSet !== null && !activeSet.has(work.id)}
+                          check={
+                            selecting
+                              ? { checked: picked.has(work.id), disabled: isUpcoming(work) }
+                              : undefined
+                          }
+                          onSelect={selecting ? pick : onSelect}
+                        />
+                      );
+                    })}
                   </ol>
                 </div>
               ))}

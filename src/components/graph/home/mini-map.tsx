@@ -222,7 +222,7 @@ export function MiniMap({
         // the button, which is named by its cue alone.
         <span
           key={showing.id}
-          className="pointer-events-none absolute top-5 left-6 inline-flex max-w-[55%] animate-in items-center gap-1.5 rounded-full bg-background/60 px-2.5 py-1 text-xs text-muted-foreground backdrop-blur fade-in xl:left-8"
+          className="pointer-events-none absolute top-5 left-6 inline-flex max-w-[calc(100%-19rem)] animate-in items-center gap-1.5 rounded-full bg-background/60 px-2.5 py-1 text-xs text-muted-foreground backdrop-blur fade-in xl:left-8"
         >
           <span className="size-1.5 shrink-0 rounded-full bg-marquee shadow-[0_0_6px_var(--marquee)]" />
           <span className="truncate">{t.homeMapShows(titleOf(showing))}</span>
