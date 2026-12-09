@@ -1,11 +1,11 @@
 import { CheckCheck } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { FRANCHISE_META, isUpcoming, type Franchise, type WorkNode } from "@/data/works";
 import { GROUPS, type Grouping } from "@/lib/graph/groups";
 import { timelineYear, type ViewMode } from "@/lib/graph/layout";
 import { listPhaseOf, listSections, runKey, type ListSection } from "@/lib/graph/list";
-import type { WorkGraph } from "@/lib/graph/relations";
+import { WORK_BY_ID, type WorkGraph } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { setWatched } from "@/lib/watched";
@@ -77,6 +77,58 @@ export function ListView({
     setPicked(next);
     setAnchor(id);
   };
+  // A long press on a work starts picking with it checked (or, already
+  // picking, checks it as a tap would); the click its release makes is
+  // swallowed so it doesn't undo that.
+  const press = useRef<{ timer: number; x: number; y: number } | null>(null);
+  const pressed = useRef(false);
+  const endPress = () => {
+    if (press.current) window.clearTimeout(press.current.timer);
+    press.current = null;
+  };
+  const longPress = {
+    onPointerDown: (event: React.PointerEvent) => {
+      pressed.current = false;
+      if (event.button !== 0) return;
+      const row = (event.target as Element).closest<HTMLElement>('li[id^="list-"]');
+      const work = row && WORK_BY_ID.get(row.id.slice("list-".length));
+      if (!work || isUpcoming(work)) return;
+      const timer = window.setTimeout(() => {
+        press.current = null;
+        pressed.current = true;
+        navigator.vibrate?.(10);
+        if (!selecting) {
+          setSelecting(true);
+          setPicked(new Set([work.id]));
+        } else {
+          const next = new Set(picked);
+          if (next.has(work.id)) next.delete(work.id);
+          else next.add(work.id);
+          setPicked(next);
+        }
+        setAnchor(work.id);
+      }, 450);
+      press.current = { timer, x: event.clientX, y: event.clientY };
+    },
+    onPointerMove: (event: React.PointerEvent) => {
+      const start = press.current;
+      if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) endPress();
+    },
+    onPointerUp: endPress,
+    onPointerCancel: endPress,
+    onClickCapture: (event: React.MouseEvent) => {
+      if (!pressed.current) return;
+      pressed.current = false;
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    // A phone's long press would open its own menu over the poster.
+    onContextMenu: (event: React.MouseEvent) => {
+      if (press.current || pressed.current) event.preventDefault();
+    },
+  };
+  useEffect(() => endPress, []);
+
   const markPicked = (on: boolean) => {
     setWatched([...picked], on);
     setPicked(new Set());
@@ -106,6 +158,7 @@ export function ListView({
 
   return (
     <main
+      {...longPress}
       className={cn(
         // The same on both sides: clear of the controls' column on the right
         // where there is one (lg), and of nothing once they line the top (xl).
@@ -175,11 +228,13 @@ export function ListView({
                     </h3>
                   )}
                   <ol
-                    className={
+                    // No text selection or phone menu under a long press.
+                    className={cn(
+                      "select-none [-webkit-touch-callout:none]",
                       tiles
                         ? "grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2 @3xl:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))]"
-                        : "grid grid-cols-1 gap-1 @3xl:grid-cols-2 @6xl:grid-cols-3"
-                    }
+                        : "grid grid-cols-1 gap-1 @3xl:grid-cols-2 @6xl:grid-cols-3",
+                    )}
                   >
                     {run.works.map((work) => {
                       const Item = tiles ? WorkTile : WorkRow;

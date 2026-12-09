@@ -58,18 +58,20 @@ export function WorkRow({
           selected
             ? "border-marquee/45 bg-marquee/8 shadow-[inset_2px_0_0_var(--marquee)]"
             : "border-transparent bg-tint/5 hover:bg-tint/9",
+          // Picking: what's unpicked steps back, what's picked lights up.
+          check && !check.checked && "opacity-60",
+          check?.checked && "border-marquee bg-marquee/15 shadow-[inset_3px_0_0_var(--marquee)]",
           (dimmed || check?.disabled) && "opacity-35",
-          check?.checked && "border-marquee/50 bg-marquee/10",
         )}
       >
         {check && (
           <span
             aria-hidden
             className={cn(
-              "flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors",
+              "flex size-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
               check.checked
-                ? "border-marquee bg-marquee text-background shadow-[0_0_8px_var(--marquee)]"
-                : "border-tint/30 bg-transparent text-transparent",
+                ? "border-marquee bg-marquee text-background shadow-[0_0_10px_var(--marquee)]"
+                : "border-tint/50 bg-transparent text-transparent",
             )}
           >
             <Check className="size-3.5" strokeWidth={3} />
@@ -174,7 +176,10 @@ export function WorkTile({
         className={cn(
           "group flex w-full flex-col gap-1.5 rounded-item p-1 text-left transition-[opacity,background-color] duration-200 hover:bg-tint/8 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none",
           selected && "bg-marquee/10 ring-1 ring-marquee/50",
-          check?.checked && "bg-marquee/10 ring-1 ring-marquee/60",
+          // Picking: what's unpicked steps back, what's picked lights up.
+          check && !check.checked && "opacity-55",
+          check?.checked &&
+            "bg-marquee/15 ring-2 ring-marquee shadow-[0_0_16px_-4px_var(--marquee)]",
           (dimmed || check?.disabled) && "opacity-35",
         )}
       >
@@ -194,13 +199,13 @@ export function WorkTile({
             <span
               aria-hidden
               className={cn(
-                "absolute top-1.5 left-1.5 flex size-5 items-center justify-center rounded-full border transition-colors",
+                "absolute top-2 left-2 flex size-7 items-center justify-center rounded-full border-2 transition-colors",
                 check.checked
-                  ? "border-marquee bg-marquee text-background shadow-[0_0_8px_var(--marquee)]"
-                  : "border-white/60 bg-black/40 text-transparent",
+                  ? "border-marquee bg-marquee text-background shadow-[0_0_10px_var(--marquee)]"
+                  : "border-white/80 bg-black/50 text-transparent",
               )}
             >
-              <Check className="size-3.5" strokeWidth={3} />
+              <Check className="size-4" strokeWidth={3} />
             </span>
           )}
         </span>
