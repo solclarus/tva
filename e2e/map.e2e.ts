@@ -343,7 +343,7 @@ test("on the widest screens the View controls line the top", async ({ page }) =>
   await page.goto("./?view=map");
   // Where to look, then, for the works, how: the layout and the order.
   await page.getByRole("group", { name: "Layout" }).getByRole("button", { name: "List" }).click();
-  await expect(page).toHaveURL(/view=list/);
+  await expect(page).toHaveURL(/\/works\?.*layout=list/);
   await page.getByRole("group", { name: "Order" }).getByRole("button", { name: "Release" }).click();
   await expect(page).toHaveURL(/mode=release/);
   // The characters drop what bears only on works; the works come back as
@@ -352,7 +352,7 @@ test("on the widest screens the View controls line the top", async ({ page }) =>
   await views.getByRole("button", { name: "Characters", exact: true }).click();
   await expect(page.getByRole("group", { name: "Order" })).toHaveCount(0);
   await views.getByRole("button", { name: "Works", exact: true }).click();
-  await expect(page).toHaveURL(/view=list.*mode=release|mode=release.*view=list/);
+  await expect(page).toHaveURL(/\/works\?.*(layout=list.*mode=release|mode=release.*layout=list)/);
   // The filters open from a button of their own, unmarked as the map
   // opens (the MCU alone), marked once changed.
   await page.getByRole("button", { name: "Filter", exact: true }).click();

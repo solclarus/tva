@@ -3,7 +3,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
-import { localize, PAGES } from "./page-meta.ts";
+import { localize, PAGES, SCREENS, screenPage } from "./page-meta.ts";
 
 // The one page, written out per language: index.html reads in both, ja.html
 // and en.html (served at /ja and /en) in one. See page-meta.ts.
@@ -24,13 +24,22 @@ function localizedPages(): Plugin {
           fileName: `${lang}.html`,
           source: localize(html, PAGES[lang]),
         });
+        for (const screen of Object.keys(SCREENS) as Array<keyof typeof SCREENS>) {
+          this.emitFile({
+            type: "asset",
+            fileName: `${lang}/${screen}.html`,
+            source: localize(html, screenPage(lang, screen)),
+          });
+        }
       }
     },
   };
 }
 
 export default defineConfig({
-  base: "./",
+  // Absolute: every screen has a path of its own (`/ja/works`), and a
+  // relative base would look for its files under it.
+  base: "/",
   plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss(), localizedPages()],
   resolve: {
     tsconfigPaths: true,

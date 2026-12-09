@@ -1,14 +1,21 @@
 import { useEffect } from "react";
 
 import { useI18n } from "@/lib/i18n";
-import { DEFAULT_URL_STATE, serializeUrlState, type Display, type UrlState } from "@/lib/url-state";
+import {
+  DEFAULT_URL_STATE,
+  PAGE_OF,
+  serializeUrlState,
+  type Display,
+  type UrlState,
+} from "@/lib/url-state";
 
-// Mirrors the view into the query string so any state can be shared as a
-// link. replaceState, not pushState: Back should leave the app, not step
-// through every click. Home is the bare address; every other screen is
-// named. (A link without one, from before, still opens on the device's
-// own screen.) The path is the viewer's language, `/ja` or `/en`, so a
-// copied address unfurls in it (see page-meta.ts).
+// Mirrors the view into the address so any state can be shared as a link:
+// the path is the viewer's language and the screen (`/ja/works`), so a
+// copied address unfurls in that language and names where it opens (see
+// page-meta.ts); the query holds the rest. replaceState, not pushState:
+// Back should leave the app, not step through every click. Home is the
+// language alone, named in the query (`view=home`) only when something
+// else rides along, as a bare link with a query once opened on the works.
 export function useUrlSync({
   mode,
   selectedId,
@@ -29,15 +36,15 @@ export function useUrlSync({
       selectedId,
       listFocus,
     };
-    // Home is the bare address; every other screen is named, so a link
-    // says where it opens. Home is named too whenever anything else rides
-    // along, or the link would read as the device's own screen.
-    let search = serializeUrlState({ ...state, display: display === "home" ? null : display });
-    if (display === "home" && search !== "") search = serializeUrlState({ ...state, display });
+    const params = new URLSearchParams(serializeUrlState({ ...state, display: null }));
+    if (works) params.set("layout", display);
+    if (display === "home" && params.size > 0) params.set("view", "home");
+    const page = PAGE_OF[display];
+    const search = params.size > 0 ? `?${params}` : "";
     window.history.replaceState(
       window.history.state,
       "",
-      new URL(`./${locale}${search}${window.location.hash}`, document.baseURI),
+      `/${locale}${page ? `/${page}` : ""}${search}${window.location.hash}`,
     );
   }, [mode, selectedId, groupBy, visibleGroups, phases, media, display, listFocus, locale]);
 }

@@ -640,7 +640,7 @@ function earthLabelJa(earth: EarthId): string {
 
 // The language a link names (`/ja`, `/en`), if any.
 export function pathLocale(pathname: string): Locale | null {
-  const match = /^\/(ja|en)(?:\.html)?\/?$/.exec(pathname);
+  const match = /^\/(ja|en)(?:\.html|\/|$)/.exec(pathname);
   return match ? (match[1] as Locale) : null;
 }
 

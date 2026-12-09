@@ -90,7 +90,7 @@ test("a whole list is marked at once, and Your watching counts it", async ({ pag
   // Phase 1 five in, and the five among the works watched.
   await page.getByRole("button", { name: /^Menu( \(filtered\))?$/ }).click();
   await page.getByRole("button", { name: "Your watching" }).click();
-  await expect(page).toHaveURL(/view=records/);
+  await expect(page).toHaveURL(/\/watching(\?|$)/);
   const records = page.getByRole("main", { name: "Your watching" });
   await expect(records.getByText(/^5 \/ \d+$/)).toBeVisible();
   const phases = records.locator("section", {

@@ -28,13 +28,13 @@ test("home's map and globe are pictures: they name what they show, and each open
   // Each is a way into its screen: the map opens at the work it was showing.
   const shown = (await home.getByText(/builds on and leads into$/).textContent())!;
   await home.getByRole("button", { name: "Open the connections map" }).click();
-  await expect(page).toHaveURL(/view=map/);
+  await expect(page).toHaveURL(/\/works\?.*layout=map/);
   await expect(page.locator("[data-slot=detail-title]").first()).toHaveText(
     shown.replace(/^What (.+) builds on and leads into$/, "$1"),
   );
   await page.goto("./");
   await page.getByRole("button", { name: "Open the places globe" }).click();
-  await expect(page).toHaveURL(/view=places/);
+  await expect(page).toHaveURL(/\/places(\?|$)/);
 });
 
 test.describe("with motion", () => {
@@ -115,7 +115,7 @@ test("home leads into the views: the story calendar, and the list to mark severa
 
   await page.getByRole("button", { name: "TVA: home" }).click();
   await home.getByRole("button", { name: "Mark several" }).click();
-  await expect(page).toHaveURL(/view=list/);
+  await expect(page).toHaveURL(/\/works\?.*layout=list/);
   // Already picking: the selection bar is up.
   await expect(page.getByRole("toolbar", { name: /selected/ })).toBeVisible();
 });
@@ -145,7 +145,7 @@ test("home and the works keep links of their own", async ({ page }) => {
   await expect(page.getByRole("main", { name: "Home" })).toBeVisible();
   // Back on the works, their order comes back into the address.
   await page.getByRole("group", { name: "Show" }).getByRole("button", { name: "Works" }).click();
-  await expect(page).toHaveURL(/view=map/);
+  await expect(page).toHaveURL(/\/works\?.*layout=map/);
   await page.reload();
   await expect(page.getByRole("main", { name: "Home" })).toHaveCount(0);
 });
@@ -167,9 +167,9 @@ test("every screen but home names itself in the link", async ({ page }) => {
   await expect(page).toHaveURL(/\/en$/);
   const views = page.getByRole("group", { name: "Show" });
   await views.getByRole("button", { name: "Works" }).click();
-  await expect(page).toHaveURL(/view=map/);
+  await expect(page).toHaveURL(/\/works\?.*layout=map/);
   await views.getByRole("button", { name: "Characters" }).click();
-  await expect(page).toHaveURL(/view=characters/);
+  await expect(page).toHaveURL(/\/characters(\?|$)/);
   // Home is the TVA mark, which says so while home is shown.
   const mark = page.getByRole("button", { name: "TVA: home" });
   await expect(mark).not.toHaveAttribute("aria-current", "page");
@@ -188,4 +188,12 @@ test("moving to another screen closes the card; the map and the list keep it", a
   await expect(title).toHaveText("Iron Man");
   await views.getByRole("button", { name: "Characters" }).click();
   await expect(page.locator("[data-slot=detail-title]")).toHaveCount(0);
+});
+
+test("each screen has a path of its own, and a link from before still opens", async ({ page }) => {
+  await page.goto("./en/characters");
+  await expect(page.getByRole("main", { name: "Characters" })).toBeVisible();
+  await page.goto("./?view=places");
+  await expect(page).toHaveURL(/\/en\/places$/);
+  await expect(page.getByRole("main", { name: "Places" })).toBeVisible();
 });

@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { DEFAULT_VISIBLE_GROUPS, GROUPS } from "./graph/groups";
-import { DEFAULT_URL_STATE, parseUrlState, serializeUrlState, type UrlState } from "./url-state";
+import {
+  DEFAULT_URL_STATE,
+  pageOf,
+  parseUrlState,
+  serializeUrlState,
+  type UrlState,
+} from "./url-state";
 
 describe("url state", () => {
   it("serializes the defaults to an empty query", () => {
@@ -68,5 +74,17 @@ describe("url state", () => {
   it("still opens older media links", () => {
     expect(parseUrlState("?media=movies").media).toEqual(["movie"]);
     expect(parseUrlState("?media=all").media).toEqual(DEFAULT_URL_STATE.media);
+  });
+
+  it("reads the screen from the path, and still from a link's view from before", () => {
+    expect(parseUrlState("", "/ja/characters").display).toBe("characters");
+    expect(parseUrlState("", "/en/watching").display).toBe("records");
+    expect(parseUrlState("?layout=list", "/ja/works").display).toBe("list");
+    // The works' page without a layout opens on the device's own.
+    expect(parseUrlState("", "/ja/works").display).toBeNull();
+    expect(parseUrlState("?view=places", "/en").display).toBe("places");
+    expect(pageOf("/ja/places.html")).toBe("places");
+    expect(pageOf("/ja")).toBeNull();
+    expect(pageOf("/ja/nowhere")).toBeNull();
   });
 });

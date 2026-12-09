@@ -76,7 +76,7 @@ export async function progressImage(
   ];
   const [images, mark] = await Promise.all([
     Promise.all(shown.map(({ work }) => loadImage(posterUrl(work, "w185")))),
-    loadImage(new URL("./favicon-dark.svg", document.baseURI).href),
+    loadImage("/favicon-dark.svg"),
     fonts,
   ]);
 

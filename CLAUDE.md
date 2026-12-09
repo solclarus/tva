@@ -10,7 +10,7 @@ TVA — a static Vite + React 19 SPA mapping Marvel viewing order. `docs/guide.m
 - `pnpm lint` / `pnpm format` — oxlint / oxfmt. The pre-commit hook runs both on staged files; `pnpm fix` fixes what it can.
 - `pnpm test:e2e e2e/<spec>.e2e.ts` — Playwright against a fresh production build.
 - `pnpm run deploy` — build and deploy with `cf` (Cloudflare's CLI, not wrangler) to tva.solclarus.me; CI does this from main.
-- `node scripts/og.ts` — redraws the share pictures (`public/og*.png`) from a served build (`pnpm build && pnpm preview`). Each language's title, description and picture are in `page-meta.ts`; the build writes `index.html`, `ja.html` and `en.html` from them.
+- `node scripts/og.ts` — redraws the share pictures (`public/og*.png`) from a served build (`pnpm build && pnpm preview`). Each language's title, description and picture are in `page-meta.ts`; the build writes `index.html`, `ja.html`, `en.html` and each screen under them (`ja/works.html`…) from them.
 - TMDB scripts (`check:*`, `fetch:*`) get `TMDB_TOKEN` from 1Password via `op run --env-file .env.tpl` (`op://Dev/TMDB API/credential`); generated files in `src/data/` are never edited by hand (see `docs/data.md`).
 
 ## Checking a change
