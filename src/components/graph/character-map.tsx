@@ -126,7 +126,7 @@ export function CharacterMap({
                 type="button"
                 aria-pressed={earth === pickedEarth}
                 onClick={() => onPickEarth(earth === pickedEarth ? null : earth)}
-                className="flex w-40 shrink-0 snap-start flex-col gap-1.5 rounded-item hud-glass p-2 text-left focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-pressed:ring-1 aria-pressed:ring-marquee/60"
+                className="flex w-52 shrink-0 snap-start flex-col gap-1.5 rounded-item hud-glass p-2 text-left focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-pressed:ring-1 aria-pressed:ring-marquee/60"
               >
                 <span className="flex items-center gap-1.5 text-xs">
                   <span
@@ -139,7 +139,7 @@ export function CharacterMap({
                   </span>
                 </span>
                 <span aria-hidden className="flex -space-x-1.5">
-                  {people.slice(0, 5).map((character) => (
+                  {people.slice(0, 6).map((character) => (
                     <Portrait
                       key={character.id}
                       character={character}
