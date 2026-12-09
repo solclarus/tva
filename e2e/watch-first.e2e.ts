@@ -143,3 +143,18 @@ test("the card says where a work streams in Japan; About credits JustWatch", asy
   await page.getByRole("button", { name: "About" }).click();
   await expect(page.getByRole("dialog")).toContainText("JustWatch");
 });
+
+test("a long press on a work in the list starts picking, with it checked", async ({ page }) => {
+  await page.goto("./?view=list");
+  const avengers = page.locator("#list-avengers button");
+  await avengers.evaluate((e) => e.scrollIntoView({ block: "center" }));
+  const box = (await avengers.boundingBox())!;
+  await page.mouse.move(box.x + 30, box.y + 30);
+  await page.mouse.down();
+  await page.waitForTimeout(700);
+  await page.mouse.up();
+  // The release doesn't open the card or undo the check.
+  await expect(avengers).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("toolbar", { name: "1 selected" })).toBeVisible();
+  await expect(page).not.toHaveURL(/work=/);
+});
