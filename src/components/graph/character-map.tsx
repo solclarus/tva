@@ -109,7 +109,10 @@ export function CharacterMap({
         fitKey={fitKey}
       />
 
-      {!cardShown && !pickedEarth && wide && <Hint>{t.charactersHint}</Hint>}
+      {/* On a phone, above the strip of Earths along the foot. */}
+      {!cardShown && !pickedEarth && (
+        <Hint className="bottom-56 lg:bottom-6">{t.charactersHint}</Hint>
+      )}
 
       {!wide &&
         !cardShown && (
