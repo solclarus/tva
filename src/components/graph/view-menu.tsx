@@ -7,7 +7,7 @@ import { useI18n } from "@/lib/i18n";
 import { useOverlay } from "@/lib/overlay";
 import { cn } from "@/lib/utils";
 
-import { barButtonClass, type BarLabel } from "./fab";
+import { BarTip, type TipSide } from "./fab";
 import { FilterDot, FilterSection, PILL_CLASS, SectionLabel, Segmented } from "./filter-controls";
 import {
   isFiltered,
@@ -37,12 +37,13 @@ export function ViewMenu({
   onPhasesChange,
   onGroupByChange,
   side,
-  label,
+  tip,
   part,
 }: ViewControlsProps & {
   // Where the panel opens: above the bottom bar, or left of the side one.
   side: "top" | "left";
-  label: BarLabel;
+  // Where its name shows on hover.
+  tip: TipSide;
   // Which half of the controls: the screens to move between, or how the
   // works are laid out and filtered (only on the works' screens).
   part: "pages" | "format";
@@ -60,37 +61,37 @@ export function ViewMenu({
       : layouts.find((l) => l.value === display)!;
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        render={
-          <Button variant="ghost" size="icon" className={cn("relative", barButtonClass(label))} />
-        }
-        aria-label={
-          part === "pages"
-            ? t.pagesLabel(t[shown.label])
-            : `${t.viewLabel(t[shown.label])}${filtered ? ` (${t.filtered})` : ""}`
-        }
-        title={t[shown.label]}
-      >
-        <shown.icon className="size-4" />
-        <span aria-hidden>{part === "pages" ? t.pagesButton : t.viewButton}</span>
-        {part === "format" && filtered && <FilterDot />}
-      </PopoverTrigger>
-      <PopoverContent
-        side={side}
-        align={side === "top" ? "center" : "start"}
-        sideOffset={14}
-        className="flex max-h-[min(80dvh,42rem)] w-[min(24rem,calc(100vw-2rem))] flex-col gap-3 overflow-y-auto overscroll-contain"
-      >
-        {part === "pages" ? (
-          <div className="flex flex-col gap-1.5">
-            <SectionLabel>{t.pagesButton}</SectionLabel>
+    <BarTip label={part === "pages" ? t.pagesButton : t.viewButton} side={tip}>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger
+          render={<Button variant="ghost" size="icon" className="relative" />}
+          aria-label={
+            part === "pages"
+              ? t.pagesLabel(t[shown.label])
+              : `${t.viewLabel(t[shown.label])}${filtered ? ` (${t.filtered})` : ""}`
+          }
+        >
+          <shown.icon className="size-4" />
+          {part === "format" && filtered && <FilterDot />}
+        </PopoverTrigger>
+        <PopoverContent
+          side={side}
+          align={side === "top" ? "center" : "start"}
+          sideOffset={14}
+          className={cn(
+            "flex max-h-[min(80dvh,42rem)] flex-col gap-3 overflow-y-auto overscroll-contain",
+            // The pages stand in a column of their own, a narrow panel.
+            part === "pages" ? "w-48 p-1.5" : "w-[min(24rem,calc(100vw-2rem))]",
+          )}
+        >
+          {part === "pages" ? (
             <ToggleGroup
               aria-label={t.pagesButton}
               value={[view]}
               // Pressing the current choice again would leave none; ignore it.
               onValueChange={(next: View[]) => next[0] && onDisplayChange(next[0])}
-              className="grid grid-cols-3 gap-1 sm:grid-cols-5"
+              orientation="vertical"
+              className="flex flex-col gap-0.5"
             >
               {VIEWS.map(({ value, label, icon: Icon }) => (
                 <Toggle
@@ -98,7 +99,7 @@ export function ViewMenu({
                   value={value}
                   className={cn(
                     PILL_CLASS,
-                    "min-h-14 flex-col gap-1 rounded-item bg-tint/4 px-1.5 text-center whitespace-normal data-pressed:ring-1 data-pressed:ring-marquee/40",
+                    "min-h-10 justify-start gap-2.5 rounded-item px-3 text-sm",
                   )}
                 >
                   <Icon className="size-4" />
@@ -106,37 +107,37 @@ export function ViewMenu({
                 </Toggle>
               ))}
             </ToggleGroup>
-          </div>
-        ) : (
-          <>
-            <Segmented
-              label={t.layoutLabel}
-              value={display}
-              onChange={onDisplayChange}
-              options={layouts.map((l) => ({ ...l, label: t[l.label] }))}
-            />
-            {isWorksDisplay(display) && (
-              <>
-                <Segmented
-                  label={t.orderLabel}
-                  value={mode}
-                  onChange={onModeChange}
-                  options={ordersFor(display).map((o) => ({ ...o, label: t[o.label] }))}
-                />
-                <SectionLabel>{t.filterSection}</SectionLabel>
-                <FilterSection
-                  media={media}
-                  onMediaChange={onMediaChange}
-                  grouping={grouping}
-                  onVisibleChange={onVisibleChange}
-                  onPhasesChange={onPhasesChange}
-                  onGroupByChange={onGroupByChange}
-                />
-              </>
-            )}
-          </>
-        )}
-      </PopoverContent>
-    </Popover>
+          ) : (
+            <>
+              <Segmented
+                label={t.layoutLabel}
+                value={display}
+                onChange={onDisplayChange}
+                options={layouts.map((l) => ({ ...l, label: t[l.label] }))}
+              />
+              {isWorksDisplay(display) && (
+                <>
+                  <Segmented
+                    label={t.orderLabel}
+                    value={mode}
+                    onChange={onModeChange}
+                    options={ordersFor(display).map((o) => ({ ...o, label: t[o.label] }))}
+                  />
+                  <SectionLabel>{t.filterSection}</SectionLabel>
+                  <FilterSection
+                    media={media}
+                    onMediaChange={onMediaChange}
+                    grouping={grouping}
+                    onVisibleChange={onVisibleChange}
+                    onPhasesChange={onPhasesChange}
+                    onGroupByChange={onGroupByChange}
+                  />
+                </>
+              )}
+            </>
+          )}
+        </PopoverContent>
+      </Popover>
+    </BarTip>
   );
 }

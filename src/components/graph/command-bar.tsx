@@ -12,7 +12,7 @@ import { useWide, useWider } from "@/lib/use-wide";
 import { AboutDialog } from "./about-dialog";
 import { Brand } from "./brand";
 import { CommandPalette } from "./command-palette";
-import { barButtonClass, FabBar, type BarLabel } from "./fab";
+import { BarTip, FabBar, type TipSide } from "./fab";
 import { SettingsMenu } from "./settings-menu";
 import { ViewMenu } from "./view-menu";
 import { ViewToolbar } from "./view-toolbar";
@@ -57,27 +57,18 @@ export function CommandBar({
   const [aboutOpen, setAboutOpen] = useOverlay("about");
   const wide = useWide();
   const wider = useWider();
-  const label: BarLabel = wider ? "inline" : "stack";
+  const tip: TipSide = wider ? "bottom" : wide ? "left" : "top";
   const search = (
-    <Button
-      variant="ghost"
-      size="icon"
-      className={barButtonClass(label)}
-      aria-label={t.search}
-      title={`${t.search} (/)`}
-      onClick={() => openOverlay("palette")}
-    >
-      <Search className="size-4" />
-      <span aria-hidden>{t.search}</span>
-      {wider && (
-        <kbd
-          aria-hidden
-          className="rounded border border-tint/15 px-1 font-mono text-[10px] text-muted-foreground"
-        >
-          /
-        </kbd>
-      )}
-    </Button>
+    <BarTip label={t.search} side={tip}>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={t.search}
+        onClick={() => openOverlay("palette")}
+      >
+        <Search className="size-4" />
+      </Button>
+    </BarTip>
   );
   const viewProps = {
     mode,
@@ -91,7 +82,7 @@ export function CommandBar({
     onPhasesChange,
     onGroupByChange,
     side: wide ? ("left" as const) : ("top" as const),
-    label,
+    tip,
   };
   // Moving between screens and laying the works out are two buttons; the
   // second only where there's something to lay out.
@@ -104,7 +95,7 @@ export function CommandBar({
       onProgressOpen={onProgressOpen}
       onRouteOpen={onRouteOpen}
       side={wide ? "left" : "top"}
-      label={label}
+      tip={tip}
     />
   );
   const about = (
@@ -163,19 +154,11 @@ export function CommandBar({
   }
   if (wide) {
     return (
-      <div className="pointer-events-none fixed top-4 right-4 z-40 flex flex-col items-end gap-3">
-        <FabBar from="top" className="pointer-events-auto">
+      <div className="pointer-events-none fixed top-4 right-4 z-40 flex flex-col items-end">
+        <FabBar from="top" className="pointer-events-auto flex-col gap-2 px-1.5 py-3">
           {search}
-        </FabBar>
-        <FabBar from="top" className="pointer-events-auto">
           {pages}
-        </FabBar>
-        {formatShown && (
-          <FabBar from="top" className="pointer-events-auto">
-            {format}
-          </FabBar>
-        )}
-        <FabBar from="top" className="pointer-events-auto">
+          {formatShown && format}
           {menu}
         </FabBar>
         {about}
