@@ -1,5 +1,6 @@
 // Draws the share images (public/og.png, og-ja.png, og-en.png): the app's
-// home as it looks a little way in, behind a line asking where to start.
+// home as it looks a little way in, behind a line asking where to start,
+// with the mark and the name and no address (the link shows it already).
 // Run against a build being served:
 //
 //   pnpm build && pnpm preview &
@@ -48,7 +49,6 @@ interface Card {
   lang: string;
   headline: string[];
   sub: string;
-  foot: string;
 }
 
 const CARDS: Card[] = [
@@ -58,7 +58,6 @@ const CARDS: Card[] = [
     lang: "ja",
     headline: ["マーベル、", "どれから観る？"],
     sub: "MCU、X-MEN、スパイダーマンまで。作品のつながりがひと目でわかる視聴順マップ。",
-    foot: "非公式ファンサイト",
   },
   {
     file: "og-en.png",
@@ -66,7 +65,6 @@ const CARDS: Card[] = [
     lang: "en",
     headline: ["Marvel:", "where to start?"],
     sub: "The MCU, the X-Men, every Spider-Man: how it all connects, on one map.",
-    foot: "Unofficial fan site",
   },
   {
     file: "og.png",
@@ -74,7 +72,6 @@ const CARDS: Card[] = [
     lang: "ja",
     headline: ["マーベル、", "どれから観る？"],
     sub: "Marvel: where to start? How the MCU, the X-Men and every Spider-Man connect.",
-    foot: "Unofficial fan site · 非公式",
   },
 ];
 
@@ -105,9 +102,6 @@ function template(card: Card, shot: string, mark: string): string {
   h1 span { display: block; }
   h1 span:last-child { color: #5cd6ff; text-shadow: 0 0 32px rgba(92,214,255,.45); }
   p { font-size: 24px; line-height: 1.5; color: rgba(234,246,255,.78); max-width: 520px; }
-  .foot { position: absolute; left: 72px; bottom: 44px; font-size: 18px; color: rgba(234,246,255,.55);
-    font-family: ui-monospace, Menlo, monospace; letter-spacing: .04em; }
-  .foot b { color: #5cd6ff; font-weight: 600; }
 </style></head><body>
   <div class="grid"></div>
   <img class="shot" src="${shot}">
@@ -117,7 +111,6 @@ function template(card: Card, shot: string, mark: string): string {
     <h1>${card.headline.map((line) => `<span>${escape(line)}</span>`).join("")}</h1>
     <p>${escape(card.sub)}</p>
   </div>
-  <div class="foot"><b>tva.solclarus.me</b> · ${escape(card.foot)}</div>
 </body></html>`;
 }
 

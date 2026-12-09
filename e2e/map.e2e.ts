@@ -205,7 +205,8 @@ test("settings switch with buttons and filter groups with chips", async ({ page 
   );
   await panel.getByRole("button", { name: "Show all", exact: true }).click();
   await expect(panel.getByRole("button", { name: "Show all", exact: true })).toBeDisabled();
-  await expect(page).toHaveURL(/show=616%2C/);
+  // Every group shown is how the works open: the address leaves it out.
+  await expect(page).not.toHaveURL(/show=/);
 
   await panel.getByRole("button", { name: "Animation", exact: true }).click();
   await expect(page).toHaveURL(/media=movie%2Cseries(&|$)/);
@@ -262,11 +263,15 @@ test("the View panel holds the filters, and the menu how to use", async ({ page 
   const panel = page.locator("[data-slot=popover-content]");
   await page.getByRole("button", { name: /^View:/ }).click();
   await expect(panel.getByRole("button", { name: "Show all", exact: true })).toBeVisible();
-  // The characters view drops what bears only on works.
+  // Moving to another screen closes the panel; there, it drops what bears
+  // only on works.
   await panel.getByRole("button", { name: "Characters", exact: true }).click();
+  await expect(panel).toHaveCount(0);
+  await page.getByRole("button", { name: /^View:/ }).click();
   await expect(panel.getByRole("button", { name: "Show all", exact: true })).toHaveCount(0);
   // Back to the works, as they were laid out: the map.
   await panel.getByRole("button", { name: "Works", exact: true }).click();
+  await page.getByRole("button", { name: /^View:/ }).click();
   await expect(panel.getByRole("group", { name: "Layout" })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: /^Menu$/ }).click();

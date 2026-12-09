@@ -3,8 +3,9 @@
 import { Earth, MapPin } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef } from "react";
 
-import { placeLabel, SPOTS } from "@/data/locations";
+import { PLACES, placeLabel, SPOTS } from "@/data/locations";
 import { holdBoot } from "@/lib/boot";
+import { WORK_BY_ID } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
 import { useCycle } from "@/lib/use-cycle";
 import { useNear } from "@/lib/use-near";
@@ -23,16 +24,21 @@ const SHOW_MS = 4200;
 
 // The places' globe rising at the foot of the middle like a horizon, only
 // most of it above the edge; a computer's alone. A picture, not a control:
-// it turns to one busy place after another, named underneath, and to the
-// open card's work while there is one. The label opens the places.
+// it turns to the places of the work the map above is showing, so the two
+// show one work together; to the open card's work while there is one; and,
+// for a work with no places, to one busy place after another. The label
+// opens the places.
 export function Horizon({
   selectedId,
+  followId,
   onOpenPlaces,
 }: {
   selectedId: string | null;
+  // The work the map above is showing.
+  followId: string | null;
   onOpenPlaces: () => void;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, titleOf } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const { width } = useSize(ref);
   // The globe's libraries are the heaviest on home: they load only once
@@ -48,8 +54,11 @@ export function Horizon({
     release.current = holdBoot();
   }, [shown]);
   useEffect(() => () => release.current?.(), []);
-  const index = useCycle(SHOWN.length, SHOW_MS, shown && selectedId === null);
-  const spot = selectedId === null ? SHOWN[index] : undefined;
+  // The map's work, while it has places of its own.
+  const follow = selectedId === null && followId && PLACES[followId] ? followId : null;
+  const followed = follow ? WORK_BY_ID.get(follow) : undefined;
+  const index = useCycle(SHOWN.length, SHOW_MS, shown && selectedId === null && !follow);
+  const spot = selectedId === null && !follow ? SHOWN[index] : undefined;
   return (
     <div
       ref={ref}
@@ -61,12 +70,25 @@ export function Horizon({
           <Suspense fallback={null}>
             <HomeGlobe
               size={size}
-              selectedId={selectedId}
+              selectedId={selectedId ?? follow}
               showing={spot?.key ?? null}
               onReady={() => release.current?.()}
             />
           </Suspense>
         </div>
+      )}
+      {followed && (
+        // The map's work, and how many places it's set in; keyed, so each
+        // fades in as the globe turns.
+        <p
+          key={followed.id}
+          className="absolute top-2 left-1/2 z-10 flex max-w-[90%] -translate-x-1/2 animate-in items-center gap-1.5 rounded-full bg-background/60 px-3 py-1 text-xs whitespace-nowrap text-muted-foreground backdrop-blur fade-in"
+        >
+          <MapPin className="size-3.5 shrink-0 text-marquee" aria-hidden />
+          <span className="truncate">
+            {t.homeGlobeFollows(titleOf(followed), PLACES[followed.id]!.length)}
+          </span>
+        </p>
       )}
       {spot && (
         // Keyed, so each place fades in as the globe turns to it.

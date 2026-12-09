@@ -1,7 +1,6 @@
 import {
   CalendarClock,
   ChartColumnBig,
-  Check,
   History,
   LayoutGrid,
   Milestone,
@@ -9,7 +8,7 @@ import {
   Route as RouteIcon,
 } from "lucide-react";
 import * as m from "motion/react-m";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import { WORKS, type WorkNode } from "@/data/works";
 import type { ViewMode } from "@/lib/graph/layout";
@@ -22,11 +21,11 @@ import { useWatched } from "@/lib/watched";
 import { Brand } from "../brand";
 import type { DisplayTarget } from "../views";
 import { Horizon } from "./horizon";
-import { Coming, Recent, RouteRows } from "./lists";
+import { Coming, RouteRows } from "./lists";
 import { MiniMap } from "./mini-map";
 import { CaughtUp, NextWork, UpNext } from "./next-work";
 import { Rail } from "./rail";
-import { Gauge, PhaseBars, WorkCells, YearBars } from "./readouts";
+import { FranchiseBars, Gauge, PhaseBars, WorkCells, YearBars } from "./readouts";
 import { ITEM, Widget } from "./shared";
 
 interface Props {
@@ -58,6 +57,8 @@ export function HomeView({
   const watched = useWatched();
   const index = useMemo(() => journeyIndex(watched), [watched]);
   const progress = useMemo(() => progressOf(watched), [watched]);
+  // The work home's map is showing, which the globe beneath follows.
+  const [showing, setShowing] = useState<string | null>(null);
   const next: WorkNode | undefined = RECOMMENDED[index];
 
   return (
@@ -109,14 +110,7 @@ export function HomeView({
           >
             <Gauge works={progress.works} minutes={progress.minutes} />
             <PhaseBars phases={progress.phases} />
-          </Widget>
-          <Widget
-            icon={Check}
-            title={t.homeRecent}
-            // A phone leaves it out: what was just watched is remembered.
-            className="hidden lg:flex"
-          >
-            <Recent watched={watched} onOpen={onOpenWork} />
+            <FranchiseBars franchises={progress.franchises} />
           </Widget>
           <Widget
             icon={RouteIcon}
@@ -143,8 +137,17 @@ export function HomeView({
             </div>
             <Rail index={index} watched={watched} />
           </section>
-          <MiniMap watched={watched} selectedId={selectedId} onOpen={onOpenMap} />
-          <Horizon selectedId={selectedId} onOpenPlaces={() => onExplore("places")} />
+          <MiniMap
+            watched={watched}
+            selectedId={selectedId}
+            onOpen={onOpenMap}
+            onShowing={setShowing}
+          />
+          <Horizon
+            selectedId={selectedId}
+            followId={showing}
+            onOpenPlaces={() => onExplore("places")}
+          />
         </m.div>
 
         <Column>

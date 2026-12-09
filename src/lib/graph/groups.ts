@@ -64,14 +64,11 @@ export const GROUPS: Record<GroupBy, GroupMeta[]> = {
   earth: EARTH_ORDER.map((key) => ({ key, ...EARTH_META[key] })),
 };
 
-// The map opens on the MCU alone, since every franchise at once is too
-// much to take in; the rest are a tap away in the filter. By Earth, that's
-// the Earths the MCU's works call home.
+// The works open on everything: every franchise, or every Earth. The
+// filter narrows them.
 export const DEFAULT_VISIBLE_GROUPS: Record<GroupBy, string[]> = {
-  franchise: ["mcu"],
-  earth: EARTH_ORDER.filter((key) =>
-    WORKS.some((w) => w.franchise === "mcu" && earthsOf(w)[0] === key),
-  ),
+  franchise: [...FRANCHISE_ORDER],
+  earth: [...EARTH_ORDER],
 };
 
 // The band MCU phase backgrounds are drawn around.

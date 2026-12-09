@@ -74,7 +74,15 @@ export function ShareProgress({
   );
 
   const share = async () => {
-    const watched = [...watchedIds].reverse().flatMap((id) => WORK_BY_ID.get(id) ?? []);
+    // In the recommended order, then the rest by release: when each was
+    // marked isn't a date worth showing.
+    const watched = [
+      ...RECOMMENDED.filter((w) => watchedIds.has(w.id)),
+      ...[...watchedIds]
+        .flatMap((id) => WORK_BY_ID.get(id) ?? [])
+        .filter((w) => !RECOMMENDED.includes(w))
+        .sort((a, b) => a.releaseDate.localeCompare(b.releaseDate)),
+    ];
     const next = RECOMMENDED.filter((w) => !watchedIds.has(w.id));
     const visited = visitedPlaces(watchedIds);
     const blob = await progressImage(

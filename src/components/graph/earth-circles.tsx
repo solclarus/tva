@@ -44,9 +44,9 @@ const NAMES_FROM = 0.9;
 const FEW = 6;
 // Faces in pixels: a lead, a major figure, and Stan Lee; anyone else by
 // how many works they're in, between the two quiet sizes.
-const FACE = { lead: 56, major: 48, real: 64, quiet: [30, 44] as const };
+const FACE = { lead: 70, major: 60, real: 80, quiet: [38, 55] as const };
 const faceOf = (works: number) =>
-  Math.round(Math.min(FACE.quiet[1], FACE.quiet[0] + (works - 1) * 2));
+  Math.round(Math.min(FACE.quiet[1], FACE.quiet[0] + (works - 1) * 2.5));
 
 export function EarthCircles({
   room,
@@ -107,9 +107,10 @@ export function EarthCircles({
   const x = room.left + (width - CANVAS.width * scale) / 2;
   const y = room.top + (height - CANVAS.height * scale) / 2;
   // It opens on the MCU's Earth with the nearest others round it, so a
-  // first look sees Earths beside each other; fitting shows the whole.
+  // first look sees its faces at a size to read, its neighbours at the
+  // edges; fitting shows the whole.
   const home = CIRCLE_BY_EARTH.get("616")!;
-  const openScale = Math.min(0.85, Math.max(scale, Math.min(width, height) / (home.r * 2.6)));
+  const openScale = Math.min(0.85, Math.max(scale, Math.min(width, height) / (home.r * 1.7)));
   const openX = room.left + width / 2 - home.x * openScale;
   const openY = room.top + height / 2 - home.y * openScale;
   // The scale shown, in whole percent: set only when that changes, so a

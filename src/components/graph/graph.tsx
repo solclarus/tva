@@ -44,6 +44,7 @@ import { routeWorks, watchFirst } from "@/lib/graph/watch-order";
 import { useI18n } from "@/lib/i18n";
 import { motionMs } from "@/lib/motion";
 import { useNodeArt } from "@/lib/node-art";
+import { closeOverlays } from "@/lib/overlay";
 import { parseUrlState, withMedium } from "@/lib/url-state";
 
 // The globe and its map of the world load only when the places are first
@@ -333,6 +334,9 @@ export function Graph() {
     const next = target === "works" ? worksDisplay : target;
     if (isWorksDisplay(next)) setWorksDisplay(next);
     if (viewOf(next) !== viewOf(display)) card.close();
+    // Another screen, or the works laid out another way: the menu or panel
+    // that took you there closes.
+    if (next !== display) closeOverlays();
     setListSelecting(false);
     setDisplay(next);
   };

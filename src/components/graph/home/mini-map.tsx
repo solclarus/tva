@@ -7,7 +7,7 @@ import {
 } from "react-zoom-pan-pinch";
 
 import { MEDIA, WORKS } from "@/data/works";
-import { DEFAULT_VISIBLE_GROUPS, type Grouping } from "@/lib/graph/groups";
+import type { Grouping } from "@/lib/graph/groups";
 import { canvasSize, computeLayout, pointToPx } from "@/lib/graph/layout";
 import { graphForView } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
@@ -19,11 +19,9 @@ import { cn } from "@/lib/utils";
 import { Poster } from "../poster";
 import { FOCUS, OpenCue } from "./shared";
 
-// The map the works open on, MCU alone, as laid out there.
-const MAP_GROUPING: Grouping = {
-  by: "franchise",
-  visible: new Set(DEFAULT_VISIBLE_GROUPS.franchise),
-};
+// The MCU's part of the map, as laid out there: home's preview of it keeps
+// to the MCU, which reads at a glance where every franchise wouldn't.
+const MAP_GROUPING: Grouping = { by: "franchise", visible: new Set(["mcu"]) };
 
 const mapLayout = () => {
   const graph = graphForView(MEDIA, MAP_GROUPING);
@@ -56,10 +54,13 @@ export function MiniMap({
   watched,
   selectedId,
   onOpen,
+  onShowing,
 }: {
   watched: ReadonlySet<string>;
   selectedId: string | null;
   onOpen: (id: string | null) => void;
+  // Told the work it's showing, for the globe beneath to follow.
+  onShowing?: (id: string | null) => void;
 }) {
   const { t, titleOf } = useI18n();
   const { graph, layout, canvas } = useMemo(() => mapLayout(), []);
@@ -76,6 +77,8 @@ export function MiniMap({
   const showing = selectedId === null ? shows[index] : undefined;
   // The open card's work, or else the one being shown.
   const focusId = selectedId ?? showing?.id ?? null;
+  const showingId = showing?.id ?? null;
+  useEffect(() => onShowing?.(showingId), [showingId, onShowing]);
   const ref = useRef<HTMLDivElement>(null);
   const size = useSize(ref);
   const transform = useRef<ReactZoomPanPinchRef | null>(null);

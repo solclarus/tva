@@ -20,7 +20,11 @@ test("home's map and globe are pictures: they name what they show, and each open
   // Nothing on them to press: the map's posters and the globe's pins are marks.
   await expect(home.locator('[aria-hidden="true"] button:not([disabled])')).toHaveCount(0);
   await expect(home.getByText(/^What .+ builds on and leads into$/)).toBeVisible();
-  await expect(home.getByText(/: where \d+ works? (is|are) set$/)).toBeVisible();
+  // The globe follows the map's work to its places (or, for a work with
+  // none, shows one busy place after another).
+  await expect(
+    home.getByText(/^Where .+ takes place: \d+ places?$|: where \d+ works? (is|are) set$/),
+  ).toBeVisible();
   // Each is a way into its screen: the map opens at the work it was showing.
   const shown = (await home.getByText(/builds on and leads into$/).textContent())!;
   await home.getByRole("button", { name: "Open the connections map" }).click();
