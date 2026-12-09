@@ -2,7 +2,8 @@ import { useEffect, useRef, type RefObject } from "react";
 
 // Closes a card when something outside it is clicked: not when the press
 // was a drag (panning the map), nor when the click picked something else
-// for the card to show (its key changes), nor inside the card's own popups.
+// for the card to show (its key changes), nor inside the card's own popups
+// or on the bars (their menus, search and zoom work beside the card).
 export function useOutsideClose(
   ref: RefObject<Element | null>,
   open: boolean,
@@ -23,7 +24,10 @@ export function useOutsideClose(
       down = null;
       const target = event.target as Element | null;
       if (!target || ref.current?.contains(target)) return;
-      if (target.closest('[data-slot="popover-content"], [role="dialog"]')) return;
+      if (
+        target.closest('[data-slot="popover-content"], [data-slot="command-bar"], [role="dialog"]')
+      )
+        return;
       down = { x: event.clientX, y: event.clientY, key: keyRef.current };
     };
     const onClick = (event: MouseEvent) => {

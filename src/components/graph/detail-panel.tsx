@@ -181,11 +181,12 @@ export function DetailPanel({
   );
 
   return (
-    // The card floats at the top in the middle, over everything, the bars
-    // included; a click outside it closes it.
+    // The card floats at the top in the middle, over everything (on the
+    // widest screens just under the bar along the top, which stays in
+    // reach); a click outside it closes it.
     <div
       data-slot="detail-card"
-      className="pointer-events-none fixed inset-x-0 top-4 z-45 flex justify-center px-4 sm:top-6"
+      className="pointer-events-none fixed inset-x-0 top-4 z-45 flex justify-center px-4 sm:top-6 xl:top-20"
     >
       {/* The card floats in and out once; moving to another work or route
             only replays its contents, so it stays in place. */}
@@ -204,7 +205,7 @@ export function DetailPanel({
             }}
             transition={FLOAT}
             data-compact={compact || undefined}
-            className="pointer-events-auto relative flex max-h-[calc(100dvh-8.5rem)] w-full max-w-xl flex-col px-4 py-3 data-compact:py-2 sm:max-h-[calc(100dvh-10rem)] lg:max-h-[calc(100dvh-3rem)] lg:px-5 lg:py-4"
+            className="pointer-events-auto relative flex max-h-[calc(100dvh-8.5rem)] w-full max-w-xl flex-col px-4 py-3 data-compact:py-2 sm:max-h-[calc(100dvh-10rem)] lg:max-h-[calc(100dvh-3rem)] lg:px-5 lg:py-4 xl:max-h-[calc(100dvh-6rem)]"
           >
             <m.div
               aria-hidden

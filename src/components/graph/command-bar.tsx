@@ -118,7 +118,10 @@ export function CommandBar({
 
   if (wider) {
     return (
-      <div className="pointer-events-none fixed inset-x-4 top-4 z-40 flex items-start justify-between gap-3">
+      <div
+        data-slot="command-bar"
+        className="pointer-events-none fixed inset-x-4 top-4 z-40 flex items-start justify-between gap-3"
+      >
         <FabBar from="top" className="pointer-events-auto">
           <button
             type="button"
@@ -154,7 +157,10 @@ export function CommandBar({
   }
   if (wide) {
     return (
-      <div className="pointer-events-none fixed top-4 right-4 z-40 flex flex-col items-end">
+      <div
+        data-slot="command-bar"
+        className="pointer-events-none fixed top-4 right-4 z-40 flex flex-col items-end"
+      >
         <FabBar from="top" className="pointer-events-auto flex-col gap-2 px-1.5 py-3">
           {search}
           {pages}
@@ -166,7 +172,10 @@ export function CommandBar({
     );
   }
   return (
-    <div className="fixed inset-x-4 bottom-4 z-40 flex justify-center sm:bottom-6">
+    <div
+      data-slot="command-bar"
+      className="fixed inset-x-4 bottom-4 z-40 flex justify-center sm:bottom-6"
+    >
       <FabBar from="bottom" className="gap-2 px-3 py-1.5">
         {search}
         {pages}

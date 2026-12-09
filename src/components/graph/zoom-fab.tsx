@@ -24,6 +24,7 @@ export function ZoomFab({ zoom, minZoom, maxZoom, onZoomIn, onZoomOut, onFit }: 
     // command bar, clear of the card across the top.
     <FabBar
       from="bottom"
+      data-slot="command-bar"
       className="fixed right-6 bottom-6 z-40 hidden flex-col md:flex lg:right-4 lg:bottom-4"
     >
       <Button
