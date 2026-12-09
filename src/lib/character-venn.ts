@@ -328,6 +328,8 @@ const TEAM_DIRECTIONS: Partial<Record<Team, number>> = {
   guardians: -90,
   street: 135,
   shield: 180,
+  wakanda: 45,
+  eternals: -135,
 };
 
 // How central a character is: the works they lead (billed first), then how
