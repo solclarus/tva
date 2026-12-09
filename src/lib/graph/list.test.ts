@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { GROUPS, type Grouping } from "./groups";
 import { listPhaseOf, listSections, runKey } from "./list";
 import { graphForMedia, WORK_BY_ID, WORK_GRAPHS } from "./relations";
-import { watchFirst } from "./watch-order";
 
 const grouping: Grouping = {
   by: "franchise",
@@ -21,22 +20,17 @@ describe("listSections", () => {
     }
   });
 
-  it("puts every work after what it builds on in recommended order", () => {
-    const list = ids("recommended");
-    const late = list.flatMap((id) =>
-      watchFirst(id, WORK_GRAPHS.all)
-        .map((s) => s.work.id)
-        .filter((before) => list.indexOf(before) > list.indexOf(id)),
-    );
-    expect(late).toEqual([]);
-  });
-
-  it("splits recommended order by saga and timelines by decade", () => {
-    expect(
-      listSections("recommended", grouping, WORK_GRAPHS.all).map(
-        (s) => s.kind === "saga" && s.saga,
-      ),
-    ).toEqual(["infinity", "multiverse", "mutant"]);
+  it("groups recommended order by franchise, the MCU's first, by phase, and by release", () => {
+    const sections = listSections("recommended", grouping, WORK_GRAPHS.all);
+    expect(sections[0].kind === "group" && sections[0].key).toBe("mcu");
+    for (const section of sections) {
+      expect(section.kind).toBe("group");
+      if (section.kind !== "group") continue;
+      expect(new Set(section.works.map((w) => w.franchise))).toEqual(new Set([section.key]));
+      const keys = section.works.map((w) => [listPhaseOf(w) ?? Infinity, w.releaseDate] as const);
+      const sorted = [...keys].sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1]));
+      expect(keys).toEqual(sorted);
+    }
     const decades = listSections("release", grouping, WORK_GRAPHS.all).map(
       (s) => s.kind === "decade" && s.decade,
     );

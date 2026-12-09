@@ -30,6 +30,7 @@ export function ViewToolbar({
   onMediaChange,
   grouping,
   onVisibleChange,
+  onPhasesChange,
   onGroupByChange,
 }: ViewControlsProps) {
   const { t } = useI18n();
@@ -91,6 +92,7 @@ export function ViewToolbar({
                 onMediaChange={onMediaChange}
                 grouping={grouping}
                 onVisibleChange={onVisibleChange}
+                onPhasesChange={onPhasesChange}
                 onGroupByChange={onGroupByChange}
               />
             </PopoverContent>
