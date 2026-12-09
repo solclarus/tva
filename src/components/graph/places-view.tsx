@@ -213,9 +213,12 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
         />
       </div>
 
-      {!shown && !focusId && scale === "earth" && (
-        <Hint className="lg:bottom-20">{t.placesHint}</Hint>
-      )}
+      {!shown &&
+        !focusId &&
+        scale === "earth" && (
+          // On a phone, above the strip of places along the foot.
+          <Hint className="bottom-56 lg:bottom-20">{t.placesHint}</Hint>
+        )}
 
       {wide && !cardShown && (
         <SideList
