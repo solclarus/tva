@@ -567,6 +567,7 @@ export function Graph() {
           onSelect={handleSelect}
           cardShown={card.current !== null}
           startSelecting={listSelecting}
+          tiles={display === "tiles"}
         />
       )}
       <DetailPanel

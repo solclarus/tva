@@ -36,8 +36,16 @@ export type ListFocus =
   | { kind: "character"; id: string }
   | { kind: "earth"; id: EarthId };
 
-export type Display = "home" | "map" | "list" | "characters" | "places" | "records";
-const DISPLAYS: readonly Display[] = ["home", "map", "list", "characters", "places", "records"];
+export type Display = "home" | "map" | "list" | "tiles" | "characters" | "places" | "records";
+const DISPLAYS: readonly Display[] = [
+  "home",
+  "map",
+  "list",
+  "tiles",
+  "characters",
+  "places",
+  "records",
+];
 
 const GROUP_BYS: readonly GroupBy[] = ["franchise", "earth"];
 const VIEW_MODES: readonly ViewMode[] = ["recommended", "release", "chronology"];
@@ -84,6 +92,7 @@ export const PAGE_OF: Record<Display, Page> = {
   home: "",
   map: "works",
   list: "works",
+  tiles: "works",
   characters: "characters",
   places: "places",
   records: "watching",
@@ -128,7 +137,7 @@ export function parseUrlState(search: string, pathname = "/"): UrlState {
     // opens its page.
     display:
       page === "works"
-        ? params.get("layout") === "map" || params.get("layout") === "list"
+        ? ["map", "list", "tiles"].includes(params.get("layout") ?? "")
           ? (params.get("layout") as Display)
           : null
         : page === "watching"

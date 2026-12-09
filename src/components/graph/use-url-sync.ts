@@ -30,7 +30,7 @@ export function useUrlSync({
   useEffect(() => {
     // The works' order and filters bear only on the map and the list; other
     // screens leave them out of the address (they're kept for the works).
-    const works = display === "map" || display === "list";
+    const works = display === "map" || display === "list" || display === "tiles";
     const state = {
       ...(works ? { mode, groupBy, visibleGroups, phases, media } : DEFAULT_URL_STATE),
       selectedId,
