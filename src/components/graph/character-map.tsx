@@ -81,13 +81,12 @@ export function CharacterMap({
       .sort((a, b) => b.people.length - a.people.length);
   }, [placed, standing, counts]);
 
-  // On a computer the lists stand either side, as on places (the card
-  // takes the left when it's open).
+  // On a computer the lists stand either side, as on places.
   const room: Room = {
     left: wide ? CARD_ROOM : 12,
     right: wide ? rightRoom(wider) : 12,
-    // Below the card on narrow screens, the controls along the top on wide.
-    top: !wide && cardShown ? 150 : wider ? 88 : 16,
+    // Below the card, or the controls along the top on wide screens.
+    top: cardShown ? 150 : wider ? 88 : 16,
     bottom: wide ? 24 : 96,
   };
   // Refit when the card comes or goes.
@@ -155,7 +154,7 @@ export function CharacterMap({
           </nav>
         )}
 
-      {wide && !cardShown && (
+      {wide && (
         <SideList
           side="left"
           wider={wider}

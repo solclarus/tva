@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, type Variants } from "motion/react";
 import * as m from "motion/react-m";
+import { useRef } from "react";
 
 import { CHARACTER_BY_ID, type Character } from "@/data/characters";
 import { CROSSINGS } from "@/data/crossings";
@@ -39,7 +40,6 @@ import { routeWorks, watchFirst } from "@/lib/graph/watch-order";
 import { useI18n } from "@/lib/i18n";
 import { daysUntil, formatRelease } from "@/lib/release-date";
 import { runtimeOf, totalRuntime } from "@/lib/runtime";
-import { useWide } from "@/lib/use-wide";
 import { cn } from "@/lib/utils";
 import { useWatched } from "@/lib/watched";
 
@@ -49,6 +49,7 @@ import { Portrait } from "./portrait";
 import { Poster } from "./poster";
 import { SideCount } from "./side-list";
 import type { CardSize, CardView, WorkPanel } from "./use-card";
+import { useOutsideClose } from "./use-outside-close";
 import { WorkRow } from "./work-row";
 
 interface Props {
@@ -90,7 +91,6 @@ export function DetailPanel({
   onCharacter,
 }: Props) {
   const { t, titleOf, locale, earthLabel } = useI18n();
-  const wide = useWide();
   const compact = size === "small";
   const brief = size === "medium";
   const work = view?.kind === "work" ? WORK_BY_ID.get(view.id) : undefined;
@@ -129,6 +129,8 @@ export function DetailPanel({
       ? charactersIn(work.id)
       : null;
   const cardKey = view ? `${view.kind}:${view.id}` : "";
+  const cardRef = useRef<HTMLDivElement>(null);
+  useOutsideClose(cardRef, view !== null, cardKey, onClose);
 
   // Along the card's top right: share (a work), a step smaller or larger,
   // and ✕ (the titles keep clear of all three). Folded to a bar, a work's
@@ -179,11 +181,12 @@ export function DetailPanel({
   );
 
   return (
-    // On wide screens the card is a sidebar on the left, beside the map,
-    // stopping above the command bar; narrower, it floats across the top.
+    // The card floats at the top in the middle, over everything (on the
+    // widest screens just under the bar along the top, which stays in
+    // reach); a click outside it closes it.
     <div
       data-slot="detail-card"
-      className="pointer-events-none fixed inset-x-0 top-4 z-30 px-4 sm:top-6 lg:top-4 lg:right-auto lg:left-4 lg:w-(--side-width) lg:px-0 lg:pr-0 xl:top-20"
+      className="pointer-events-none fixed inset-x-0 top-4 z-45 flex justify-center px-4 sm:top-6 xl:top-20"
     >
       {/* The card floats in and out once; moving to another work or route
             only replays its contents, so it stays in place. */}
@@ -191,16 +194,18 @@ export function DetailPanel({
         {view && (work || route || character || earth) && (
           <m.div
             key="detail-panel"
-            initial={wide ? { x: -24, opacity: 0 } : { y: -16, scale: 0.96 }}
-            animate={wide ? { x: 0, opacity: 1 } : { y: 0, scale: 1 }}
+            ref={cardRef}
+            initial={{ y: -16, scale: 0.96 }}
+            animate={{ y: 0, scale: 1 }}
             exit={{
               opacity: 0,
-              ...(wide ? { x: -16 } : { y: -10, scale: 0.97 }),
+              y: -10,
+              scale: 0.97,
               transition: { duration: 0.18, ease: "easeIn" },
             }}
             transition={FLOAT}
             data-compact={compact || undefined}
-            className="pointer-events-auto relative flex max-h-[calc(100dvh-8.5rem)] flex-col px-4 py-3 data-compact:py-2 sm:max-h-[calc(100dvh-10rem)] lg:max-h-[calc(100dvh-2rem)] lg:px-5 lg:py-4 xl:max-h-[calc(100dvh-6rem)]"
+            className="pointer-events-auto relative flex max-h-[calc(100dvh-8.5rem)] w-full max-w-xl flex-col px-4 py-3 data-compact:py-2 sm:max-h-[calc(100dvh-10rem)] lg:max-h-[calc(100dvh-3rem)] lg:px-5 lg:py-4 xl:max-h-[calc(100dvh-6rem)]"
           >
             <m.div
               aria-hidden
@@ -230,10 +235,8 @@ export function DetailPanel({
               // shortened list can't fit (a short screen); otherwise just
               // the list scrolls.
               <div className="relative -mx-4 -my-3 flex min-h-0 flex-col overflow-y-auto overscroll-contain px-4 py-3 lg:-mx-5 lg:-my-4 lg:px-5 lg:py-4">
-                {/* On a computer the card is as narrow as the side lists, so its
-                    buttons take a row of their own above, leaving the title
-                    the whole width; wider, they sit in its corner. */}
-                <div className="relative flex shrink-0 items-start gap-3 lg:flex-col-reverse lg:items-stretch lg:gap-1">
+                {/* The buttons sit in the card's corner. */}
+                <div className="relative flex shrink-0 items-start gap-3">
                   <div className="min-w-0 flex-1">
                     {previous && (
                       <button
@@ -274,9 +277,7 @@ export function DetailPanel({
                       />
                     )}
                   </div>
-                  <div className="absolute top-0 right-0 z-20 lg:static lg:self-end">
-                    {controls}
-                  </div>
+                  <div className="absolute top-0 right-0 z-20">{controls}</div>
                 </div>
 
                 <AnimatePresence initial={false}>
@@ -382,14 +383,14 @@ function WorkHeader({
       animate="shown"
       className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 sm:gap-x-5"
     >
-      <span className="relative z-10 row-span-1 block h-24 w-16 shrink-0 overflow-hidden rounded-thumb bg-muted shadow-lg ring-1 shadow-black/50 ring-tint/15 sm:row-span-2 sm:h-40 sm:w-[6.7rem] lg:row-span-1 lg:h-32 lg:w-[5.35rem]">
+      <span className="relative z-10 row-span-1 block h-24 w-16 shrink-0 overflow-hidden rounded-thumb bg-muted shadow-lg ring-1 shadow-black/50 ring-tint/15 sm:row-span-2 sm:h-40 sm:w-[6.7rem]">
         <Poster key={work.id} work={work} loading="eager" />
       </span>
       <span className="flex min-w-0 flex-col gap-2 self-center sm:self-start sm:pt-1">
         <m.span variants={ITEM} className="block">
           <span
             data-slot="detail-title"
-            className="block pr-24 text-base/snug font-semibold text-balance sm:text-xl/snug lg:pr-0 lg:text-lg/snug"
+            className="block pr-24 text-base/snug font-semibold text-balance sm:text-xl/snug"
           >
             {titleOf(work)}
           </span>
@@ -403,7 +404,7 @@ function WorkHeader({
       <m.dl
         variants={ITEM}
         className={cn(
-          "col-span-2 grid grid-cols-2 gap-x-5 gap-y-3.5 rounded-item bg-tint/4 px-3.5 py-3 sm:col-span-1 sm:col-start-2 sm:grid-cols-3 sm:gap-x-8 sm:gap-y-4 sm:bg-transparent sm:p-0 sm:pt-1 lg:col-span-2 lg:col-start-1 lg:grid lg:grid-cols-2 lg:gap-x-5 lg:gap-y-3.5 lg:bg-tint/4 lg:px-3.5 lg:py-3",
+          "col-span-2 grid grid-cols-2 gap-x-5 gap-y-3.5 rounded-item bg-tint/4 px-3.5 py-3 sm:col-span-1 sm:col-start-2 sm:grid-cols-3 sm:gap-x-8 sm:gap-y-4 sm:bg-transparent sm:p-0 sm:pt-1",
         )}
       >
         <Fact icon={Shapes} label={t.factMedium}>
@@ -505,9 +506,8 @@ function WorkTabs({
             className={cn(
               "size-4 text-muted-foreground transition-transform duration-300",
               open && "rotate-180",
-              // A phone's card, and a computer's as narrow as the side
-              // lists, fit the named tabs and the eye only without it.
-              labeled && "max-sm:hidden lg:hidden",
+              // A phone's card fits the named tabs and the eye only without it.
+              labeled && "max-sm:hidden",
             )}
             aria-hidden
           />
@@ -537,7 +537,7 @@ function WorkTabs({
             className={cn(
               "size-4 text-muted-foreground transition-transform duration-300",
               panel === "cast" && "rotate-180",
-              labeled && "max-sm:hidden lg:hidden",
+              labeled && "max-sm:hidden",
             )}
             aria-hidden
           />
@@ -574,7 +574,7 @@ function WorkBrief({
         <m.span
           variants={ITEM}
           data-slot="detail-title"
-          className="line-clamp-2 pr-24 text-base/snug font-semibold lg:pr-0"
+          className="line-clamp-2 pr-24 text-base/snug font-semibold"
         >
           {titleOf(work)}
         </m.span>
@@ -666,11 +666,11 @@ function EarthHeader({ earth, count }: { earth: EarthId; count: number }) {
       >
         <span aria-hidden className={cn("size-4 rounded-full", EARTH_META[earth].colorClass)} />
       </m.span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-24 lg:pr-0">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-24">
         <m.span
           variants={ITEM}
           data-slot="detail-title"
-          className="block text-base/snug font-semibold text-balance sm:text-xl/snug lg:text-lg/snug"
+          className="block text-base/snug font-semibold text-balance sm:text-xl/snug"
         >
           {about ?? earthLabel(earth)}
         </m.span>
@@ -701,14 +701,14 @@ function RouteHeader({ route }: { route: (typeof ROUTES)[number] }) {
       >
         <Signpost className="size-5" aria-hidden />
       </m.span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-24 lg:pr-0">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-24">
         <m.span variants={ITEM} className="text-xs text-muted-foreground">
           {t.routes}
         </m.span>
         <m.span
           variants={ITEM}
           data-slot="detail-title"
-          className="block text-base/snug font-semibold text-balance sm:text-xl/snug lg:text-lg/snug"
+          className="block text-base/snug font-semibold text-balance sm:text-xl/snug"
         >
           {ja ? route.titleJa : route.title}
         </m.span>
@@ -747,7 +747,7 @@ function CastList({
     <div className="flex min-h-0 flex-col pt-3">
       <ol
         aria-label={label}
-        className="flex max-h-[min(52dvh,26rem)] min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-2 lg:max-h-none lg:flex-1"
+        className="flex max-h-[min(52dvh,26rem)] min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-2"
       >
         {cast.map(({ character, appearance }) => {
           const works = characterWorks(character.id).length;
@@ -802,11 +802,11 @@ function CharacterHeader({ character, count }: { character: Character; count: nu
       <m.span variants={ITEM}>
         <Portrait character={character} className="size-14 shadow-md shadow-black/15" />
       </m.span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-24 lg:pr-0">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-24">
         <m.span
           variants={ITEM}
           data-slot="detail-title"
-          className="block text-base/snug font-semibold text-balance [word-break:auto-phrase] sm:text-xl/snug lg:text-lg/snug"
+          className="block text-base/snug font-semibold text-balance [word-break:auto-phrase] sm:text-xl/snug"
         >
           {locale === "ja" ? character.nameJa : character.name}
         </m.span>
@@ -881,7 +881,7 @@ function CardList({
       )}
       <ol
         aria-label={label}
-        className="flex max-h-[min(52dvh,26rem)] min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-2 lg:max-h-none lg:flex-1"
+        className="flex max-h-[min(52dvh,26rem)] min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-2"
       >
         {items.map(({ work, note }) => (
           <WorkRow

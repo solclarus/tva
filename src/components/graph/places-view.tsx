@@ -18,6 +18,7 @@ import { Logo } from "./logo";
 import { Poster } from "./poster";
 import { CARD_ROOM, PRESSED, rightRoom, SIDE_ROW, SideCount, SideList } from "./side-list";
 import { SpaceMap } from "./space-map";
+import { useOutsideClose } from "./use-outside-close";
 import { useTapAway } from "./use-tap-away";
 import { WorkRow } from "./work-row";
 
@@ -100,6 +101,11 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
   // A work picked from a place's posters is picked in the list of works
   // (and brought into view there), as picking its row would.
   const worksList = useRef<HTMLOListElement>(null);
+  // A phone's card of a place, at the top like a work's, and closing the
+  // same way: a click outside it.
+  const placeCard = useRef<HTMLElement>(null);
+  const placeCardShown = !!shown && !wide && !cardShown;
+  useOutsideClose(placeCard, placeCardShown, shown?.key ?? "", () => setPicked(null));
   useEffect(() => {
     if (!focused) return;
     worksList.current
@@ -123,7 +129,7 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
   const room = {
     left: wide ? CARD_ROOM : 16,
     right: wide ? rightRoom(wider) : 16,
-    top: !wide && cardShown ? 160 : wider ? 88 : 24,
+    top: cardShown || placeCardShown ? 160 : wider ? 88 : 24,
     // On a phone the strip of places stands over the bar.
     bottom: wide ? 24 : 212,
   };
@@ -220,7 +226,7 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
           <Hint className="bottom-56 lg:bottom-20">{t.placesHint}</Hint>
         )}
 
-      {wide && !cardShown && (
+      {wide && (
         <SideList
           side="left"
           wider={wider}
@@ -394,12 +400,13 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
           </nav>
         )}
 
-      {shown && !wide && (
+      {placeCardShown && (
         <section
+          ref={placeCard}
           aria-label={
             spot ? placeLabel(spot, locale === "ja") : locale === "ja" ? shown.nameJa : shown.name
           }
-          className="absolute right-4 bottom-24 z-20 flex max-h-[45dvh] w-[min(22rem,calc(100vw-2rem))] flex-col gap-2 rounded-surface hud-glass p-3 lg:right-28 lg:bottom-6"
+          className="fixed inset-x-0 top-4 z-45 mx-auto flex max-h-[45dvh] w-[min(36rem,calc(100vw-2rem))] flex-col gap-2 rounded-surface hud-glass p-3 sm:top-6"
         >
           <header className="flex items-center gap-2">
             <MapPin
