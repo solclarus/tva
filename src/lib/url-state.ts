@@ -36,13 +36,22 @@ export type ListFocus =
   | { kind: "character"; id: string }
   | { kind: "earth"; id: EarthId };
 
-export type Display = "home" | "map" | "list" | "tiles" | "characters" | "places" | "records";
+export type Display =
+  | "home"
+  | "map"
+  | "list"
+  | "tiles"
+  | "characters"
+  | "character-tiles"
+  | "places"
+  | "records";
 const DISPLAYS: readonly Display[] = [
   "home",
   "map",
   "list",
   "tiles",
   "characters",
+  "character-tiles",
   "places",
   "records",
 ];
@@ -94,6 +103,7 @@ export const PAGE_OF: Record<Display, Page> = {
   list: "works",
   tiles: "works",
   characters: "characters",
+  "character-tiles": "characters",
   places: "places",
   records: "watching",
 };
@@ -142,13 +152,15 @@ export function parseUrlState(search: string, pathname = "/"): UrlState {
           : null
         : page === "watching"
           ? "records"
-          : page
-            ? page
-            : params.get("list") === "progress"
-              ? "records"
-              : (DISPLAYS as readonly string[]).includes(params.get("view") ?? "")
-                ? (params.get("view") as Display)
-                : null,
+          : page === "characters" && params.get("layout") === "tiles"
+            ? "character-tiles"
+            : page
+              ? page
+              : params.get("list") === "progress"
+                ? "records"
+                : (DISPLAYS as readonly string[]).includes(params.get("view") ?? "")
+                  ? (params.get("view") as Display)
+                  : null,
     listFocus,
   };
 }

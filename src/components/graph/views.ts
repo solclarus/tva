@@ -43,6 +43,18 @@ export const VIEWS: Choice<View>[] = [
   { value: "records", label: "displayRecords", icon: ChartColumnBig },
 ];
 
+// The characters' layouts: their Earths' diagram, or tiles.
+export type CharactersDisplay = Extract<Display, "characters" | "character-tiles">;
+export const CHARACTER_LAYOUTS: Choice<CharactersDisplay>[] = [
+  { value: "characters", label: "displayMap", icon: Map },
+  { value: "character-tiles", label: "displayTiles", icon: Grid2x2 },
+];
+
+// The layouts a view offers (none, for one laid out a single way).
+export function layoutsFor(view: View): Choice<Display>[] {
+  return view === "works" ? LAYOUTS : view === "characters" ? CHARACTER_LAYOUTS : [];
+}
+
 export const LAYOUTS: Choice<WorksDisplay>[] = [
   { value: "map", label: "displayMap", icon: Map },
   { value: "list", label: "displayList", icon: List },
@@ -74,7 +86,8 @@ export const ARTS: Choice<NodeArt>[] = [
 export const isWorksDisplay = (display: Display): display is WorksDisplay =>
   display === "map" || display === "list" || display === "tiles";
 
-export const viewOf = (display: Display): View => (isWorksDisplay(display) ? "works" : display);
+export const viewOf = (display: Display): View =>
+  isWorksDisplay(display) ? "works" : display === "character-tiles" ? "characters" : display;
 
 // Where a switch of view goes: "works" is resolved by the screen to the
 // layout last used for them.

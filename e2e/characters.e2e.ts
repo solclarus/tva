@@ -190,3 +190,14 @@ test("on a computer the places stand beside the globe: every work, and every pla
   await expect(ironMan).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("[data-slot=detail-title]")).toHaveCount(0);
 });
+
+test("the characters can show as tiles, Earth by Earth, each opening their card", async ({
+  page,
+}) => {
+  await page.goto("./en/characters?layout=tiles");
+  const tiles = page.getByRole("main", { name: "Characters" });
+  await expect(tiles.getByRole("region", { name: "Earth-616", exact: true })).toBeVisible();
+  await tiles.getByRole("button", { name: /^Tony Stark/ }).click();
+  await expect(page).toHaveURL(/list=character(:|%3A)tony-stark/);
+  await expect(page).toHaveURL(/\/characters\?.*layout=tiles/);
+});

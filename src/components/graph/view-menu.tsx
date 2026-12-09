@@ -12,9 +12,8 @@ import { FilterDot, FilterSection, PILL_CLASS, SectionLabel, Segmented } from ".
 import {
   isFiltered,
   isWorksDisplay,
-  LAYOUTS,
+  layoutsFor,
   ordersFor,
-  showsWorks,
   viewOf,
   VIEWS,
   type View,
@@ -52,12 +51,13 @@ export function ViewMenu({
   const view = viewOf(display);
   const [open, setOpen] = useOverlay(part === "pages" ? "pages" : "view");
   const filtered = isFiltered(media, grouping);
-  if (part === "format" && !(showsWorks(view) && isWorksDisplay(display))) return null;
+  const layouts = layoutsFor(view);
+  if (part === "format" && layouts.length === 0) return null;
   // The pages' button shows the screen itself; the format's, the layout.
   const shown =
     part === "pages"
       ? VIEWS.find((v) => v.value === view)!
-      : LAYOUTS.find((l) => l.value === display)!;
+      : layouts.find((l) => l.value === display)!;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -108,31 +108,33 @@ export function ViewMenu({
             </ToggleGroup>
           </div>
         ) : (
-          isWorksDisplay(display) && (
-            <>
-              <Segmented
-                label={t.layoutLabel}
-                value={display}
-                onChange={onDisplayChange}
-                options={LAYOUTS.map((l) => ({ ...l, label: t[l.label] }))}
-              />
-              <Segmented
-                label={t.orderLabel}
-                value={mode}
-                onChange={onModeChange}
-                options={ordersFor(display).map((o) => ({ ...o, label: t[o.label] }))}
-              />
-              <SectionLabel>{t.filterSection}</SectionLabel>
-              <FilterSection
-                media={media}
-                onMediaChange={onMediaChange}
-                grouping={grouping}
-                onVisibleChange={onVisibleChange}
-                onPhasesChange={onPhasesChange}
-                onGroupByChange={onGroupByChange}
-              />
-            </>
-          )
+          <>
+            <Segmented
+              label={t.layoutLabel}
+              value={display}
+              onChange={onDisplayChange}
+              options={layouts.map((l) => ({ ...l, label: t[l.label] }))}
+            />
+            {isWorksDisplay(display) && (
+              <>
+                <Segmented
+                  label={t.orderLabel}
+                  value={mode}
+                  onChange={onModeChange}
+                  options={ordersFor(display).map((o) => ({ ...o, label: t[o.label] }))}
+                />
+                <SectionLabel>{t.filterSection}</SectionLabel>
+                <FilterSection
+                  media={media}
+                  onMediaChange={onMediaChange}
+                  grouping={grouping}
+                  onVisibleChange={onVisibleChange}
+                  onPhasesChange={onPhasesChange}
+                  onGroupByChange={onGroupByChange}
+                />
+              </>
+            )}
+          </>
         )}
       </PopoverContent>
     </Popover>

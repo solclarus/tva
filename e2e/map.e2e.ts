@@ -269,8 +269,11 @@ test("the bar keeps moving between screens apart from laying out the works", asy
   await page.getByRole("button", { name: /^Pages:/ }).click();
   await panel.getByRole("button", { name: "Characters", exact: true }).click();
   await expect(panel).toHaveCount(0);
-  // Characters has nothing to lay out: no View button there.
-  await expect(page.getByRole("button", { name: /^View:/ })).toHaveCount(0);
+  // Characters' View only lays them out: no order or filters there.
+  await page.getByRole("button", { name: /^View:/ }).click();
+  await expect(panel.getByRole("group", { name: "Layout" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Show all", exact: true })).toHaveCount(0);
+  await page.keyboard.press("Escape");
   // Back to the works, as they were laid out: the map.
   await page.getByRole("button", { name: /^Pages:/ }).click();
   await panel.getByRole("button", { name: "Works", exact: true }).click();
