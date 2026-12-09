@@ -1,13 +1,16 @@
-// The page's title, description and share image in each language. The app
-// is one page; the build writes it out three times (see vite.config.ts):
-// `/` reads in both languages, `/ja` and `/en` in one, so a link someone
-// shares carries the card in their language (the app keeps the address
-// on the viewer's language, see use-url-sync.ts).
+// The page's title, description and share image in each language and on
+// each screen. The app is one page; the build writes it out for `/` (in
+// both languages), `/ja` and `/en`, and each screen under them (`/ja/works`,
+// see vite.config.ts), so a link someone shares carries the card in their
+// language and names the screen (the app keeps the address on the viewer's
+// language and screen, see use-url-sync.ts).
 export const SITE = "https://tva.solclarus.me";
 
 export interface PageMeta {
   lang: string;
   path: string;
+  // The same screen in each language, for hreflang.
+  alternates?: { ja: string; en: string; root: string };
   title: string;
   description: string;
   image: string;
@@ -44,12 +47,31 @@ export const PAGES: Record<"root" | "ja" | "en", PageMeta> = {
   },
 };
 
+// The screens with paths of their own, named in each language.
+export const SCREENS = {
+  works: { ja: "作品", en: "Works" },
+  characters: { ja: "キャラクター", en: "Characters" },
+  places: { ja: "舞台", en: "Places" },
+  watching: { ja: "視聴記録", en: "Your watching" },
+} as const;
+
+export function screenPage(lang: "ja" | "en", screen: keyof typeof SCREENS): PageMeta {
+  const home = PAGES[lang];
+  return {
+    ...home,
+    path: `/${lang}/${screen}`,
+    title: `${SCREENS[screen][lang]} · ${home.title}`,
+    alternates: { ja: `/ja/${screen}`, en: `/en/${screen}`, root: "/" },
+  };
+}
+
 const attr = (text: string) => text.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
 
 // Rewrites the built index.html's head for one page. Each pattern must
 // match once; a change to index.html that breaks one fails the build.
 export function localize(html: string, page: PageMeta): string {
   const url = `${SITE}${page.path}`;
+  const alternates = page.alternates ?? { ja: "/ja", en: "/en", root: "/" };
   const swaps: Array<[RegExp, string]> = [
     [/<html lang="[^"]*">/, `<html lang="${page.lang}">`],
     [/<title>[^<]*<\/title>/, `<title>${page.title}</title>`],
@@ -62,9 +84,9 @@ export function localize(html: string, page: PageMeta): string {
     [
       /<link rel="canonical" href="[^"]*" \/>/,
       `<link rel="canonical" href="${url}" />` +
-        `<link rel="alternate" hreflang="ja" href="${SITE}/ja" />` +
-        `<link rel="alternate" hreflang="en" href="${SITE}/en" />` +
-        `<link rel="alternate" hreflang="x-default" href="${SITE}/" />`,
+        `<link rel="alternate" hreflang="ja" href="${SITE}${alternates.ja}" />` +
+        `<link rel="alternate" hreflang="en" href="${SITE}${alternates.en}" />` +
+        `<link rel="alternate" hreflang="x-default" href="${SITE}${alternates.root}" />`,
     ],
   ];
   for (const [pattern, replacement] of swaps) {

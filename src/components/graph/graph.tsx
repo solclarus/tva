@@ -45,7 +45,7 @@ import { useI18n } from "@/lib/i18n";
 import { motionMs } from "@/lib/motion";
 import { useNodeArt } from "@/lib/node-art";
 import { closeOverlays } from "@/lib/overlay";
-import { parseUrlState, withMedium } from "@/lib/url-state";
+import { pageOf, parseUrlState, withMedium } from "@/lib/url-state";
 
 // The globe and its map of the world load only when the places are first
 // shown, nothing in their place meanwhile: the globe fades in once drawn.
@@ -66,6 +66,7 @@ import { ListView } from "./list-view";
 import { MapBackdrop } from "./map-backdrop";
 import { MapLegend } from "./map-legend";
 import { RecordsView } from "./records-view";
+import { ScreenLoader } from "./screen-loader";
 import { TimelineLabels } from "./timeline-labels";
 import { useCard } from "./use-card";
 import { DEVICE_DISPLAY, useDisplay } from "./use-display";
@@ -89,7 +90,7 @@ const AVENGERS_ID = WORKS.find((w) => w.thread === "avengers")?.id;
 
 export function Graph() {
   const { t, groupLabel } = useI18n();
-  const [initial] = useState(() => parseUrlState(window.location.search));
+  const [initial] = useState(() => parseUrlState(window.location.search, window.location.pathname));
   const [mode, setMode] = useState<ViewMode>(initial.mode);
   const [liveGrouping, setGrouping] = useState<Grouping>({
     by: initial.groupBy,
@@ -102,7 +103,12 @@ export function Graph() {
   // so a slow device never holds a tap back.
   const grouping = useDeferredValue(liveGrouping);
   const media = useDeferredValue(liveMedia);
-  const [display, setDisplay] = useDisplay(initial.display, window.location.search === "");
+  // Home is the language alone, with nothing in the query; a page path
+  // (`/ja/works`) or a query opens on the screen it names.
+  const [display, setDisplay] = useDisplay(
+    initial.display,
+    window.location.search === "" && pageOf(window.location.pathname) === null,
+  );
   const card = useCard(initial);
   const { selectedId } = card;
   // What to watch first goes by the media filter alone; the map and the
@@ -532,7 +538,7 @@ export function Graph() {
           }}
         />
       ) : display === "places" ? (
-        <Suspense fallback={null}>
+        <Suspense fallback={<ScreenLoader />}>
           <PlacesView
             selectedId={selectedId}
             onSelect={(id) => card.select(id)}
@@ -541,7 +547,7 @@ export function Graph() {
           />
         </Suspense>
       ) : display === "characters" ? (
-        <Suspense fallback={null}>
+        <Suspense fallback={<ScreenLoader />}>
           <CharacterMap
             currentId={current?.kind === "character" ? current.id : null}
             onPick={(id) => card.openCharacter(id, "search")}

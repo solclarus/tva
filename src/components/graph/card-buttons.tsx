@@ -65,7 +65,7 @@ export function ShareProgress({
   const { works, minutes } = progress;
   const percent = works.total > 0 ? Math.round((works.watched / works.total) * 100) : 0;
   // The viewer's language, so the link unfurls in it (see page-meta.ts).
-  const site = new URL(`./${locale}`, document.baseURI).href;
+  const site = `${location.origin}/${locale}`;
   const text = t.progressShareText(
     works.watched,
     works.total,
@@ -196,7 +196,7 @@ export function ShareWork({ work, before }: { work: WorkNode; before: number }) 
   }, [copied]);
   const params = new URLSearchParams({ work: work.id });
   if (before > 0) params.set("list", `before:${work.id}`);
-  const url = new URL(`./${locale}?${params}`, document.baseURI).href;
+  const url = `${location.origin}/${locale}/works?${params}`;
   const text = t.workShareText(titleOf(work), before);
   const tags = t.shareHashtags;
 

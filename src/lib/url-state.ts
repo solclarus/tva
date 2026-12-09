@@ -77,8 +77,28 @@ function pick<T extends string>(value: string | null, allowed: readonly T[], fal
 
 // Unknown or malformed values fall back to the defaults, so a stale link
 // still opens.
-export function parseUrlState(search: string): UrlState {
+// Each screen's path under the language: home is the language alone, the
+// map and the list share the works' page (`layout` says which).
+export type Page = "" | "works" | "characters" | "places" | "watching";
+export const PAGE_OF: Record<Display, Page> = {
+  home: "",
+  map: "works",
+  list: "works",
+  characters: "characters",
+  places: "places",
+  records: "watching",
+};
+const PAGES: Page[] = ["works", "characters", "places", "watching"];
+
+// The screen a path names (`/ja/works`, `/en/places.html`), if any.
+export function pageOf(pathname: string): Page | null {
+  const match = /^\/(?:ja|en)\/([a-z]+)(?:\.html)?\/?$/.exec(pathname);
+  return match && (PAGES as string[]).includes(match[1]) ? (match[1] as Page) : null;
+}
+
+export function parseUrlState(search: string, pathname = "/"): UrlState {
   const params = new URLSearchParams(search);
+  const page = pageOf(pathname);
   const listFocus = parseListFocus(params.get("list"));
   // An open watch-first list is its work's card, even without `work`.
   const work = params.get("work") ?? (listFocus?.kind === "before" ? listFocus.id : null);
@@ -102,13 +122,24 @@ export function parseUrlState(search: string): UrlState {
     visibleGroups,
     phases: phases.size > 0 && phases.size < PHASES.length ? phases : undefined,
     media,
-    // `list=progress`, from when the progress was a card, opens its page.
+    // The path names the screen; the works' page takes its layout from
+    // `layout` (or the device's, without one). Links from before paths name
+    // it in `view`; `list=progress`, from when the progress was a card,
+    // opens its page.
     display:
-      params.get("list") === "progress"
-        ? "records"
-        : (DISPLAYS as readonly string[]).includes(params.get("view") ?? "")
-          ? (params.get("view") as Display)
-          : null,
+      page === "works"
+        ? params.get("layout") === "map" || params.get("layout") === "list"
+          ? (params.get("layout") as Display)
+          : null
+        : page === "watching"
+          ? "records"
+          : page
+            ? page
+            : params.get("list") === "progress"
+              ? "records"
+              : (DISPLAYS as readonly string[]).includes(params.get("view") ?? "")
+                ? (params.get("view") as Display)
+                : null,
     listFocus,
   };
 }

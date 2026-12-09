@@ -21,12 +21,16 @@ const STORAGE_KEY = "marvel-timeline:locale";
 const en = {
   // Command bar
   search: "Search",
+  loading: "Loading",
   palette: "Commands",
   palettePlaceholder: "Type a command or a title",
   noMatches: "No matches",
   viewLabel: (mode: string) => `View: ${mode}`,
   // The bar's View button, named under its icon.
   viewButton: "View",
+  // The bar's button to move between screens, and its name with the one shown.
+  pagesButton: "Pages",
+  pagesLabel: (page: string) => `Pages: ${page}`,
   // Under the name, on home: what the app is.
   brandTagline: "An unofficial map of Marvel watch order",
   brandHome: "TVA: home",
@@ -329,11 +333,14 @@ export type MessageKey = {
 
 const ja: Messages = {
   search: "検索",
+  loading: "読み込み中",
   palette: "コマンド",
   palettePlaceholder: "コマンドか作品名を入力",
   noMatches: "見つかりません",
   viewLabel: (mode) => `表示: ${mode}`,
   viewButton: "表示",
+  pagesButton: "ページ",
+  pagesLabel: (page) => `ページ: ${page}`,
   brandTagline: "マーベル作品の視聴順マップ（非公式）",
   brandHome: "TVA：ホーム",
   modeRecommended: "おすすめ順",
@@ -633,7 +640,7 @@ function earthLabelJa(earth: EarthId): string {
 
 // The language a link names (`/ja`, `/en`), if any.
 export function pathLocale(pathname: string): Locale | null {
-  const match = /^\/(ja|en)(?:\.html)?\/?$/.exec(pathname);
+  const match = /^\/(ja|en)(?:\.html|\/|$)/.exec(pathname);
   return match ? (match[1] as Locale) : null;
 }
 

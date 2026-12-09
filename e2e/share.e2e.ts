@@ -38,6 +38,6 @@ test("Your watching shares a picture of the progress, with a line and the site's
   expect(post.origin + post.pathname).toBe("https://x.com/intent/post");
   expect(post.searchParams.get("text")).toMatch(/^\d+ works to watch before The Avengers$/);
   expect(post.searchParams.get("url")).toMatch(
-    /^http:\/\/localhost:\d+\/en\?work=avengers&list=before%3Aavengers$/,
+    /^http:\/\/localhost:\d+\/en\/works\?work=avengers&list=before%3Aavengers$/,
   );
 });

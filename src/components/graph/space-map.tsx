@@ -15,6 +15,7 @@ import {
 } from "three";
 
 import { EARTH, SPACE, type WorldSpot } from "@/data/locations";
+import { ambientLoop } from "@/lib/ambient-loop";
 import { useI18n } from "@/lib/i18n";
 import { motionMs } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -317,20 +318,18 @@ export function SpaceMap({
     scene.current = { render, spheres };
     render();
 
-    let frame = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      if (!drag.current && !still.current) turn.current += (now - last) * 0.00006;
-      for (const mesh of spheres.values()) {
-        (mesh.material as ShaderMaterial).uniforms.time.value = now / 1000;
-      }
-      last = now;
-      render();
-      frame = requestAnimationFrame(tick);
-    };
-    if (motionMs(1) > 0) frame = requestAnimationFrame(tick);
+    const stop =
+      motionMs(1) > 0
+        ? ambientLoop(canvas, (now, elapsed) => {
+            if (!drag.current && !still.current) turn.current += elapsed * 0.00006;
+            for (const mesh of spheres.values()) {
+              (mesh.material as ShaderMaterial).uniforms.time.value = now / 1000;
+            }
+            render();
+          })
+        : undefined;
     return () => {
-      cancelAnimationFrame(frame);
+      stop?.();
       scene.current = null;
       world.traverse((object) => {
         const thing = object as Mesh;

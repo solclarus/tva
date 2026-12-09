@@ -17,6 +17,6 @@ test("on a phone, picking a work in the list highlights its relatives", async ({
 
   await page.getByRole("button", { name: /^View: List/ }).click();
   await page.getByRole("button", { name: "Map", exact: true }).click();
-  await expect(page).toHaveURL(/view=map/);
+  await expect(page).toHaveURL(/\/works\?.*layout=map/);
   await expect(page.locator('button[aria-label="Iron Man 2"]')).toBeVisible();
 });

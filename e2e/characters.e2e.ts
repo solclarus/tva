@@ -64,7 +64,7 @@ test("the characters view shows who lives on which Earth, and opens their cards"
   await raimi.click();
   await expect(page.locator("[data-slot=detail-title]")).toHaveText("Peter Parker / Spider-Man");
   await expect(raimi).toHaveAttribute("aria-pressed", "true");
-  await expect(page).toHaveURL(/view=characters/);
+  await expect(page).toHaveURL(/\/characters(\?|$)/);
 });
 
 test("on a computer the characters view lists everyone and every Earth beside it", async ({
@@ -136,7 +136,7 @@ test("the places view puts the works on a globe, and picks one from a place", as
     page.getByRole("list", { name: /^Works with a place/ }).getByRole("button", { pressed: true }),
   ).toContainText("Spider-Man: Far From Home");
   await expect(page.locator("[data-slot=detail-title]")).toHaveCount(0);
-  await expect(page).toHaveURL(/view=places/);
+  await expect(page).toHaveURL(/\/places(\?|$)/);
 });
 
 test("the places view goes up to space, where Earth is one world, and back", async ({ page }) => {
