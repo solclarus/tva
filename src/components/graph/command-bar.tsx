@@ -117,6 +117,18 @@ export function CommandBar({
   );
 
   if (wider) {
+    const toolbarProps = {
+      mode,
+      onModeChange,
+      display,
+      onDisplayChange,
+      media,
+      onMediaChange,
+      grouping,
+      onVisibleChange: onVisibleGroupsChange,
+      onPhasesChange,
+      onGroupByChange,
+    };
     return (
       <div
         data-slot="command-bar"
@@ -133,23 +145,21 @@ export function CommandBar({
             <Brand />
           </button>
           <span aria-hidden className="h-5 w-px bg-border/60" />
-          <ViewToolbar
-            mode={mode}
-            onModeChange={onModeChange}
-            display={display}
-            onDisplayChange={onDisplayChange}
-            media={media}
-            onMediaChange={onMediaChange}
-            grouping={grouping}
-            onVisibleChange={onVisibleGroupsChange}
-            onPhasesChange={onPhasesChange}
-            onGroupByChange={onGroupByChange}
-          />
+          <ViewToolbar part="pages" {...toolbarProps} />
         </FabBar>
-        {/* Search and the menu stand bare, without a bar of their own. */}
-        <div className="pointer-events-auto flex items-center gap-1 pt-2">
-          {search}
-          {menu}
+        <div className="flex items-start gap-4">
+          {/* What only this screen offers, in a bar like the pages' one,
+              clear of the search and the menu. */}
+          {formatShown && (
+            <FabBar from="top" className="pointer-events-auto">
+              <ViewToolbar part="format" {...toolbarProps} />
+            </FabBar>
+          )}
+          {/* Search and the menu stand bare, without a bar of their own. */}
+          <div className="pointer-events-auto flex items-center gap-1 pt-2">
+            {search}
+            {menu}
+          </div>
         </div>
         {about}
       </div>
