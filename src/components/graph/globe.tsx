@@ -19,6 +19,7 @@ import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import land110m from "world-atlas/land-110m.json";
 
+import { ambientLoop } from "@/lib/ambient-loop";
 import { holdBoot } from "@/lib/boot";
 import { motionMs } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -320,26 +321,19 @@ export function Globe({
   // Dragging turns it: the land follows the finger, about.
   const drag = useRef<{ x: number; y: number; from: GlobeView } | null>(null);
   useEffect(() => {
-    if (motionMs(1) === 0) return;
-    let frame = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
+    if (motionMs(1) === 0 || !canvasRef.current) return;
+    return ambientLoop(canvasRef.current, (now, elapsed) => {
       const current = scene.current;
-      if (current) {
-        for (const mesh of [current.meshes.far, current.meshes.near]) {
-          const material = mesh.material as ShaderMaterial;
-          if (material.uniforms?.time) material.uniforms.time.value = now / 1000;
-        }
-        if (!drag.current && !stillRef.current && now > busyUntil.current) {
-          facing.current = { ...facing.current, lon: facing.current.lon - (now - last) * 0.004 };
-        }
-        current.render();
+      if (!current) return;
+      for (const mesh of [current.meshes.far, current.meshes.near]) {
+        const material = mesh.material as ShaderMaterial;
+        if (material.uniforms?.time) material.uniforms.time.value = now / 1000;
       }
-      last = now;
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+      if (!drag.current && !stillRef.current && now > busyUntil.current) {
+        facing.current = { ...facing.current, lon: facing.current.lon - elapsed * 0.004 };
+      }
+      current.render();
+    });
   }, [size]);
 
   // Turn smoothly to each new target, the shorter way round.
@@ -447,11 +441,17 @@ export function Globe({
                 )}
               >
                 <span
-                  // A gentle pulse, each spot in its own time.
-                  style={{ animationDelay: `${-((pin.lat * 7 + pin.lon * 3) % 24) / 10}s` }}
+                  // What's marked pulses gently, each in its own time; the
+                  // rest hold still, as dozens of pulsing pins moved every
+                  // frame cost the browser more than they're worth.
+                  style={
+                    pin.emphasis
+                      ? { animationDelay: `${-((pin.lat * 7 + pin.lon * 3) % 24) / 10}s` }
+                      : undefined
+                  }
                   className={cn(
-                    "hologram-pulse rounded-full bg-current shadow-[0_0_6px_currentColor]",
-                    pin.emphasis ? "size-1.5" : "size-1",
+                    "rounded-full bg-current shadow-[0_0_6px_currentColor]",
+                    pin.emphasis ? "hologram-pulse size-1.5" : "size-1",
                     pin.fictional && !pin.emphasis && "opacity-60",
                   )}
                 />
