@@ -28,6 +28,9 @@ const en = {
   viewLabel: (mode: string) => `View: ${mode}`,
   // The bar's View button, named under its icon.
   viewButton: "View",
+  // The bar's button to move between screens, and its name with the one shown.
+  pagesButton: "Pages",
+  pagesLabel: (page: string) => `Pages: ${page}`,
   // Under the name, on home: what the app is.
   brandTagline: "An unofficial map of Marvel watch order",
   brandHome: "TVA: home",
@@ -336,6 +339,8 @@ const ja: Messages = {
   noMatches: "見つかりません",
   viewLabel: (mode) => `表示: ${mode}`,
   viewButton: "表示",
+  pagesButton: "ページ",
+  pagesLabel: (page) => `ページ: ${page}`,
   brandTagline: "マーベル作品の視聴順マップ（非公式）",
   brandHome: "TVA：ホーム",
   modeRecommended: "おすすめ順",

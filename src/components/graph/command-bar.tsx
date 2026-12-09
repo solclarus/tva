@@ -16,7 +16,7 @@ import { barButtonClass, FabBar, type BarLabel } from "./fab";
 import { SettingsMenu } from "./settings-menu";
 import { ViewMenu } from "./view-menu";
 import { ViewToolbar } from "./view-toolbar";
-import type { DisplayTarget } from "./views";
+import { viewOf, type DisplayTarget } from "./views";
 
 interface Props {
   selectedId: string | null;
@@ -79,22 +79,25 @@ export function CommandBar({
       )}
     </Button>
   );
-  const view = (
-    <ViewMenu
-      mode={mode}
-      onModeChange={onModeChange}
-      display={display}
-      onDisplayChange={onDisplayChange}
-      media={media}
-      onMediaChange={onMediaChange}
-      grouping={grouping}
-      onVisibleChange={onVisibleGroupsChange}
-      onPhasesChange={onPhasesChange}
-      onGroupByChange={onGroupByChange}
-      side={wide ? "left" : "top"}
-      label={label}
-    />
-  );
+  const viewProps = {
+    mode,
+    onModeChange,
+    display,
+    onDisplayChange,
+    media,
+    onMediaChange,
+    grouping,
+    onVisibleChange: onVisibleGroupsChange,
+    onPhasesChange,
+    onGroupByChange,
+    side: wide ? ("left" as const) : ("top" as const),
+    label,
+  };
+  // Moving between screens and laying the works out are two buttons; the
+  // second only where there's something to lay out.
+  const pages = <ViewMenu {...viewProps} part="pages" />;
+  const format = <ViewMenu {...viewProps} part="format" />;
+  const formatShown = viewOf(display) === "works";
   const menu = (
     <SettingsMenu
       onAbout={() => setAboutOpen(true)}
@@ -165,8 +168,13 @@ export function CommandBar({
           {search}
         </FabBar>
         <FabBar from="top" className="pointer-events-auto">
-          {view}
+          {pages}
         </FabBar>
+        {formatShown && (
+          <FabBar from="top" className="pointer-events-auto">
+            {format}
+          </FabBar>
+        )}
         <FabBar from="top" className="pointer-events-auto">
           {menu}
         </FabBar>
@@ -178,7 +186,8 @@ export function CommandBar({
     <div className="fixed inset-x-4 bottom-4 z-40 flex justify-center sm:bottom-6">
       <FabBar from="bottom" className="gap-2 px-3 py-1.5">
         {search}
-        {view}
+        {pages}
+        {format}
         {menu}
       </FabBar>
       {about}

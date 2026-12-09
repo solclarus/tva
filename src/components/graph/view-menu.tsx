@@ -39,19 +39,25 @@ export function ViewMenu({
   onGroupByChange,
   side,
   label,
+  part,
 }: ViewControlsProps & {
   // Where the panel opens: above the bottom bar, or left of the side one.
   side: "top" | "left";
   label: BarLabel;
+  // Which half of the controls: the screens to move between, or how the
+  // works are laid out and filtered (only on the works' screens).
+  part: "pages" | "format";
 }) {
   const { t } = useI18n();
   const view = viewOf(display);
-  // The button shows the screen itself: the map or the list for the works.
-  const shown = isWorksDisplay(display)
-    ? LAYOUTS.find((l) => l.value === display)!
-    : VIEWS.find((v) => v.value === view)!;
-  const [open, setOpen] = useOverlay("view");
+  const [open, setOpen] = useOverlay(part === "pages" ? "pages" : "view");
   const filtered = isFiltered(media, grouping);
+  if (part === "format" && !(showsWorks(view) && isWorksDisplay(display))) return null;
+  // The pages' button shows the screen itself; the format's, the layout.
+  const shown =
+    part === "pages"
+      ? VIEWS.find((v) => v.value === view)!
+      : LAYOUTS.find((l) => l.value === display)!;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -59,12 +65,16 @@ export function ViewMenu({
         render={
           <Button variant="ghost" size="icon" className={cn("relative", barButtonClass(label))} />
         }
-        aria-label={`${t.viewLabel(t[shown.label])}${filtered ? ` (${t.filtered})` : ""}`}
+        aria-label={
+          part === "pages"
+            ? t.pagesLabel(t[shown.label])
+            : `${t.viewLabel(t[shown.label])}${filtered ? ` (${t.filtered})` : ""}`
+        }
         title={t[shown.label]}
       >
         <shown.icon className="size-4" />
-        <span aria-hidden>{t.viewButton}</span>
-        {filtered && <FilterDot />}
+        <span aria-hidden>{part === "pages" ? t.pagesButton : t.viewButton}</span>
+        {part === "format" && filtered && <FilterDot />}
       </PopoverTrigger>
       <PopoverContent
         side={side}
@@ -72,54 +82,57 @@ export function ViewMenu({
         sideOffset={14}
         className="flex max-h-[min(80dvh,42rem)] w-[min(24rem,calc(100vw-2rem))] flex-col gap-3 overflow-y-auto overscroll-contain"
       >
-        <div className="flex flex-col gap-1.5">
-          <SectionLabel>{t.displayLabel}</SectionLabel>
-          <ToggleGroup
-            aria-label={t.displayLabel}
-            value={[view]}
-            // Pressing the current choice again would leave none; ignore it.
-            onValueChange={(next: View[]) => next[0] && onDisplayChange(next[0])}
-            className="grid grid-cols-4 gap-1"
-          >
-            {VIEWS.map(({ value, label, icon: Icon }) => (
-              <Toggle
-                key={value}
-                value={value}
-                className={cn(
-                  PILL_CLASS,
-                  "min-h-14 flex-col gap-1 rounded-item bg-tint/4 px-1.5 text-center whitespace-normal data-pressed:ring-1 data-pressed:ring-marquee/40",
-                )}
-              >
-                <Icon className="size-4" />
-                {t[label]}
-              </Toggle>
-            ))}
-          </ToggleGroup>
-        </div>
-        {showsWorks(view) && isWorksDisplay(display) && (
-          <>
-            <Segmented
-              label={t.layoutLabel}
-              value={display}
-              onChange={onDisplayChange}
-              options={LAYOUTS.map((l) => ({ ...l, label: t[l.label] }))}
-            />
-            <Segmented
-              label={t.orderLabel}
-              value={mode}
-              onChange={onModeChange}
-              options={ordersFor(display).map((o) => ({ ...o, label: t[o.label] }))}
-            />
-            <SectionLabel>{t.filterSection}</SectionLabel>
-            <FilterSection
-              media={media}
-              onMediaChange={onMediaChange}
-              grouping={grouping}
-              onVisibleChange={onVisibleChange}
-              onPhasesChange={onPhasesChange}
-              onGroupByChange={onGroupByChange}
-            />
-          </>
+        {part === "pages" ? (
+          <div className="flex flex-col gap-1.5">
+            <SectionLabel>{t.pagesButton}</SectionLabel>
+            <ToggleGroup
+              aria-label={t.pagesButton}
+              value={[view]}
+              // Pressing the current choice again would leave none; ignore it.
+              onValueChange={(next: View[]) => next[0] && onDisplayChange(next[0])}
+              className="grid grid-cols-3 gap-1 sm:grid-cols-5"
+            >
+              {VIEWS.map(({ value, label, icon: Icon }) => (
+                <Toggle
+                  key={value}
+                  value={value}
+                  className={cn(
+                    PILL_CLASS,
+                    "min-h-14 flex-col gap-1 rounded-item bg-tint/4 px-1.5 text-center whitespace-normal data-pressed:ring-1 data-pressed:ring-marquee/40",
+                  )}
+                >
+                  <Icon className="size-4" />
+                  {t[label]}
+                </Toggle>
+              ))}
+            </ToggleGroup>
+          </div>
+        ) : (
+          isWorksDisplay(display) && (
+            <>
+              <Segmented
+                label={t.layoutLabel}
+                value={display}
+                onChange={onDisplayChange}
+                options={LAYOUTS.map((l) => ({ ...l, label: t[l.label] }))}
+              />
+              <Segmented
+                label={t.orderLabel}
+                value={mode}
+                onChange={onModeChange}
+                options={ordersFor(display).map((o) => ({ ...o, label: t[o.label] }))}
+              />
+              <SectionLabel>{t.filterSection}</SectionLabel>
+              <FilterSection
+                media={media}
+                onMediaChange={onMediaChange}
+                grouping={grouping}
+                onVisibleChange={onVisibleChange}
+                onPhasesChange={onPhasesChange}
+                onGroupByChange={onGroupByChange}
+              />
+            </>
+          )
         )}
       </PopoverContent>
     </Popover>

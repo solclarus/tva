@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 // palette, About, the progress picture — if any. One at a time: opening one closes the rest. The
 // name also sits on <body data-overlay>, so CSS can quiet what's beneath
 // (the map's tooltips; on narrow screens, the card the panel would cover).
-export type Overlay = "view" | "menu" | "palette" | "about" | "share";
+export type Overlay = "pages" | "view" | "menu" | "palette" | "about" | "share";
 
 let current: Overlay | null = null;
 const listeners = new Set<() => void>();

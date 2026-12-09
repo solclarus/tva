@@ -256,20 +256,23 @@ test("the app can be installed: its manifest loads without errors", async ({ pag
   expect(icon.headers()["content-type"]).toBe("image/png");
 });
 
-test("the View panel holds the filters, and the menu how to use", async ({ page }) => {
-  // Narrower than the top bar's 1280px: the View panel.
+test("the bar keeps moving between screens apart from laying out the works", async ({ page }) => {
+  // Narrower than the top bar's 1280px: the bar's buttons.
   await page.setViewportSize({ width: 1200, height: 800 });
   await page.goto("./?view=map");
   const panel = page.locator("[data-slot=popover-content]");
+  // View lays out and filters the works.
   await page.getByRole("button", { name: /^View:/ }).click();
   await expect(panel.getByRole("button", { name: "Show all", exact: true })).toBeVisible();
-  // Moving to another screen closes the panel; there, it drops what bears
-  // only on works.
+  await page.keyboard.press("Escape");
+  // Pages moves between screens, and closes on the way.
+  await page.getByRole("button", { name: /^Pages:/ }).click();
   await panel.getByRole("button", { name: "Characters", exact: true }).click();
   await expect(panel).toHaveCount(0);
-  await page.getByRole("button", { name: /^View:/ }).click();
-  await expect(panel.getByRole("button", { name: "Show all", exact: true })).toHaveCount(0);
+  // Characters has nothing to lay out: no View button there.
+  await expect(page.getByRole("button", { name: /^View:/ })).toHaveCount(0);
   // Back to the works, as they were laid out: the map.
+  await page.getByRole("button", { name: /^Pages:/ }).click();
   await panel.getByRole("button", { name: "Works", exact: true }).click();
   await page.getByRole("button", { name: /^View:/ }).click();
   await expect(panel.getByRole("group", { name: "Layout" })).toBeVisible();
