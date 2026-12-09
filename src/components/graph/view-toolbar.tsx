@@ -9,6 +9,7 @@ import { FilterDot, FilterSection, PILL_CLASS, Segmented } from "./filter-contro
 import {
   isFiltered,
   isWorksDisplay,
+  CHARACTER_LAYOUTS,
   LAYOUTS,
   ordersFor,
   showsWorks,
@@ -51,6 +52,18 @@ export function ViewToolbar({
           label: t[v.label],
         }))}
       />
+      {view === "characters" && (
+        <>
+          <span aria-hidden className="h-5 w-px bg-border/60" />
+          <Segmented
+            inline
+            label={t.layoutLabel}
+            value={display}
+            onChange={onDisplayChange}
+            options={CHARACTER_LAYOUTS.map((l) => ({ ...l, label: t[l.label] }))}
+          />
+        </>
+      )}
       {showsWorks(view) && isWorksDisplay(display) && (
         <>
           <span aria-hidden className="h-5 w-px bg-border/60" />

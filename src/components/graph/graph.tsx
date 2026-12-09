@@ -55,6 +55,7 @@ const PlacesView = lazy(() =>
 const CharacterMap = lazy(() =>
   import("./character-map").then((module) => ({ default: module.CharacterMap })),
 );
+import { CharacterTiles } from "./character-tiles";
 import { CommandBar } from "./command-bar";
 import { attachDesktopInput, keepInView } from "./desktop-input";
 import { DetailPanel } from "./detail-panel";
@@ -546,6 +547,11 @@ export function Graph() {
             cardShown={card.current !== null}
           />
         </Suspense>
+      ) : display === "character-tiles" ? (
+        <CharacterTiles
+          currentId={current?.kind === "character" ? current.id : null}
+          onPick={(id) => card.openCharacter(id, "search")}
+        />
       ) : display === "characters" ? (
         <Suspense fallback={<ScreenLoader />}>
           <CharacterMap
