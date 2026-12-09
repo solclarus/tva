@@ -153,8 +153,10 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
 
   // How many works' pictures a place's card on a phone's strip holds.
   const [art] = useNodeArt();
-  // Posters: four, or three and the count; titles, wider: two either way.
-  const shownOf = (count: number) => (art === "logo" ? Math.min(count, 2) : count > 4 ? 3 : count);
+  // Posters: five, or four and the count; titles, wider: three, or two
+  // and the count.
+  const shownOf = (count: number) =>
+    art === "logo" ? (count > 3 ? 2 : count) : count > 5 ? 4 : count;
 
   return (
     <main aria-label={t.displayPlaces} className="relative h-dvh overflow-hidden hud-ground">
@@ -356,7 +358,7 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
                   key={place.key}
                   type="button"
                   onClick={() => setPicked(place.key)}
-                  className="flex w-40 shrink-0 snap-start flex-col gap-1.5 rounded-item hud-glass p-2 text-left focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+                  className="flex w-52 shrink-0 snap-start flex-col gap-1.5 rounded-item hud-glass p-2 text-left focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
                 >
                   <span className="flex items-center gap-1.5 text-xs">
                     <MapPin className="size-3 shrink-0 text-marquee" aria-hidden />
