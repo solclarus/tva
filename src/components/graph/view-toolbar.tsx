@@ -20,10 +20,13 @@ import {
 } from "./views";
 
 // The View panel's controls (see views.ts) laid out along the top, for the
-// widest screens: where to look, then, for the works, a divider and how:
-// map or list, the order, how works are drawn, and the filters, which open
-// from a button of their own.
+// widest screens, in two parts: where to look, in the bar at the left; and
+// what only this screen offers, in a bar of its own at the right (for the
+// works, map or list, the order and the filters, which open from a button of
+// their own; for the characters, their layout). Nothing, where a screen
+// offers nothing.
 export function ViewToolbar({
+  part,
   mode,
   onModeChange,
   display,
@@ -34,14 +37,14 @@ export function ViewToolbar({
   onVisibleChange,
   onPhasesChange,
   onGroupByChange,
-}: ViewControlsProps) {
+}: ViewControlsProps & { part: "pages" | "format" }) {
   const { t } = useI18n();
   const view = viewOf(display);
   const [open, setOpen] = useOverlay("view");
   const filtered = isFiltered(media, grouping);
 
-  return (
-    <div className="flex items-center gap-2">
+  if (part === "pages")
+    return (
       <Segmented
         inline
         label={t.displayLabel}
@@ -53,9 +56,12 @@ export function ViewToolbar({
           label: t[v.label],
         }))}
       />
+    );
+  if (view !== "characters" && !(showsWorks(view) && isWorksDisplay(display))) return null;
+  return (
+    <div className="flex items-center gap-2">
       {view === "characters" && (
         <>
-          <span aria-hidden className="h-5 w-px bg-border/60" />
           <Segmented
             inline
             label={t.layoutLabel}
@@ -67,7 +73,6 @@ export function ViewToolbar({
       )}
       {showsWorks(view) && isWorksDisplay(display) && (
         <>
-          <span aria-hidden className="h-5 w-px bg-border/60" />
           <Segmented
             inline
             label={t.layoutLabel}
