@@ -14,7 +14,8 @@
       /* The boot screen below, in the hologram's colors: a timeline drawn
          across, its works lighting up in order, branches budding off it and
          fading as the TVA prunes them. Styled here, inline: the stylesheet
-         may not have loaded yet. */
+         may not have loaded yet. The drawing's rules are on .tva-loader, so
+         the app's own loader (screen-loader.tsx) is the same picture. */
       #boot {
         position: fixed;
         inset: 0;
@@ -53,39 +54,39 @@
         opacity: 0;
         pointer-events: none;
       }
-      #boot svg {
+      .tva-loader svg {
         width: min(360px, 80vw);
         height: auto;
         overflow: visible;
         filter: drop-shadow(0 0 6px rgba(92, 214, 255, 0.55));
       }
-      #boot .axis {
+      .tva-loader .axis {
         stroke-dasharray: 300;
         stroke-dashoffset: 300;
         animation: boot-draw 1.6s ease-out forwards;
       }
-      #boot .work {
+      .tva-loader .work {
         opacity: 0.2;
         animation: boot-light 2.4s ease-in-out infinite;
       }
-      #boot .branch {
+      .tva-loader .branch {
         stroke-dasharray: 80;
         stroke-dashoffset: 80;
         opacity: 0;
         animation: boot-branch 3.2s ease-in-out infinite;
       }
-      #boot .name {
+      .tva-loader .name {
         letter-spacing: 0.6em;
         margin-right: -0.6em;
         font-size: 18px;
         font-weight: 600;
         text-shadow: 0 0 10px rgba(92, 214, 255, 0.6);
       }
-      #boot .sub {
+      .tva-loader .sub {
         color: rgba(92, 214, 255, 0.55);
         letter-spacing: 0.12em;
       }
-      #boot .status {
+      .tva-loader .status {
         color: rgba(214, 236, 245, 0.55);
         animation: boot-pulse 1.6s ease-in-out infinite;
       }
@@ -128,15 +129,15 @@
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        #boot * {
+        .tva-loader * {
           animation: none !important;
         }
-        #boot .axis,
-        #boot .branch {
+        .tva-loader .axis,
+        .tva-loader .branch {
           stroke-dashoffset: 0;
           opacity: 0.6;
         }
-        #boot .work {
+        .tva-loader .work {
           opacity: 0.8;
         }
       }
@@ -187,7 +188,7 @@
     <!-- Painted before the app's scripts arrive, over the app until it's
          ready (see src/lib/boot.ts). Styled inline in <head>: the
          stylesheet may not have loaded yet either. -->
-    <div id="boot" role="status">
+    <div id="boot" class="tva-loader" role="status">
       <svg viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="currentColor">
         <path class="axis" d="M10 60H310" stroke-width="2" stroke-linecap="round" />
         <path
@@ -198,13 +199,13 @@
         />
         <path
           class="branch"
-          d="M150 60C170 60 174 94 198 94H220"
+          d="M160 60C180 60 184 94 208 94H230"
           stroke-width="1.5"
           style="animation-delay: 1.3s"
         />
         <path
           class="branch"
-          d="M220 60C240 60 244 30 268 30H290"
+          d="M240 60C260 60 264 30 288 30H310"
           stroke-width="1.5"
           style="animation-delay: 2.2s"
         />
