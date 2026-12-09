@@ -8,10 +8,12 @@ export const CHARACTER_IMAGES: Record<string, string> = {
   "tony-stark": "f/fe/Avengers_Endgame_poster_041_Variant_Textless.jpg?20190629185509",
   "steve-rogers":
     "e/e8/Steven_Rogers_%28Earth-199999%29_from_Avengers_Endgame_001.png?20220503211300",
+  thor: "5/5c/Thor_Love_and_Thunder_poster_004_textless.jpg?20220826120602",
   "bruce-banner":
     "4/4e/Bruce_Banner_%28Earth-199999%29_from_Spider-Man_Brand_New_Day_poster_001.jpg?20260821150502",
   "natasha-romanoff": "6/68/Avengers_Endgame_poster_044_Textless.jpg?20190426164950",
   "clint-barton": "7/78/Hawkeye_%28TV_series%29_poster_004_Textless.jpg?20211124133858",
+  loki: "e/e2/Loki_Laufeyson_%28Earth-199999%29_from_Thor_Ragnarok_0001_.jpg?20171024020206",
   "nick-fury": "f/fb/The_Marvels_%28film%29_poster_017_textless.png?20231109173116",
   "james-rhodes":
     "b/bf/James_Rhodes_%28Earth-199999%29_from_Avengers_Endgame_003.png?20190703043402",
@@ -20,6 +22,7 @@ export const CHARACTER_IMAGES: Record<string, string> = {
   "happy-hogan": "9/97/Avengers_Endgame_poster_018_textless.jpg?20190721084911",
   "wanda-maximoff":
     "c/c8/Wanda_Maximoff_%28Earth-199999%29_from_Doctor_Strange_in_the_Multiverse_of_Madness_Promo_001.jpg?20220504145159",
+  vision: "6/68/Vision_%28Earth-199999%29_from_VisionQuest_Season_1_8.png?20261111131847",
   "sam-wilson":
     "4/47/Samuel_Wilson_%28Earth-199999%29_from_Captain_America-_Brave_New_World_001.png?20250212114203",
   "bucky-barnes": "f/fc/Thunderbolts%2A_poster_014_textless.jpg?20260220224510",
@@ -27,10 +30,15 @@ export const CHARACTER_IMAGES: Record<string, string> = {
     "6/69/Margaret_Carter_%28Earth-199999%29_from_Captain_America_The_Winter_Soldier_001.png?20190802044152",
   "stephen-strange":
     "6/63/Stephen_Strange_%28Earth-199999%29_from_Doctor_Strange_in_the_Multiverse_of_Madness_Promo_001.jpg?20220504144907",
+  wong: "1/16/Wong_%28Earth-199999%29_from_Doctor_Strange_in_the_Multiverse_of_Madness_Promo_001.jpg?20220504145338",
+  tchalla: "7/79/T%27Challa_%28Earth-199999%29_from_Black_Panther_film_002.jpg?20180216040242",
+  shuri: "e/e3/Shuri_%28Earth-199999%29_from_Black_Panther_Wakanda_Forever_001.jpeg?20250329174534",
+  okoye: "2/25/Black_Panther_Wakanda_Forever_poster_024_Textless.jpg?20221110153357",
   "carol-danvers": "1/14/The_Marvels_%28film%29_promo_art_001.png?20230805203336",
   "scott-lang": "b/b8/Ant-Man_and_the_Wasp_Quantumania_poster_009_textless.png?20230213215119",
   "hope-van-dyne": "9/9a/Ant-Man_and_the_Wasp_Quantumania_poster_010_textless.png?20230213215047",
   "hank-pym": "a/a8/Ant-Man_and_the_Wasp_Quantumania_poster_012_textless.png?20230213215056",
+  valkyrie: "1/15/Thor_Love_and_Thunder_poster_007_textless.jpg?20220826120550",
   "shang-chi":
     "6/6e/Shang-Chi_and_the_Legend_of_the_Ten_Rings_poster_003_Textless.jpg?20210905225821",
   "yelena-belova": "5/54/Thunderbolts%2A_poster_010_textless.jpg?20260220224626",
@@ -39,11 +47,25 @@ export const CHARACTER_IMAGES: Record<string, string> = {
   "jennifer-walters":
     "f/f2/Jennifer_Walters_%28Earth-199999%29_from_She-Hulk_Attorney_at_Law_Season_1_9_001.jpg?20221015100418",
   "marc-spector": "7/7c/Moon_Knight_%28TV_series%29_poster_005_Textless.jpg?20220430010509",
+  mobius: "5/5a/Mobius_M._Mobius_%28Null-Time_Zone%29_from_She-Hulk_Vol_2_3_001.jpg?20210608013004",
   "peter-quill":
     "d/d2/Peter_Quill_%28Earth-199999%29_from_Guardians_of_the_Galaxy_Vol._3_%28film%29_001.jpg?20230425130527",
+  gamora: "d/d7/Avengers_Infinity_War_poster_011_Textless.jpg?20180418025120",
+  rocket:
+    "0/0d/Rocket_Raccoon_%28Earth-199999%29_from_Guardians_of_the_Galaxy_Vol._3_%28film%29_001.jpg?20230425130708",
+  groot:
+    "5/55/Groot_II_%28Earth-199999%29_from_Guardians_of_the_Galaxy_Vol._3_%28film%29_002.jpg?20250617202006",
+  drax: "f/f5/Drax_%28Earth-199999%29_from_Guardians_of_the_Galaxy_Vol._3_%28film%29_001.jpg?20230425130922",
+  nebula:
+    "e/ec/Nebula_%28Earth-199999%29_from_Guardians_of_the_Galaxy_Vol._3_%28film%29_001.jpeg?20230425131252",
+  mantis:
+    "5/50/Mantis_%28Earth-199999%29_from_Guardians_of_the_Galaxy_Vol._3_%28film%29_002.jpg?20230426151001",
+  thanos:
+    "b/bc/Thanos_%28Earth-199999%29_from_Avengers_Infinity_War_-_The_Official_Movie_Special_001.jpg?20180501065444",
   "peter-parker": "b/b6/Spider-Man_Brand_New_Day_poster_019_textless.jpg?20260712184336",
   "may-parker":
     "6/6f/Maybelle_Parker_%28Earth-199999%29_from_Spider-Man_No_Way_Home.jpg?20230607062117",
+  mj: "d/de/Michelle_Jones_%28Earth-199999%29_from_Spider-Man_Brand_New_Day_promotional_001.jpg?20261021014104",
   "ned-leeds":
     "9/93/Edward_Leeds_%28Earth-199999%29_from_Spider-Man_Brand_New_Day_001.jpg?20260810125648",
   "matt-murdock":
@@ -62,14 +84,18 @@ export const CHARACTER_IMAGES: Record<string, string> = {
     "6/6c/Luke_Cage_%28Earth-199999%29_from_Daredevil_Born_Again_Season_2_8_001.jpg?20260511142048",
   "danny-rand":
     "e/eb/Daniel_Rand_%28Earth-199999%29_from_Marvel%27s_Iron_Fist_Season_2_Promo_001.jpg?20211220223103",
+  logan: "2/2f/James_Howlett_%28Earth-10005%29_from_X_Men_Apocalypse_003.jpg?20190724015750",
   "wade-wilson":
     "e/e3/Wade_Wilson_%28Earth-10005%29_from_Deadpool_%26_Wolverine_001_promo.png?20240626091542",
-  "charles-xavier":
-    "2/28/Charles_Xavier_%28Earth-10005%29_from_Dark_Phoenix_%28film%29_Poster_001.jpg?20190607035806",
+  "charles-xavier": "f/fb/Charles_Xavier_%28Earth-10005%29.jpg?20180312193658",
   "erik-lehnsherr":
     "3/34/Erik_Lehnsherr_%28Earth-10005%29_from_Dark_Phoenix_%28film%29_001.png?20190607042420",
+  mystique:
+    "8/8c/Raven_Darkh%C3%B6lme_%28Earth-10005%29_from_Dark_Phoenix_%28film%29_001.jpg?20190607040131",
+  storm:
+    "0/0c/Ororo_Munroe_%28Earth-10005%29_from_X-Men_Days_of_Future_Past_%28film%29_002.png?20231012173424",
   "jean-grey":
-    "1/14/Jean_Grey_%28Earth-10005%29_from_Dark_Phoenix_%28film%29_001.jpg?20190607042622",
+    "9/98/Jean_Grey_%28Earth-10005%29_from_X-Men_Days_of_Future_Past_%28film%29_001.png?20231012172911",
   "peter-parker-raimi":
     "3/3a/Peter_Parker_%28Earth-96283%29_from_Spider-Man_3_%28film%29_poster_001.jpg?20230721182123",
   "mary-jane-watson":
@@ -87,10 +113,13 @@ export const CHARACTER_IMAGES: Record<string, string> = {
     "1/16/Edward_Brock_%28Earth-688B%29_from_Venom_The_Last_Dance_001.jpeg?20260717235744",
   "miles-morales": "3/34/Spider-Man_Across_the_Spider-Verse_poster_030_textless.jpg?20230705133551",
   "gwen-stacy-65": "7/77/Spider-Man_Across_the_Spider-Verse_poster_031_textless.jpg?20230705133738",
+  laura: "7/77/Laura_%28Earth-10005%29_from_The_New_Mutants_%28film%29_001.png?20230226112839",
   "hank-mccoy":
-    "f/f8/Henry_McCoy_%28Earth-10005%29_from_Dark_Phoenix_%28film%29_001.jpg?20190607040341",
+    "8/83/Henry_McCoy_%28Earth-10005%29_from_X-Men_Days_of_Future_Past_002.png?20261206112804",
   "scott-summers":
-    "f/fe/Scott_Summers_%28Earth-10005%29_from_Dark_Phoenix_%28film%29_001.jpg?20190607040527",
+    "7/7f/Scott_Summers_%28Earth-10005%29_from_X-Men_Days_of_Future_Past_%28film%29_002.png?20231012173113",
+  rogue:
+    "5/55/Marie_D%27Ancanto_%28Earth-10005%29_from_X-Men_Days_of_Future_Past_%28film%29_001.png?20151216015653",
   "bobby-drake":
     "4/4b/Robert_Drake_%28Earth-10005%29_from_X-Men_Days_of_Future_Past_%28film%29_003.jpg?20230228134747",
   "kitty-pryde":
@@ -103,8 +132,16 @@ export const CHARACTER_IMAGES: Record<string, string> = {
     "7/75/Moira_MacTaggert_%28Earth-10005%29_from_X-Men_Apocalypse_001.png?20160520032408",
   "william-stryker":
     "e/ee/William_Stryker_Jr._%28Earth-10005%29_from_X-Men_Apocalypse_001.jpg?20160520033711",
+  apocalypse:
+    "4/44/En_Sabah_Nur_%28Earth-10005%29_from_X-Men_Apocalypse_Promo_001.png?20160520035512",
+  vanessa:
+    "5/5c/Vanessa_Carlysle_%28Earth-10005%29_from_Deadpool_%26_Wolverine_002.png?20241014104813",
+  colossus: "f/f2/Peter_Rasputin_%28Earth-10005%29_from_Deadpool_%28film%29_005.png?20231003174949",
+  negasonic:
+    "3/3e/Eloise_Phimister_%28Earth-10005%29_from_Deadpool_%26_Wolverine_002.jpg?20241014092516",
   "blind-al":
     "9/95/Althea_Sanderson_%28Earth-10005%29_from_Deadpool_%26_Wolverine_002.jpg?20240727171134",
+  dopinder: "1/16/Dopinder_%28Earth-10005%29_from_Deadpool_%26_Wolverine_002.png?20241014104115",
   "harry-osborn-raimi":
     "2/28/Harold_Osborn_%28Earth-96283%29_from_Spider-Man_3_%28film%29_promotional_art_001.png?20200904134558",
   "may-parker-raimi":
@@ -136,6 +173,7 @@ export const CHARACTER_IMAGES: Record<string, string> = {
   "mrs-chen":
     "2/2c/Mrs._Chen_%28Earth-688B%29_from_Venom_Let_There_Be_Carnage_001.png?20211201142406",
   "michael-morbius": "c/cf/Morbius_%28film%29_poster_001_Textless.jpg?20211218223707",
+  kraven: "e/e7/Kraven_the_Hunter_%28film%29_poster_texless_001.png?20241215135321",
   "cassandra-webb":
     "3/3d/Cassandra_Webb_%28Earth-688B%29_from_Madame_Web_%28film%29_001.jpg?20240214133243",
   "jeff-morales":
@@ -150,6 +188,7 @@ export const CHARACTER_IMAGES: Record<string, string> = {
     "a/a3/Olivia_Octavius_%28Earth-1610B%29_from_Spider-Man_Into_The_Spider-Verse_001.jpg?20190723135739",
   "may-parker-1610":
     "b/be/Maybelle_Parker_%28Earth-1610B%29_from_Spider-Man_Into_the_Spider-Verse_001.jpg?20190127115917",
+  spot: "7/70/Johnathon_Ohnn_%28Earth-1610B%29_from_Spider-Man_Across_the_Spider-Verse_003.png?20230811072407",
   "george-stacy-65":
     "d/d0/George_Stacy_%28Earth-65B%29_from_Spider-Man_Across_the_Spider-Verse_003.png?20230807212520",
   "miles-g-morales":
@@ -174,6 +213,8 @@ export const CHARACTER_IMAGES: Record<string, string> = {
     "6/6d/Jonathan_Storm_%28Earth-828%29_from_The_Fantastic_Four_First_Steps_promotional_material_005.jpg?20250711074909",
   "ben-grimm":
     "0/0b/Benjamin_Grimm_%28Earth-828%29_from_The_Fantastic_Four_First_Steps_promotional_material_005.jpg?20250711074914",
+  galactus:
+    "c/c8/Galan_%28Earth-828%29_from_The_Fantastic_Four_First_Steps_promotional_material_001.jpg?20250704182708",
   "shalla-bal":
     "5/5e/Shalla-Bal_%28Earth-828%29_from_The_Fantastic_Four_First_Steps_promotional_material_002.jpg?20250711075836",
   "mole-man":
@@ -190,6 +231,9 @@ export const CHARACTER_IMAGES: Record<string, string> = {
     "f/f1/Norrin_Radd_%28Earth-121698%29_from_Fantastic_Four_Rise_of_the_Silver_Surfer_%28film%29_Promo_001.jpg?20130522062826",
   "alicia-masters":
     "1/12/Alicia_Masters_%28Earth-121698%29_from_Fantastic_Four-_Rise_of_the_Silver_Surfer_001.jpg?20161030012709",
+  blade: "c/c0/Eric_Brooks_%28Earth-26320%29_from_Deadpool_%26_Wolverine_002.png?20240906140731",
+  whistler:
+    "6/67/Abraham_Whistler_%28Earth-26320%29_from_Blade_%281998_film%29_0001.jpg?20161015163402",
   "deacon-frost":
     "8/8f/Deacon_Frost_%28Earth-26320%29_from_Blade_%281998_film%29_001.jpg?20110324064157",
   "abigail-whistler":
@@ -198,6 +242,8 @@ export const CHARACTER_IMAGES: Record<string, string> = {
     "9/95/Hannibal_King_%28Earth-26320%29_from_Blade_Trinity_%28film%29_0001.jpg?20090505024715",
   "matt-murdock-2003":
     "2/23/Matthew_Murdock_%28Earth-701306%29_from_Daredevil_%28film%29_0004.jpg?20110618182902",
+  elektra:
+    "d/d9/Elektra_Natchios_%28Earth-701306%29_from_Deadpool_%26_Wolverine_005.jpg?20241124003834",
   "bullseye-2003":
     "f/ff/Bullseye_%28Earth-701306%29_from_Daredevil_%28film%29_0003.jpg?20110616232229",
   "wilson-fisk-2003":
@@ -206,6 +252,7 @@ export const CHARACTER_IMAGES: Record<string, string> = {
     "0/0b/Franklin_Nelson_%28Earth-701306%29_from_Daredevil_%28film%29_0001.jpg?20080328223855",
   "karen-page-2003":
     "0/03/Karen_Page_%28Earth-701306%29_from_Daredevil_%28film%29_001.jpg?20250423121305",
+  stick: "e/e4/Stick_%28Earth-701306%29_from_Elektra_%28film%29_001.jpg?20110618041735",
   "peter-parker-86445":
     "d/df/Peter_Parker_%28Earth-86445%29_from_Your_Friendly_Neighborhood_Spider-Man_%28TV_series%29_promo_002.png?20250223203211",
   "norman-osborn-86445":
@@ -238,6 +285,8 @@ export const CHARACTER_IMAGES: Record<string, string> = {
     "2/2a/Yelena_Belova_%28Earth-89521%29_from_Marvel_Zombies_%28animated_series%29_Concept_Art.jpg?20251015171955",
   "hunter-b-15":
     "1/1f/Verity_Willis_%28Null-Time_Zone%29_from_Loki_%28TV_series%29_Season_2_4_001.jpg?20250509090717",
+  "miss-minutes": "5/52/Loki_%28TV_series%29_poster_007.jpg?20210719153257",
+  ouroboros: "1/17/Mister_Oburos_from_Avenging_Spider-Man_Vol_1_17_001.png?20171211181335",
   "he-who-remains":
     "1/10/He_Who_Remains_%28Null-Time_Zone%29_from_Thor_Vol_1_245_0001.jpg?20210714172631",
   "mr-paradox":
@@ -265,6 +314,7 @@ export const CHARACTER_IMAGES: Record<string, string> = {
   "spider-man-noir":
     "2/21/Peter_Parker_%28Earth-90214B%29_from_Spider-Man_Into_the_Spider-Verse_001.jpg?20190127115037",
   "miguel-ohara": "f/fc/Spider-Man_Across_the_Spider-Verse_poster_032_textless.jpg?20230705134409",
+  lyla: "b/b8/LYrate_Lifeform_Approximation_%28Earth-928B%29_from_Spider-Man_Across_the_Spider-Verse_001.png?20230808073703",
   "hobie-brown": "3/3b/Spider-Man_Across_the_Spider-Verse_poster_036_textless.jpg?20230705133956",
   "pavitr-prabhakar":
     "6/6a/Pavitr_Prabhakar_%28Earth-50101B%29_from_Spider-Man_Across_the_Spider-Verse_001.jpg?20230602210328",
@@ -300,19 +350,32 @@ export const CHARACTER_IMAGES: Record<string, string> = {
     "3/3d/Glenn_Talbot_%28Earth-199999%29_from_Marvel%27s_Agents_of_S.H.I.E.L.D._Season_5_20_001.jpg?20180504000259",
   "howard-stark":
     "b/b3/Howard_Stark_%28Earth-199999%29_from_Ant-Man_%28film%29_001.png?20160503052113",
+  heimdall: "9/92/Heimdall_%28Earth-199999%29_from_Thor_Ragnarok_001.jpg?20171024022559",
+  sif: "2/26/Sif_%28Earth-199999%29_from_Thor_Love_and_Thunder_002.png?20240907211028",
   "jane-foster": "4/4c/Thor_Love_and_Thunder_poster_005_textless.jpg?20220826120610",
   "darcy-lewis":
     "e/eb/Darcy_Lewis_%28Earth-199999%29_from_WandaVision_Season_1_4_001.png?20210129132505",
   "erik-selvig":
     "6/6a/Erik_Selvig_%28Earth-199999%29_from_Thor_The_Dark_World_001.jpg?20140404060344",
+  korg: "0/09/Thor_Love_and_Thunder_poster_008_textless.jpg?20220826120638",
+  grandmaster: "c/c1/En_Dwi_Gast_%28Earth-199999%29_from_Thor_Ragnarok_001.jpg?20171029035105",
+  hela: "6/6c/Thor_Ragnarok_poster_009_textless.jpg?20190721083835",
   "thaddeus-ross":
     "b/b7/Thaddeus_Ross_%28Earth-199999%29_from_Captain_America_Brave_New_World_001.jpg?20250213155938",
   "john-walker": "5/5d/Thunderbolts%2A_poster_006_Textless.jpg?20260220224549",
+  valentina:
+    "3/39/Valentina_Allegra_de_Fontaine_%28Earth-199999%29_from_Thunderbolts%2A_001.jpg?20250501144157",
   "m-baku": "5/51/Black_Panther_Wakanda_Forever_poster_023_Textless.jpg?20221110153333",
+  ramonda: "d/d0/Black_Panther_Wakanda_Forever_poster_021_Textless.jpg?20221110153404",
   "everett-ross": "c/c5/Black_Panther_Wakanda_Forever_poster_014_Textless.jpg?20221110153327",
+  ayo: "9/9c/The_Falcon_and_The_Winter_Soldier_poster_009_textless.jpg?20210412205759",
+  nakia: "2/2f/Black_Panther_Wakanda_Forever_poster_025_Textless.jpg?20221110153351",
   "red-skull":
     "2/22/Johann_Schmidt_%28Earth-199999%29_from_Avengers_Infinity_War_001.png?20220205171943",
+  ultron: "5/5e/Ultron_%28Earth-199999%29_from_VisionQuest_Season_1_8.png?20261111131543",
   "helmut-zemo": "2/28/The_Falcon_and_The_Winter_Soldier_poster_006_textless.jpg?20210309163939",
+  killmonger:
+    "7/78/N%27Jadaka_%28Earth-199999%29_from_Black_Panther_%28film%29_005.jpg?20180220195031",
   "obadiah-stane":
     "4/41/Obadiah_Stane_%28Earth-199999%29_from_Iron_Man_%28film%29_0002.jpg?20120209164433",
   "ulysses-klaue": "6/6f/Black_Panther_%28film%29_poster_008_Textless.jpg?20180318193744",
@@ -325,6 +388,7 @@ export const CHARACTER_IMAGES: Record<string, string> = {
   "monica-rambeau": "b/bf/The_Marvels_%28film%29_poster_015_textless.png?20231109173141",
   "jimmy-woo":
     "e/e5/James_Woo_%28Earth-199999%29_from_WandaVision_Season_1_4_002.jpg?20210306124601",
+  wenwu: "6/63/Shang-Chi_and_the_Legend_of_the_Ten_Rings_poster_005_Textless.jpg?20210906095709",
   "riri-williams":
     "5/5f/Riri_Williams_%28Earth-199999%29_from_Ironheart_%28TV_series%29_Season_1_6.jpg?20250702143837",
   "janet-van-dyne": "2/26/Ant-Man_and_the_Wasp_Quantumania_poster_013_textless.png?20230213215053",
@@ -341,12 +405,35 @@ export const CHARACTER_IMAGES: Record<string, string> = {
     "d/d2/Laura_Barton_%28Earth-199999%29_from_Hawkeye_%28TV_series%29_Season_1_5_001.jpg?20240107165054",
   "christine-palmer":
     "7/70/Christine_Palmer_%28Earth-199999%29_from_Doctor_Strange_%28film%29_001.png?20161029134419",
+  talos: "8/89/Talos_%28Earth-199999%29_from_Captain_Marvel_%28film%29_001.jpg?20190307091123",
+  sersi: "5/54/Eternals_%28film%29_poster_003_textless.jpg?20211109172551",
+  ikaris: "1/1f/Eternals_%28film%29_poster_004_textless.jpg?20211109172709",
+  thena: "9/97/Eternals_%28film%29_poster_007_textless.jpg?20211109172827",
+  ajak: "d/d2/Eternals_%28film%29_poster_010_textless.jpg?20211109172957",
+  kingo: "5/59/Eternals_%28film%29_poster_006_textless.jpg?20211109172805",
+  sprite: "a/ac/Eternals_%28film%29_poster_012_textless.jpg?20211109173147",
+  phastos: "8/87/Eternals_%28film%29_poster_008_textless.jpg?20211108013720",
+  makkari: "b/bb/Eternals_%28film%29_poster_005_textless.jpg?20211109172740",
+  druig: "7/72/Eternals_%28film%29_poster_011_textless.jpg?20211109173125",
+  gilgamesh: "5/58/Eternals_%28film%29_poster_009_textless.jpg?20211109172931",
+  "dane-whitman": "8/80/Eternals_%28film%29_poster_016_textless.jpg?20211109173208",
+  eros: "4/48/Eternals_%28film%29_poster_020_textless.jpg?20211119115518",
+  pip: "7/74/Pip_Gofern_%28Earth-199999%29_from_Eternals_%28film%29_001.jpg?20211204234005",
   "layla-el-faouly":
     "6/6a/Layla_El-Faouly_%28Earth-199999%29_from_Moon_Knight_%28TV_series%29_Season_1_6_002.jpg?20240911075625",
   "arthur-harrow":
     "e/ee/Arthur_Harrow_%28Earth-199999%29_from_Moon_Knight_%28TV_series%29_Season_1_1_0001.png?20220407200915",
+  yondu:
+    "6/69/Yondu_Udonta_%28Earth-199999%29_from_Guardians_of_the_Galaxy_Vol._2_%28film%29_001.jpg?20230226213506",
+  kraglin:
+    "4/41/Kraglin_Obfonteri_%28Earth-199999%29_from_Guardians_of_the_Galaxy_Vol._3_%28film%29_Promo_001.jpg?20230425131440",
+  collector:
+    "1/1c/Taneleer_Tivan_%28Earth-199999%29_from_Guardians_of_the_Galaxy_%28film%29_promo_001.jpg?20230601221915",
   "ebony-maw":
     "b/b9/Ebony_Maw_%28Earth-199999%29_from_Avengers_Infinity_War_003.jpg?20180511013205",
+  ego: "1/1d/Ego_%28Earth-199999%29_from_Guardians_of_the_Galaxy_Vol._2_%28film%29_002.jpg?20170425043618",
+  ronan:
+    "c/c7/Ronan_%28Earth-199999%29_from_Guardians_of_the_Galaxy_%28film%29_poster_001.jpg?20230601221642",
   "adrian-toomes":
     "3/3e/Adrian_Toomes_%28Earth-199999%29_from_Morbius_%28film%29_003.png?20240219134121",
   "quentin-beck":
@@ -385,6 +472,10 @@ export const CHARACTER_IMAGES: Record<string, string> = {
     "4/4f/Elektra_Natchios_%28Earth-199999%29_from_Marvel%27s_Daredevil_Season_2_Promo_002.jpg?20240131012353",
   "stick-616":
     "c/cf/Stick_%28Earth-199999%29_from_Marvel%27s_Daredevil_Season_1_7_002.jpg?20190802073914",
+  kilgrave:
+    "b/bf/Kevin_Thompson_%28Earth-199999%29_from_Marvel%27s_Jessica_Jones_Season_1_1_001.jpg?20241209122925",
+  cottonmouth:
+    "f/f5/Cornell_Stokes_%28Earth-199999%29_from_Marvel%27s_Luke_Cage_Season_1_2.jpg?20190902161105",
   "billy-russo": "8/8f/Marvel%27s_The_Punisher_poster_009_textless.jpg?20191004062821",
   "emma-frost":
     "d/d4/Emma_Frost_%28Earth-41578%29_from_X-Men_First_Class_%28film%29_Promo_0001.jpg?20110613022828",
@@ -394,6 +485,7 @@ export const CHARACTER_IMAGES: Record<string, string> = {
     "b/b9/Alexander_Summers_%28Earth-10005%29_from_Xmen_Apocalypse_001.png?20160520032047",
   "sean-cassidy":
     "c/cb/Sean_Cassidy_%28Earth-41578%29_from_X-Men_First_Class_%28film%29_004.jpg?20110613015619",
+  weasel: "6/61/Jack_Hammer_%28Earth-10005%29_from_Deadpool_%28film%29_0001.jpg?20160221143148",
   "dani-moonstar":
     "2/28/Danielle_Moonstar_%28Earth-10005%29_from_The_New_Mutants_%28film%29_001.jpg?20201115205535",
   "illyana-rasputin":
@@ -406,13 +498,18 @@ export const CHARACTER_IMAGES: Record<string, string> = {
     "0/01/Roberto_Da_Costa_%28Earth-10005%29_from_The_New_Mutants_%28film%29_001.jpg?20201110194538",
   "carlton-drake":
     "f/f9/Carlton_Drake_and_Riot_%28Symbiote%29_%28Earth-688B%29_from_Venom_%28film%29_002.jpg?20181218183639",
+  shriek: "1/19/Venom_Let_There_Be_Carnage_poster_006_Textless.jpg?20211124080657",
   "detective-mulligan": "2/2c/Venom_The_Last_Dance_poster_027.jpg?20241026230557",
+  calypso:
+    "f/f9/Calypso_Ezili_%28Earth-688B%29_from_Kraven_the_Hunter_%28film%29_001.png?20241215141549",
   "dmitri-kravinoff":
     "7/71/Dmitri_Kravinoff_%28Earth-688B%29_from_Kraven_the_Hunter_%28film%29_002.jpg?20250113200656",
   "aleksei-sytsevich-688":
     "c/cf/Aleksei_Sytsevich_%28Earth-688B%29_from_Kraven_the_Hunter_%28film%29_001.png?20241217212332",
   "ezekiel-sims":
     "7/70/Ezekiel_Sims_%28Earth-688B%29_from_Madame_Web_%28film%29_Promotional_002.jpg?20250827133936",
+  milo: "c/cf/Lucien_%28Earth-688B%29_from_Morbius_%28film%29_001.jpg?20230813001107",
+  knull: "f/f3/Knull_%28Earth-688B%29_from_Venom_The_Last_Dance_002.jpg?20241213191351",
   "riri-williams-zombies":
     "e/ec/Riri_Williams_%28Earth-89521%29_from_Marvel_Zombies_%28animated_series%29_Concept_Art.jpg?20251015165727",
   "jimmy-woo-zombies":
@@ -421,38 +518,54 @@ export const CHARACTER_IMAGES: Record<string, string> = {
     "4/4a/Okoye_%28Earth-89521%29_from_Marvel_Zombies_%28animated_series%29_Season_1_1_Concept_Art_001.jpg?20251014224850",
   "zemo-zombies":
     "a/ae/Helmut_Zemo_%28Earth-89521%29_from_Marvel_Zombies_%28animated_series%29_Concept_Art.jpg?20251015005351",
-  "miss-minutes": "5/52/Loki_%28TV_series%29_poster_007.jpg?20210719153257",
   "stan-lee": "1/1c/Stan_Lee_Legacy.jpg?20211104031322",
 };
 
 export const CHARACTER_PAGES: Record<string, string> = {
   "tony-stark": "Anthony Stark (Earth-199999)",
   "steve-rogers": "Steven Rogers (Earth-199999)",
+  thor: "Thor Odinson (Earth-199999)",
   "bruce-banner": "Bruce Banner (Earth-199999)",
   "natasha-romanoff": "Natalia Romanoff (Earth-199999)",
   "clint-barton": "Clinton Barton (Earth-199999)",
+  loki: "Loki Laufeyson (Earth-199999)",
   "nick-fury": "Nicholas Fury (Earth-199999)",
   "james-rhodes": "James Rhodes (Earth-199999)",
   "pepper-potts": "Virginia Potts (Earth-199999)",
   "happy-hogan": "Harold Hogan (Earth-199999)",
   "wanda-maximoff": "Wanda Maximoff (Earth-199999)",
+  vision: "Vision (Earth-199999)",
   "sam-wilson": "Samuel Wilson (Earth-199999)",
   "bucky-barnes": "James Buchanan Barnes (Earth-199999)",
   "peggy-carter": "Margaret Carter (Earth-199999)",
   "stephen-strange": "Stephen Strange (Earth-199999)",
+  wong: "Wong (Earth-199999)",
+  tchalla: "T'Challa (Earth-199999)",
+  shuri: "Shuri (Earth-199999)",
+  okoye: "Okoye (Earth-199999)",
   "carol-danvers": "Carol Danvers (Earth-199999)",
   "scott-lang": "Scott Lang (Earth-199999)",
   "hope-van-dyne": "Hope Van Dyne (Earth-199999)",
   "hank-pym": "Henry Pym (Earth-199999)",
+  valkyrie: "Brunnhilde (Earth-199999)",
   "shang-chi": "Xu Shang-Chi (Earth-199999)",
   "yelena-belova": "Yelena Belova (Earth-199999)",
   "kate-bishop": "Katherine Bishop (Earth-199999)",
   "kamala-khan": "Kamala Khan (Earth-199999)",
   "jennifer-walters": "Jennifer Walters (Earth-199999)",
   "marc-spector": "Marc Spector (Earth-199999)",
+  mobius: "Mobius M. Mobius (Null-Time Zone)",
   "peter-quill": "Peter Quill (Earth-199999)",
+  gamora: "Gamora (Earth-199999)",
+  rocket: "Rocket Raccoon (Earth-199999)",
+  groot: "Groot II (Earth-199999)",
+  drax: "Drax (Earth-199999)",
+  nebula: "Nebula (Earth-199999)",
+  mantis: "Mantis (Earth-199999)",
+  thanos: "Thanos (Earth-199999)",
   "peter-parker": "Peter Parker (Earth-199999)",
   "may-parker": "Maybelle Parker (Earth-199999)",
+  mj: "Michelle Jones (Earth-199999)",
   "ned-leeds": "Edward Leeds (Earth-199999)",
   "matt-murdock": "Matthew Murdock (Earth-199999)",
   "wilson-fisk": "Wilson Fisk (Earth-199999)",
@@ -462,9 +575,12 @@ export const CHARACTER_PAGES: Record<string, string> = {
   "jessica-jones": "Jessica Jones (Earth-199999)",
   "luke-cage": "Luke Cage (Earth-199999)",
   "danny-rand": "Daniel Rand (Earth-199999)",
+  logan: "James Howlett (Earth-10005)",
   "wade-wilson": "Wade Wilson (Earth-10005)",
   "charles-xavier": "Charles Xavier (Earth-10005)",
   "erik-lehnsherr": "Erik Lehnsherr (Earth-10005)",
+  mystique: "Raven Darkhölme (Earth-10005)",
+  storm: "Ororo Munroe (Earth-10005)",
   "jean-grey": "Jean Grey (Earth-10005)",
   "peter-parker-raimi": "Peter Parker (Earth-96283)",
   "mary-jane-watson": "Mary Jane Watson (Earth-96283)",
@@ -476,15 +592,22 @@ export const CHARACTER_PAGES: Record<string, string> = {
   "eddie-brock": "Edward Brock (Earth-688B)",
   "miles-morales": "Miles Morales (Earth-1610B)",
   "gwen-stacy-65": "Gwendolyn Stacy (Earth-65B)",
+  laura: "Laura (Earth-10005)",
   "hank-mccoy": "Henry McCoy (Earth-10005)",
   "scott-summers": "Scott Summers (Earth-10005)",
+  rogue: "Marie D'Ancanto (Earth-10005)",
   "bobby-drake": "Robert Drake (Earth-10005)",
   "kitty-pryde": "Katherine Pryde (Earth-10005)",
   "kurt-wagner": "Kurt Wagner (Earth-10005)",
   "peter-maximoff": "Peter Maximoff (Earth-10005)",
   "moira-mactaggert": "Moira MacTaggert (Earth-10005)",
   "william-stryker": "William Stryker Jr. (Earth-10005)",
+  apocalypse: "En Sabah Nur (Earth-10005)",
+  vanessa: "Vanessa Carlysle (Earth-10005)",
+  colossus: "Piotr Rasputin (Earth-10005)",
+  negasonic: "Eloise Phimister (Earth-10005)",
   "blind-al": "Althea Sanderson (Earth-10005)",
+  dopinder: "Dopinder (Earth-10005)",
   "harry-osborn-raimi": "Harold Osborn (Earth-96283)",
   "may-parker-raimi": "Maybelle Parker (Earth-96283)",
   "ben-parker-raimi": "Benjamin Parker (Earth-96283)",
@@ -502,6 +625,7 @@ export const CHARACTER_PAGES: Record<string, string> = {
   "cletus-kasady": "Cletus Kasady (Earth-688B)",
   "mrs-chen": "Mrs. Chen (Earth-688B)",
   "michael-morbius": "Michael Morbius (Earth-688B)",
+  kraven: "Sergei Kravinoff (Earth-688B)",
   "cassandra-webb": "Cassandra Webb (Earth-688B)",
   "jeff-morales": "Jefferson Morales (Earth-1610B)",
   "rio-morales": "Rio Morales (Earth-1610B)",
@@ -509,6 +633,7 @@ export const CHARACTER_PAGES: Record<string, string> = {
   "wilson-fisk-1610": "Wilson Fisk (Earth-1610B)",
   "olivia-octavius": "Olivia Octavius (Earth-1610B)",
   "may-parker-1610": "Maybelle Parker (Earth-1610B)",
+  spot: "Johnathon Ohnn (Earth-1610B)",
   "george-stacy-65": "George Stacy (Earth-65B)",
   "miles-g-morales": "Miles Morales (Earth-42)",
   "captain-carter": "Margaret Carter (Earth-838)",
@@ -521,6 +646,7 @@ export const CHARACTER_PAGES: Record<string, string> = {
   "sue-storm": "Susan Storm (Earth-828)",
   "johnny-storm": "Jonathan Storm (Earth-828)",
   "ben-grimm": "Benjamin Grimm (Earth-828)",
+  galactus: "Galan (Earth-828)",
   "shalla-bal": "Shalla-Bal (Earth-828)",
   "mole-man": "Harvey Elder (Earth-828)",
   "reed-richards-2005": "Reed Richards (Earth-121698)",
@@ -530,14 +656,18 @@ export const CHARACTER_PAGES: Record<string, string> = {
   "victor-von-doom-2005": "Victor von Doom (Earth-121698)",
   "silver-surfer-2005": "Norrin Radd (Earth-121698)",
   "alicia-masters": "Alicia Masters (Earth-121698)",
+  blade: "Eric Brooks (Earth-26320)",
+  whistler: "Abraham Whistler (Earth-26320)",
   "deacon-frost": "Deacon Frost (Earth-26320)",
   "abigail-whistler": "Abigail Whistler (Earth-26320)",
   "hannibal-king": "Hannibal King (Earth-26320)",
   "matt-murdock-2003": "Matthew Murdock (Earth-701306)",
+  elektra: "Elektra Natchios (Earth-701306)",
   "bullseye-2003": "Bullseye (Earth-701306)",
   "wilson-fisk-2003": "Wilson Fisk (Earth-701306)",
   "foggy-nelson-2003": "Franklin Nelson (Earth-701306)",
   "karen-page-2003": "Karen Page (Earth-701306)",
+  stick: "Stick (Earth-701306)",
   "peter-parker-86445": "Peter Parker (Earth-86445)",
   "norman-osborn-86445": "Norman Osborn (Earth-86445)",
   "harry-osborn-86445": "Harold Osborn (Earth-86445)",
@@ -554,6 +684,8 @@ export const CHARACTER_PAGES: Record<string, string> = {
   "red-guardian-zombies": "Alexei Shostakov (Earth-89521)",
   "yelena-belova-zombies": "Yelena Belova (Earth-89521)",
   "hunter-b-15": "Verity Willis (Null-Time Zone)",
+  "miss-minutes": "Miss Minutes (Earth-TRN870)",
+  ouroboros: "Oburos (Null-Time Zone)",
   "he-who-remains": "He Who Remains (Null-Time Zone)",
   "mr-paradox": "Paradox (Null-Time Zone)",
   "j-jonah-jameson": "John Jonah Jameson (Earth-199999)",
@@ -568,6 +700,7 @@ export const CHARACTER_PAGES: Record<string, string> = {
   "peni-parker": "Peni Parker (Earth-14512B)",
   "spider-man-noir": "Peter Parker (Earth-90214B)",
   "miguel-ohara": "Miguel O'Hara (Earth-928B)",
+  lyla: "LYrate Lifeform Approximation (Earth-928B)",
   "hobie-brown": "Hobart Brown (Earth-138B)",
   "pavitr-prabhakar": "Pavitr Prabhakar (Earth-50101B)",
   "phil-coulson": "Phillip Coulson (Earth-199999)",
@@ -586,15 +719,26 @@ export const CHARACTER_PAGES: Record<string, string> = {
   "elena-rodriguez": "Elena Rodríguez (Earth-199999)",
   "glenn-talbot": "Glenn Talbot (Earth-199999)",
   "howard-stark": "Howard Stark (Earth-199999)",
+  heimdall: "Heimdall (Earth-199999)",
+  sif: "Sif (Earth-199999)",
   "jane-foster": "Jane Foster (Earth-199999)",
   "darcy-lewis": "Darcy Lewis (Earth-199999)",
   "erik-selvig": "Erik Selvig (Earth-199999)",
+  korg: "Korg (Earth-199999)",
+  grandmaster: "En Dwi Gast (Earth-199999)",
+  hela: "Hela Odinsdottir (Earth-199999)",
   "thaddeus-ross": "Thaddeus Ross (Earth-199999)",
   "john-walker": "Jonathan Walker (Earth-199999)",
+  valentina: "Valentina Allegra de Fontaine (Earth-199999)",
   "m-baku": "M'Baku (Earth-199999)",
+  ramonda: "Ramonda (Earth-199999)",
   "everett-ross": "Everett Ross (Earth-199999)",
+  ayo: "Ayo (Earth-199999)",
+  nakia: "Nakia (Earth-199999)",
   "red-skull": "Johann Schmidt (Earth-199999)",
+  ultron: "Ultron (Earth-199999)",
   "helmut-zemo": "Helmut Zemo (Earth-199999)",
+  killmonger: "N'Jadaka (Earth-199999)",
   "obadiah-stane": "Obadiah Stane (Earth-199999)",
   "ulysses-klaue": "Ulysses Klaue (Earth-199999)",
   "arnim-zola": "Arnim Zola (Earth-199999)",
@@ -602,6 +746,7 @@ export const CHARACTER_PAGES: Record<string, string> = {
   "agatha-harkness": "Agatha Harkness (Earth-199999)",
   "monica-rambeau": "Monica Rambeau (Earth-199999)",
   "jimmy-woo": "James Woo (Earth-199999)",
+  wenwu: "Xu Wenwu (Earth-199999)",
   "riri-williams": "Riri Williams (Earth-199999)",
   "janet-van-dyne": "Janet Van Dyne (Earth-199999)",
   "bill-foster": "William Foster (Earth-199999)",
@@ -612,9 +757,28 @@ export const CHARACTER_PAGES: Record<string, string> = {
   "trevor-slattery": "Trevor Slattery (Earth-199999)",
   "laura-barton": "Laura Barton (Earth-199999)",
   "christine-palmer": "Christine Palmer (Earth-199999)",
+  talos: "Talos (Earth-199999)",
+  sersi: "Sersi (Earth-199999)",
+  ikaris: "Ikaris (Earth-199999)",
+  thena: "Thena (Earth-199999)",
+  ajak: "Ajak (Earth-199999)",
+  kingo: "Kingo (Earth-199999)",
+  sprite: "Sprite (Earth-199999)",
+  phastos: "Phastos (Earth-199999)",
+  makkari: "Makkari (Earth-199999)",
+  druig: "Druig (Earth-199999)",
+  gilgamesh: "Gilgamesh (Earth-199999)",
+  "dane-whitman": "Dane Whitman (Earth-199999)",
+  eros: "Eros (Earth-199999)",
+  pip: "Pip Gofern (Earth-199999)",
   "layla-el-faouly": "Layla El-Faouly (Earth-199999)",
   "arthur-harrow": "Arthur Harrow (Earth-199999)",
+  yondu: "Yondu Udonta (Earth-199999)",
+  kraglin: "Kraglin Obfonteri (Earth-199999)",
+  collector: "Taneleer Tivan (Earth-199999)",
   "ebony-maw": "Ebony Maw (Earth-199999)",
+  ego: "Ego (Earth-199999)",
+  ronan: "Ronan (Earth-199999)",
   "adrian-toomes": "Adrian Toomes (Earth-199999)",
   "quentin-beck": "Quentin Beck (Earth-199999)",
   "flash-thompson": "Eugene Thompson (Earth-199999)",
@@ -634,25 +798,31 @@ export const CHARACTER_PAGES: Record<string, string> = {
   "benjamin-poindexter": "Benjamin Poindexter (Earth-199999)",
   "elektra-616": "Elektra Natchios (Earth-199999)",
   "stick-616": "Stick (Earth-199999)",
+  kilgrave: "Kevin Thompson (Earth-199999)",
+  cottonmouth: "Cornell Stokes (Earth-199999)",
   "billy-russo": "William Russo (Earth-199999)",
   "emma-frost": "Emma Frost (Earth-10005)",
   "sebastian-shaw": "Sebastian Shaw (Earth-10005)",
   "alex-summers": "Alexander Summers (Earth-10005)",
   "sean-cassidy": "Sean Cassidy (Earth-10005)",
+  weasel: "Jack Hammer (Earth-10005)",
   "dani-moonstar": "Danielle Moonstar (Earth-10005)",
   "illyana-rasputin": "Illyana Rasputin (Earth-10005)",
   "rahne-sinclair": "Rahne Sinclair (Earth-10005)",
   "sam-guthrie": "Samuel Guthrie (Earth-10005)",
   "roberto-da-costa": "Roberto Da Costa (Earth-10005)",
   "carlton-drake": "Carlton Drake (Earth-688B)",
+  shriek: "Frances Barrison (Earth-688B)",
   "detective-mulligan": "Patrick Mulligan (Earth-688B)",
+  calypso: "Calypso Ezili (Earth-688B)",
   "dmitri-kravinoff": "Dmitri Kravinoff (Earth-688B)",
   "aleksei-sytsevich-688": "Aleksei Sytsevich (Earth-688B)",
   "ezekiel-sims": "Ezekiel Sims (Earth-688B)",
+  milo: "Lucien (Earth-688B)",
+  knull: "Knull (Earth-688B)",
   "riri-williams-zombies": "Riri Williams (Earth-89521)",
   "jimmy-woo-zombies": "James Woo (Earth-89521)",
   "okoye-zombies": "Okoye (Earth-89521)",
   "zemo-zombies": "Helmut Zemo (Earth-89521)",
-  "miss-minutes": "Miss Minutes (Earth-TRN870)",
   "stan-lee": "Stan Lee",
 };

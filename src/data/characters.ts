@@ -22,7 +22,14 @@ export interface Character extends CreditKey {
   notIn?: string[];
 }
 
-export type Team = "avengers" | "guardians" | "spider-man" | "street" | "shield";
+export type Team =
+  | "avengers"
+  | "guardians"
+  | "spider-man"
+  | "street"
+  | "shield"
+  | "wakanda"
+  | "eternals";
 
 export const CHARACTERS: Character[] = [
   // The Avengers and those around them.
@@ -207,7 +214,7 @@ export const CHARACTERS: Character[] = [
     name: "T'Challa / Black Panther",
     nameJa: "ティ・チャラ／ブラックパンサー",
     earth: "616",
-    team: "avengers",
+    team: "wakanda",
     actors: ["Chadwick Boseman"],
     credits: ["T'Challa", "Black Panther"],
   },
@@ -216,7 +223,7 @@ export const CHARACTERS: Character[] = [
     name: "Shuri",
     nameJa: "シュリ",
     earth: "616",
-    team: "avengers",
+    team: "wakanda",
     actors: ["Letitia Wright"],
     credits: ["Shuri"],
   },
@@ -225,7 +232,7 @@ export const CHARACTERS: Character[] = [
     name: "Okoye",
     nameJa: "オコエ",
     earth: "616",
-    team: "avengers",
+    team: "wakanda",
     actors: ["Danai Gurira"],
     credits: ["Okoye"],
   },
@@ -1874,7 +1881,7 @@ export const CHARACTERS: Character[] = [
     earth: "616",
     actors: ["Winston Duke"],
     credits: ["M'Baku"],
-    team: "avengers",
+    team: "wakanda",
   },
   {
     id: "ramonda",
@@ -1883,7 +1890,7 @@ export const CHARACTERS: Character[] = [
     earth: "616",
     actors: ["Angela Bassett"],
     credits: ["Ramonda", "Queen Ramonda"],
-    team: "avengers",
+    team: "wakanda",
   },
   {
     id: "everett-ross",
@@ -1910,7 +1917,7 @@ export const CHARACTERS: Character[] = [
     earth: "616",
     actors: ["Lupita Nyong'o"],
     credits: ["Nakia"],
-    team: "avengers",
+    team: "wakanda",
   },
   {
     id: "red-skull",
@@ -1946,7 +1953,7 @@ export const CHARACTERS: Character[] = [
     earth: "616",
     actors: ["Michael B. Jordan"],
     credits: ["Erik Killmonger", "N'Jadaka", "Killmonger"],
-    team: "avengers",
+    team: "wakanda",
   },
   {
     id: "obadiah-stane",
@@ -2126,7 +2133,7 @@ export const CHARACTERS: Character[] = [
     earth: "616",
     actors: ["Gemma Chan"],
     credits: ["Sersi"],
-    team: "avengers",
+    team: "eternals",
   },
   {
     id: "ikaris",
@@ -2135,7 +2142,7 @@ export const CHARACTERS: Character[] = [
     earth: "616",
     actors: ["Richard Madden"],
     credits: ["Ikaris"],
-    team: "avengers",
+    team: "eternals",
   },
   {
     id: "thena",
@@ -2144,7 +2151,97 @@ export const CHARACTERS: Character[] = [
     earth: "616",
     actors: ["Angelina Jolie"],
     credits: ["Thena"],
-    team: "avengers",
+    team: "eternals",
+  },
+  {
+    id: "ajak",
+    name: "Ajak",
+    nameJa: "エイジャック",
+    earth: "616",
+    actors: ["Salma Hayek", "Salma Hayek Pinault"],
+    credits: ["Ajak"],
+    team: "eternals",
+  },
+  {
+    id: "kingo",
+    name: "Kingo",
+    nameJa: "キンゴ",
+    earth: "616",
+    actors: ["Kumail Nanjiani"],
+    credits: ["Kingo"],
+    team: "eternals",
+  },
+  {
+    id: "sprite",
+    name: "Sprite",
+    nameJa: "スプライト",
+    earth: "616",
+    actors: ["Lia McHugh"],
+    credits: ["Sprite"],
+    team: "eternals",
+  },
+  {
+    id: "phastos",
+    name: "Phastos",
+    nameJa: "ファストス",
+    earth: "616",
+    actors: ["Brian Tyree Henry"],
+    credits: ["Phastos"],
+    team: "eternals",
+  },
+  {
+    id: "makkari",
+    name: "Makkari",
+    nameJa: "マッカリ",
+    earth: "616",
+    actors: ["Lauren Ridloff"],
+    credits: ["Makkari"],
+    team: "eternals",
+  },
+  {
+    id: "druig",
+    name: "Druig",
+    nameJa: "ドルイグ",
+    earth: "616",
+    actors: ["Barry Keoghan"],
+    credits: ["Druig"],
+    team: "eternals",
+  },
+  {
+    id: "gilgamesh",
+    name: "Gilgamesh",
+    nameJa: "ギルガメッシュ",
+    earth: "616",
+    actors: ["Don Lee", "Ma Dong-seok"],
+    credits: ["Gilgamesh"],
+    team: "eternals",
+  },
+  {
+    id: "dane-whitman",
+    name: "Dane Whitman",
+    nameJa: "デイン・ホイットマン",
+    earth: "616",
+    actors: ["Kit Harington"],
+    credits: ["Dane Whitman"],
+    team: "eternals",
+  },
+  {
+    id: "eros",
+    name: "Eros / Starfox",
+    nameJa: "エロス／スターフォックス",
+    earth: "616",
+    actors: ["Harry Styles"],
+    credits: ["Eros", "Starfox"],
+    team: "eternals",
+  },
+  {
+    id: "pip",
+    name: "Pip the Troll",
+    nameJa: "ピップ・ザ・トロール",
+    earth: "616",
+    actors: ["Patton Oswalt"],
+    credits: ["Pip the Troll", "Pip"],
+    team: "eternals",
   },
   {
     id: "layla-el-faouly",

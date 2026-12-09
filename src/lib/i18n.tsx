@@ -154,6 +154,8 @@ const en = {
     "spider-man": "Spider-Man",
     street: "The streets",
     shield: "S.H.I.E.L.D.",
+    wakanda: "Wakanda",
+    eternals: "Eternals",
   } as Record<Team, string>,
   threadLabel: (a: string, b: string, n: number, works: string) =>
     `${n} crossed between ${a} and ${b}, in ${works}`,
@@ -179,6 +181,8 @@ const en = {
     "spider-man": "The MCU's Spider-Man",
     street: "Hell's Kitchen and the streets",
     shield: "S.H.I.E.L.D. and its agents",
+    wakanda: "Wakanda and its people",
+    eternals: "The Eternals and the Celestials",
   } as Record<Team, string>,
   // Whose world each Earth is, under its number.
   earthHome: {
@@ -454,6 +458,8 @@ const ja: Messages = {
     "spider-man": "スパイダーマン",
     street: "ストリート",
     shield: "S.H.I.E.L.D.",
+    wakanda: "ワカンダ",
+    eternals: "エターナルズ",
   },
   threadLabel: (a, b, n, works) => `${works}で${a}と${b}の間を${n}人が行き来`,
   placesHint: "ピンを選ぶと、そこが舞台の作品が出ます",
@@ -478,6 +484,8 @@ const ja: Messages = {
     "spider-man": "MCUのスパイダーマン",
     street: "ヘルズ・キッチンと街の物語",
     shield: "S.H.I.E.L.D.とエージェントたち",
+    wakanda: "ワカンダとその人々",
+    eternals: "エターナルズとセレスティアルズ",
   },
   earthHome: {
     "616": "MCUのメインの宇宙（神聖時間軸）",
