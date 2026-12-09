@@ -151,6 +151,11 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
     })),
   ];
 
+  // How many works' pictures a place's card on a phone's strip holds.
+  const [art] = useNodeArt();
+  // Posters: four, or three and the count; titles, wider: two either way.
+  const shownOf = (count: number) => (art === "logo" ? Math.min(count, 2) : count > 4 ? 3 : count);
+
   return (
     <main aria-label={t.displayPlaces} className="relative h-dvh overflow-hidden hud-ground">
       <div
@@ -360,8 +365,11 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
                       {place.works.length}
                     </span>
                   </span>
-                  <span aria-hidden className="flex gap-1">
-                    {place.works.slice(0, 4).map((id) => (
+                  {/* As many pictures as the card holds (fewer titles than
+                      posters, which are narrower); past that, one gives way
+                      to a count, so none spill onto the next card. */}
+                  <span aria-hidden className="flex items-center gap-1 overflow-hidden">
+                    {place.works.slice(0, shownOf(place.works.length)).map((id) => (
                       <Thumb
                         key={id}
                         work={WORK_BY_ID.get(id)!}
@@ -369,6 +377,11 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
                         logo="h-8 w-14"
                       />
                     ))}
+                    {place.works.length > shownOf(place.works.length) && (
+                      <span className="shrink-0 pl-0.5 font-mono text-[0.625rem] text-muted-foreground tabular-nums">
+                        +{place.works.length - shownOf(place.works.length)}
+                      </span>
+                    )}
                   </span>
                 </button>
               );
