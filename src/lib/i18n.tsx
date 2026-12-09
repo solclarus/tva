@@ -123,14 +123,14 @@ const en = {
   homeThen: "After that",
   homeYears: "By release year",
   homeCast: "Who's in it next",
-  homeRecent: "Recently watched",
-  homeRecentNone: "Works you mark watched show up here.",
   // Home's map and globe are previews of those screens; each opens its own.
   homeOpenMap: "Open the connections map",
   homeOpenPlaces: "Open the places globe",
   // Home's map and globe show what they do on their own, a work or a place
   // at a time.
   homeMapShows: (title: string) => `What ${title} builds on and leads into`,
+  homeGlobeFollows: (title: string, n: number) =>
+    `Where ${title} takes place: ${n} ${n === 1 ? "place" : "places"}`,
   homeGlobeShows: (place: string, n: number) =>
     `${place}: where ${n} ${n === 1 ? "work is" : "works are"} set`,
   homeMarkMany: "Mark several",
@@ -424,11 +424,10 @@ const ja: Messages = {
   homeThen: "その次",
   homeYears: "公開年ごと",
   homeCast: "次の作品の登場人物",
-  homeRecent: "最近観た作品",
-  homeRecentNone: "観た作品を記録するとここに並びます。",
   homeOpenMap: "つながりマップを開く",
   homeOpenPlaces: "舞台の地球儀を開く",
   homeMapShows: (title) => `「${title}」の前後につながる作品`,
+  homeGlobeFollows: (title, n) => `「${title}」の舞台：${n}か所`,
   homeGlobeShows: (place, n) => `${place}：${n}作品の舞台`,
   homeMarkMany: "まとめて記録",
   homeBuildsOn: "前提になる作品",

@@ -27,6 +27,11 @@ export function openOverlay(name: Overlay) {
   set(name);
 }
 
+// Closes whatever is open: moving to another screen leaves no menu behind.
+export function closeOverlays() {
+  set(null);
+}
+
 // Opens it, or closes it if it's the one open (a shortcut's toggle).
 export function toggleOverlay(name: Overlay) {
   set(current === name ? null : name);

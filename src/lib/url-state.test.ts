@@ -32,13 +32,13 @@ describe("url state", () => {
     ).toEqual(DEFAULT_URL_STATE);
   });
 
-  it("shows the MCU alone by default, and keeps every group when asked", () => {
-    expect([...parseUrlState("").visibleGroups]).toEqual(["mcu"]);
-    const all = {
-      ...DEFAULT_URL_STATE,
-      visibleGroups: new Set(GROUPS.franchise.map((g) => g.key)),
-    };
-    expect(parseUrlState(serializeUrlState(all)).visibleGroups).toEqual(all.visibleGroups);
+  it("shows every franchise by default, and keeps a narrower choice when asked", () => {
+    expect([...parseUrlState("").visibleGroups].sort()).toEqual(
+      GROUPS.franchise.map((g) => g.key).sort(),
+    );
+    expect(serializeUrlState(DEFAULT_URL_STATE)).toBe("");
+    const mcu = { ...DEFAULT_URL_STATE, visibleGroups: new Set(["mcu"]) };
+    expect(parseUrlState(serializeUrlState(mcu)).visibleGroups).toEqual(mcu.visibleGroups);
   });
 
   it("shows the franchise of a linked work", () => {

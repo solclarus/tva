@@ -106,6 +106,42 @@ export function PhaseBars({ phases }: { phases: Progress["phases"] }) {
   );
 }
 
+// Every franchise with something out, a thin bar each in its own color,
+// two to a row so they take little height.
+export function FranchiseBars({ franchises }: { franchises: Progress["franchises"] }) {
+  const { t, franchiseLabel } = useI18n();
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p className="text-[0.6875rem] text-muted-foreground">{t.byFranchise}</p>
+      <ul className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+        {franchises.map((f) => (
+          <li
+            key={f.franchise}
+            aria-label={`${franchiseLabel(f.franchise)}: ${t.worksOf(f.watched, f.total)}`}
+            className="flex flex-col gap-0.5"
+          >
+            <span aria-hidden className="flex items-baseline justify-between gap-1 text-[0.625rem]">
+              <span className="truncate text-foreground/80">{franchiseLabel(f.franchise)}</span>
+              <span className="font-mono text-muted-foreground tabular-nums">
+                {f.watched}/{f.total}
+              </span>
+            </span>
+            <span aria-hidden className="h-1 overflow-hidden rounded-full bg-tint/10">
+              <span
+                className={cn(
+                  "block h-full rounded-full transition-[width] duration-700",
+                  FRANCHISE_META[f.franchise].colorClass,
+                )}
+                style={{ width: `${share(f) * 100}%` }}
+              />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function YearBars({ watched }: { watched: ReadonlySet<string> }) {
   const { t } = useI18n();
   const years = useMemo(() => {

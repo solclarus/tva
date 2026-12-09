@@ -3,7 +3,7 @@ import { useMemo } from "react";
 
 import { ROUTES } from "@/data/routes";
 import { isUpcoming, type WorkNode } from "@/data/works";
-import { WORK_BY_ID, WORK_GRAPHS } from "@/lib/graph/relations";
+import { WORK_GRAPHS } from "@/lib/graph/relations";
 import { routeWorks } from "@/lib/graph/watch-order";
 import { useI18n } from "@/lib/i18n";
 import { comingSoon } from "@/lib/next-up";
@@ -82,31 +82,6 @@ export function Coming({ onOpen }: { onOpen: (id: string) => void }) {
           </li>
         );
       })}
-    </ol>
-  );
-}
-
-export function Recent({
-  watched,
-  onOpen,
-}: {
-  watched: ReadonlySet<string>;
-  onOpen: (id: string) => void;
-}) {
-  const { t } = useI18n();
-  const recent = [...watched]
-    .slice(-8)
-    .reverse()
-    .flatMap((id) => WORK_BY_ID.get(id) ?? []);
-  if (recent.length === 0)
-    return <p className="text-xs text-muted-foreground">{t.homeRecentNone}</p>;
-  return (
-    <ol className="grid max-w-md grid-cols-8 gap-1 lg:max-w-none">
-      {recent.map((work) => (
-        <li key={work.id}>
-          <PosterTile work={work} onOpen={onOpen} className="w-full" />
-        </li>
-      ))}
     </ol>
   );
 }

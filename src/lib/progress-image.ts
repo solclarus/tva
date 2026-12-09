@@ -4,7 +4,7 @@ import type { Progress } from "@/lib/progress";
 
 // Your watching as a picture to share: 1200×630 (the size link previews
 // use), in the app's hologram colors. On the left the figures; on the right
-// a wall of posters, those watched lit (newest first) and then what's next
+// a wall of posters, those watched lit (in the recommended order) and then what's next
 // in the recommended order, dim, so the picture shows what's done and what's
 // left at a glance. TMDB's image CDN allows reading its posters into a
 // canvas (it sends Access-Control-Allow-Origin: *).
@@ -58,7 +58,7 @@ export async function progressImage(
   progress: Progress,
   t: Messages,
   site: string,
-  // Watched works, newest first, then the next ones to watch.
+  // Watched works, in the recommended order, then the next ones to watch.
   wall: { watched: WorkNode[]; next: WorkNode[] },
   // Characters met and places visited in them.
   met: { characters: number; places: number },

@@ -11,8 +11,8 @@ import type { EarthId } from "@/data/works";
 
 // Icons are placed by their centre, on an even triangular grid: each this
 // far from its neighbours every way, wide enough for their names below.
-export const ICON = 44;
-export const SPACING = 76;
+export const ICON = 55;
+export const SPACING = 95;
 // How far inside its circle an icon's centre must sit: its radius and a
 // band along the rim, which carries the MCU's team names.
 const INSIDE = ICON / 2 + 20;
