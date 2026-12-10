@@ -26,6 +26,7 @@ import { useWatched } from "@/lib/watched";
 import { ShareProgress } from "./card-buttons";
 import { RouteRows } from "./home/lists";
 import { FOCUS, ITEM } from "./home/shared";
+import { toneOf } from "./icon-tones";
 import { Logo } from "./logo";
 import { Portrait } from "./portrait";
 import { Poster } from "./poster";
@@ -343,7 +344,7 @@ function Heading({
       id={id}
       className="mb-3 flex items-center gap-2 border-b border-tint/10 pb-2 font-mono text-xs text-marquee"
     >
-      <Icon className="size-3.5" aria-hidden />
+      <Icon className="size-3.5" style={toneOf(Icon)} aria-hidden />
       {children}
     </h2>
   );

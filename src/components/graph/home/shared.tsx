@@ -1,11 +1,12 @@
-// Pieces every part of the home dashboard shares: its widget, the list
-// that shows whole rows only, the focus ring and the fade it enters with.
-
 import { ArrowRight, ChevronRight, Play, type LucideIcon } from "lucide-react";
 import * as m from "motion/react-m";
 
 import type { Tally } from "@/lib/progress";
 import { cn } from "@/lib/utils";
+
+// Pieces every part of the home dashboard shares: its widget, the list
+// that shows whole rows only, the focus ring and the fade it enters with.
+import { toneOf } from "../icon-tones";
 
 export const FOCUS = "focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none";
 
@@ -49,7 +50,11 @@ export function Widget({
       )}
     >
       <header className="flex items-center gap-2 border-b border-marquee/15 pb-1.5">
-        <Icon className="size-3.5 text-marquee drop-shadow-[0_0_4px_currentColor]" aria-hidden />
+        <Icon
+          className="size-3.5 text-marquee drop-shadow-[0_0_4px_currentColor]"
+          style={toneOf(Icon)}
+          aria-hidden
+        />
         <h2 className="min-w-0 flex-1 truncate font-mono text-xs text-marquee">{title}</h2>
         {actions.map((action) => (
           <button

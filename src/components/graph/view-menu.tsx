@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 
 import { BarTip, SIDEBAR_ROW, type TipSide } from "./fab";
 import { FilterDot, FilterSection, PILL_CLASS, SectionLabel, Segmented } from "./filter-controls";
+import { toneOf } from "./icon-tones";
 import {
   picksWorks,
   ARTS,
@@ -152,7 +153,7 @@ export function PageList({
               : cn(PILL_CLASS, "min-h-10 justify-start gap-2.5 rounded-item px-3 text-sm")
           }
         >
-          <Icon className="size-4" />
+          <Icon className="size-4" style={toneOf(Icon)} />
           {t[label]}
         </Toggle>
       ))}

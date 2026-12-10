@@ -14,6 +14,7 @@ import { ICON_BUTTON } from "./card-buttons";
 import { Segmented } from "./filter-controls";
 import { Globe, middleOf, type GlobeView } from "./globe";
 import { Hint } from "./hint";
+import { toneOf } from "./icon-tones";
 import { Logo } from "./logo";
 import { Poster } from "./poster";
 import { rightRoom, SIDE_ROW, SideCount, SideList } from "./side-list";
@@ -211,7 +212,7 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
           side="right"
           wider={wider}
           label={t.placesIndex}
-          icon={<MapPin className="size-3.5 text-marquee" aria-hidden />}
+          icon={<MapPin className="size-3.5" style={toneOf(MapPin)} aria-hidden />}
           listLabel={t.placesIndex}
           listRef={placesList}
         >
