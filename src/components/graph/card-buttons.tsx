@@ -1,4 +1,4 @@
-import { Check, Copy, Download, Eye, Image as ImageIcon, Link, Share } from "lucide-react";
+import { Check, Copy, Download, Image as ImageIcon, Link, Share } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -13,6 +13,8 @@ import { visitedPlaces, type Progress } from "@/lib/progress";
 import { progressImage } from "@/lib/progress-image";
 import { cn } from "@/lib/utils";
 import { setWatched, toggleWatched, useWatched } from "@/lib/watched";
+
+import { WatchedMark } from "./watched-mark";
 
 // A post on X with the text, the link and the hashtags filled in.
 export function xPostUrl(text: string, url: string, hashtags: string): string {
@@ -270,19 +272,29 @@ export function WatchedToggle({ work, labeled = false }: { work: WorkNode; label
       aria-pressed={watched}
       aria-label={t.markWatched(titleOf(work))}
       title={t.watched}
+      // A status, as in an issue tracker: an empty dashed circle, or the
+      // watched check, named beside it where there's room.
       className={cn(
-        "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full border border-tint/15 bg-tint/5 text-muted-foreground transition-colors hover:border-tint/25 hover:bg-tint/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-pressed:border-marquee aria-pressed:bg-marquee aria-pressed:text-background",
-        // Named where there's room; on a computer's narrow card, the eye
-        // alone beside the named tabs.
-        labeled ? "pr-3 pl-2.5 text-sm lg:w-8 lg:px-0" : "w-8",
+        "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-md border border-tint/12 text-[0.8125rem] text-muted-foreground transition-colors hover:border-tint/25 hover:bg-tint/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-pressed:text-foreground",
+        labeled ? "pr-2.5 pl-2" : "w-7",
       )}
     >
-      <Eye className="size-4" strokeWidth={watched ? 2.5 : 2} aria-hidden />
-      {labeled && (
-        <span aria-hidden className="lg:hidden">
-          {t.watched}
-        </span>
+      {watched ? (
+        <WatchedMark />
+      ) : (
+        <svg aria-hidden viewBox="0 0 14 14" className="size-3.5 shrink-0">
+          <circle
+            cx="7"
+            cy="7"
+            r="6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeDasharray="2.4 2.1"
+          />
+        </svg>
       )}
+      {labeled && <span aria-hidden>{t.watched}</span>}
     </button>
   );
 }
