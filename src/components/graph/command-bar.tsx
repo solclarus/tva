@@ -34,6 +34,8 @@ interface Props {
   onVisibleGroupsChange: (visible: Set<string>) => void;
   onPhasesChange: (phases: ReadonlySet<number>) => void;
   onGroupByChange: (by: GroupBy) => void;
+  selecting: boolean;
+  onSelectingChange: (on: boolean) => void;
 }
 
 export function CommandBar({
@@ -52,6 +54,8 @@ export function CommandBar({
   onVisibleGroupsChange,
   onPhasesChange,
   onGroupByChange,
+  selecting,
+  onSelectingChange,
 }: Props) {
   const { t } = useI18n();
   const [aboutOpen, setAboutOpen] = useOverlay("about");
@@ -81,6 +85,8 @@ export function CommandBar({
     onVisibleChange: onVisibleGroupsChange,
     onPhasesChange,
     onGroupByChange,
+    selecting,
+    onSelectingChange,
     side: wide ? ("left" as const) : ("top" as const),
     tip,
   };
@@ -128,6 +134,8 @@ export function CommandBar({
       onVisibleChange: onVisibleGroupsChange,
       onPhasesChange,
       onGroupByChange,
+      selecting,
+      onSelectingChange,
     };
     return (
       <div

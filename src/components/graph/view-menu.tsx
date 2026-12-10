@@ -1,5 +1,6 @@
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
+import { CheckCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -10,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { BarTip, type TipSide } from "./fab";
 import { FilterDot, FilterSection, PILL_CLASS, SectionLabel, Segmented } from "./filter-controls";
 import {
+  picksWorks,
   isFiltered,
   isWorksDisplay,
   layoutsFor,
@@ -36,6 +38,8 @@ export function ViewMenu({
   onVisibleChange,
   onPhasesChange,
   onGroupByChange,
+  selecting,
+  onSelectingChange,
   side,
   tip,
   part,
@@ -133,6 +137,24 @@ export function ViewMenu({
                     onGroupByChange={onGroupByChange}
                   />
                 </>
+              )}
+              {picksWorks(display) && (
+                // Picking several to mark at once, from the list or tiles.
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectingChange(!selecting);
+                    setOpen(false);
+                  }}
+                  aria-pressed={selecting}
+                  className={cn(
+                    PILL_CLASS,
+                    "justify-start rounded-item bg-tint/5 hover:bg-tint/10",
+                  )}
+                >
+                  <CheckCheck className="size-3.5" aria-hidden />
+                  {selecting ? t.selectStop : t.selectWorks}
+                </button>
               )}
             </>
           )}

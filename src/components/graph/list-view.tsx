@@ -1,4 +1,3 @@
-import { CheckCheck } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { FRANCHISE_META, isUpcoming, type Franchise, type WorkNode } from "@/data/works";
@@ -8,7 +7,7 @@ import { listPhaseOf, listSections, runKey, type ListSection } from "@/lib/graph
 import { WORK_BY_ID, type WorkGraph } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { setWatched } from "@/lib/watched";
+import { setWatched, useWatched } from "@/lib/watched";
 
 import { SelectionBar } from "./selection-bar";
 import { WorkRow, WorkTile } from "./work-row";
@@ -22,7 +21,10 @@ interface Props {
   activeSet: Set<string> | null;
   onSelect: (id: string) => void;
   cardShown: boolean;
-  startSelecting?: boolean;
+  // Picking several works to mark at once, started from the bar's view
+  // controls or a long press, and held above so the bar shows it.
+  selecting: boolean;
+  onSelectingChange: (on: boolean) => void;
   // The works as tiles, posters large in a grid, rather than rows.
   tiles?: boolean;
 }
@@ -35,7 +37,8 @@ export function ListView({
   activeSet,
   onSelect,
   cardShown,
-  startSelecting = false,
+  selecting,
+  onSelectingChange,
   tiles = false,
 }: Props) {
   const { t, franchiseLabel, groupLabel } = useI18n();
@@ -55,14 +58,19 @@ export function ListView({
 
   // Picking several works to mark at once. While on, a tap checks a row
   // instead of opening it, and shift-click checks the run since the last.
-  const [selecting, setSelecting] = useState(startSelecting);
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [anchor, setAnchor] = useState<string | null>(null);
-  const stopSelecting = () => {
-    setSelecting(false);
-    setPicked(new Set());
-    setAnchor(null);
-  };
+  const setSelecting = onSelectingChange;
+  const stopSelecting = () => setSelecting(false);
+  // Leaving, however it's left, forgets what was picked.
+  const [wasSelecting, setWasSelecting] = useState(selecting);
+  if (wasSelecting !== selecting) {
+    setWasSelecting(selecting);
+    if (!selecting) {
+      setPicked(new Set());
+      setAnchor(null);
+    }
+  }
   const pick = (id: string, event: React.MouseEvent) => {
     const next = new Set(picked);
     const on = !picked.has(id);
@@ -130,9 +138,13 @@ export function ListView({
   useEffect(() => endPress, []);
 
   const markPicked = (on: boolean) => {
+    // The picked stay picked, so the bar's mark, now flipped, undoes it.
     setWatched([...picked], on);
-    setPicked(new Set());
   };
+  // The bar's one mark undoes what the picked already are: all watched,
+  // it unmarks them; otherwise it marks them.
+  const watched = useWatched();
+  const allWatched = picked.size > 0 && [...picked].every((id) => watched.has(id));
 
   // Escape leaves selecting before anything else hears it.
   useEffect(() => {
@@ -170,19 +182,20 @@ export function ListView({
       )}
     >
       <div className="@container mx-auto flex w-full max-w-7xl flex-col gap-6">
-        <div className="-mb-3 flex justify-end px-1">
-          <button
-            type="button"
-            onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
-            aria-pressed={selecting}
-            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-tint/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-pressed:bg-tint/10 aria-pressed:text-foreground"
-          >
-            <CheckCheck className="size-3.5" aria-hidden />
-            {selecting ? t.selectDone : t.select}
-          </button>
-        </div>
         {sections.map((section) => (
-          <section key={section.kind === "group" ? section.key : section.decade}>
+          <section
+            key={section.kind === "group" ? section.key : section.decade}
+            // Picking: a section picked whole is framed, and so, dashed, is
+            // the one its Select all would take.
+            className={cn(
+              "rounded-surface outline-offset-2 transition-[outline-color,background-color] duration-200 sm:outline-offset-8",
+              selecting &&
+                "has-[[data-select-all]:hover]:outline-2 has-[[data-select-all]:hover]:outline-marquee/50 has-[[data-select-all]:hover]:outline-dashed",
+              selecting &&
+                wholePicked(section.works, picked) &&
+                "bg-marquee/5 outline-2 outline-marquee/70 outline-solid",
+            )}
+          >
             <div className="mb-2 flex items-center justify-between gap-2 px-2">
               <h2 className="flex items-baseline gap-2 text-xs font-medium text-muted-foreground">
                 {section.kind === "group" && (
@@ -261,16 +274,24 @@ export function ListView({
           </section>
         ))}
       </div>
+      {/* Picking lights the screen's edges, so the mode can't be missed. */}
+      {selecting && <div aria-hidden className="select-glow" />}
       {selecting && (
         <SelectionBar
           count={picked.size}
-          onMark={() => markPicked(true)}
-          onUnmark={() => markPicked(false)}
+          allWatched={allWatched}
+          onToggle={() => markPicked(!allWatched)}
           onDone={stopSelecting}
         />
       )}
     </main>
   );
+}
+
+// Whether every work that can be picked in a section is.
+function wholePicked(works: WorkNode[], picked: ReadonlySet<string>): boolean {
+  const ids = works.filter((w) => !isUpcoming(w)).map((w) => w.id);
+  return ids.length > 0 && ids.every((id) => picked.has(id));
 }
 
 function SelectAll({
@@ -287,7 +308,7 @@ function SelectAll({
   const { t } = useI18n();
   const ids = works.filter((w) => !isUpcoming(w)).map((w) => w.id);
   if (ids.length === 0) return null;
-  const all = ids.every((id) => picked.has(id));
+  const all = wholePicked(works, picked);
   const text = all ? t.deselectAll : t.selectAll;
   return (
     <button
@@ -301,6 +322,7 @@ function SelectAll({
         onChange(next);
       }}
       aria-label={`${text}: ${label}`}
+      data-select-all
       className="shrink-0 rounded-full px-2 py-0.5 text-xs whitespace-nowrap text-muted-foreground transition-colors hover:bg-tint/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
     >
       {text}

@@ -1,4 +1,4 @@
-import { ListFilter } from "lucide-react";
+import { CheckCheck, ListFilter } from "lucide-react";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useI18n } from "@/lib/i18n";
@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { BarTip } from "./fab";
 import { FilterDot, FilterSection, PILL_CLASS, Segmented } from "./filter-controls";
 import {
+  picksWorks,
   isFiltered,
   isWorksDisplay,
   CHARACTER_LAYOUTS,
@@ -37,6 +38,8 @@ export function ViewToolbar({
   onVisibleChange,
   onPhasesChange,
   onGroupByChange,
+  selecting,
+  onSelectingChange,
 }: ViewControlsProps & { part: "pages" | "format" }) {
   const { t } = useI18n();
   const view = viewOf(display);
@@ -117,6 +120,24 @@ export function ViewToolbar({
               </PopoverContent>
             </Popover>
           </BarTip>
+          {picksWorks(display) && (
+            // Picking several to mark at once, from the list or tiles.
+            <BarTip label={selecting ? t.selectStop : t.selectWorks} side="bottom">
+              <button
+                type="button"
+                onClick={() => onSelectingChange(!selecting)}
+                aria-pressed={selecting}
+                aria-label={t.selectWorks}
+                className={cn(
+                  PILL_CLASS,
+                  "bg-black/30 hover:bg-black/40",
+                  selecting && "bg-marquee/20 text-foreground",
+                )}
+              >
+                <CheckCheck className="size-3.5" />
+              </button>
+            </BarTip>
+          )}
         </>
       )}
     </div>
