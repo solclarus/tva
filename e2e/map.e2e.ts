@@ -235,9 +235,7 @@ test("the map can show title logos on wide tiles, remembered on reload", async (
     node.evaluate((el) => [(el as HTMLElement).offsetWidth, (el as HTMLElement).offsetHeight]);
   expect(await size()).toEqual([80, 120]);
 
-  // A setting, set once: in the menu's Settings.
-  await page.getByRole("button", { name: /^Menu( \(filtered\))?$/ }).click();
-  await page.getByRole("button", { name: "Settings" }).click();
+  // Among the screen's own controls, at the top right; remembered.
   await page.getByRole("button", { name: "Titles", exact: true }).click();
   await expect.poll(size).toEqual([128, 72]);
   await expect(node.locator("img")).toHaveAttribute("src", /image\.tmdb\.org\/t\/p\/w300\//);

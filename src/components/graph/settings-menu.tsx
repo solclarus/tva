@@ -13,7 +13,6 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { LOCALE_NAMES, LOCALES, useI18n, type Locale } from "@/lib/i18n";
-import { useNodeArt } from "@/lib/node-art";
 import { useOverlay } from "@/lib/overlay";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +20,7 @@ import { BarTip, type TipSide } from "./fab";
 import { Section, SectionLabel, Segmented } from "./filter-controls";
 import { EDGE_LEGEND, LineSample } from "./map-legend";
 import { RouteList } from "./progress-card";
-import { ARTS, VIEWS } from "./views";
+import { VIEWS } from "./views";
 
 interface Props {
   onAbout: () => void;
@@ -37,7 +36,6 @@ type Page = "menu" | "help" | "settings";
 
 export function SettingsMenu({ onAbout, onProgressOpen, onRouteOpen, side, tip }: Props) {
   const { t, locale, setLocale } = useI18n();
-  const [art, setArt] = useNodeArt();
   const [open, setOpen] = useOverlay("menu");
   const [page, setPage] = useState<Page>("menu");
   return (
@@ -163,14 +161,6 @@ export function SettingsMenu({ onAbout, onProgressOpen, onRouteOpen, side, tip }
                     label: LOCALE_NAMES[option],
                     lang: option,
                   }))}
-                />
-                {/* How works are drawn on the map and in lists: set once,
-                  so it lives here rather than among the view's controls. */}
-                <Segmented
-                  label={t.nodeArt}
-                  value={art}
-                  onChange={setArt}
-                  options={ARTS.map((a) => ({ ...a, label: t[a.label] }))}
                 />
               </Section>
             </>

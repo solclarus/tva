@@ -16,7 +16,7 @@ import { BarTip, FabBar, type TipSide } from "./fab";
 import { SettingsMenu } from "./settings-menu";
 import { ViewMenu } from "./view-menu";
 import { ViewToolbar } from "./view-toolbar";
-import { layoutsFor, viewOf, type DisplayTarget } from "./views";
+import { layoutsFor, showsArt, viewOf, type DisplayTarget } from "./views";
 
 interface Props {
   selectedId: string | null;
@@ -94,7 +94,7 @@ export function CommandBar({
   // second only where there's something to lay out.
   const pages = <ViewMenu {...viewProps} part="pages" />;
   const format = <ViewMenu {...viewProps} part="format" />;
-  const formatShown = layoutsFor(viewOf(display)).length > 0;
+  const formatShown = layoutsFor(viewOf(display)).length > 0 || showsArt(viewOf(display));
   const menu = (
     <SettingsMenu
       onAbout={() => setAboutOpen(true)}
