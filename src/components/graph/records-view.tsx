@@ -340,10 +340,7 @@ function Heading({
   children: React.ReactNode;
 }) {
   return (
-    <h2
-      id={id}
-      className="mb-3 flex items-center gap-2 border-b border-tint/10 pb-2 font-mono text-xs text-marquee"
-    >
+    <h2 id={id} className="mb-3 flex items-center gap-2 font-mono text-xs text-marquee">
       <Icon className="size-3.5" style={toneOf(Icon)} aria-hidden />
       {children}
     </h2>

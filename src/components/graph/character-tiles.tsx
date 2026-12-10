@@ -51,7 +51,7 @@ export function CharacterTiles({
                 : { flexGrow: people.length, flexBasis: `${people.length * 6.25}rem` }
             }
           >
-            <h2 className="mb-3 flex flex-col gap-0.5 border-b border-tint/10 pb-2 text-xs">
+            <h2 className="mb-3 flex flex-col gap-0.5 text-xs">
               <span className="flex items-center gap-2">
                 <span
                   aria-hidden
