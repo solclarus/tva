@@ -1,3 +1,4 @@
+import { Layers, Library } from "lucide-react";
 import { useMemo } from "react";
 
 import { FRANCHISE_META, isUpcoming, WORKS, type WorkNode } from "@/data/works";
@@ -5,6 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import type { Progress, Tally } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 
+import { toneOf } from "../icon-tones";
 import { share } from "./shared";
 
 export function Gauge({ works, minutes }: { works: Tally; minutes: Tally }) {
@@ -80,7 +82,10 @@ export function PhaseBars({ phases }: { phases: Progress["phases"] }) {
   const { t } = useI18n();
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-[0.6875rem] text-muted-foreground">{t.byPhase}</p>
+      <p className="flex items-center gap-1.5 text-[0.6875rem] text-muted-foreground">
+        <Layers className="size-3 shrink-0" style={toneOf(Layers)} aria-hidden />
+        {t.byPhase}
+      </p>
       <ol className="grid grid-cols-3 gap-x-1.5 gap-y-2">
         {phases.map((p) => (
           <li key={p.phase} aria-label={`${t.phase(p.phase)}: ${t.worksOf(p.watched, p.total)}`}>
@@ -112,7 +117,10 @@ export function FranchiseBars({ franchises }: { franchises: Progress["franchises
   const { t, franchiseLabel } = useI18n();
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-[0.6875rem] text-muted-foreground">{t.byFranchise}</p>
+      <p className="flex items-center gap-1.5 text-[0.6875rem] text-muted-foreground">
+        <Library className="size-3 shrink-0" style={toneOf(Library)} aria-hidden />
+        {t.byFranchise}
+      </p>
       <ul className="grid grid-cols-2 gap-x-3 gap-y-1.5">
         {franchises.map((f) => (
           <li
