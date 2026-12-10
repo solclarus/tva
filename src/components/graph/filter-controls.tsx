@@ -54,7 +54,7 @@ export function Segmented<T extends string>({
       // Pressing the current choice again would leave none; ignore it.
       onValueChange={(next: T[]) => next[0] && onChange(next[0])}
       className={cn(
-        "gap-0.5 rounded-full bg-black/30 p-0.5",
+        "gap-0.5 rounded-full bg-well p-0.5",
         inline ? "flex" : "grid auto-cols-fr grid-flow-col",
       )}
     >
@@ -108,7 +108,7 @@ export function MediaToggles({
         onValueChange={(next: Medium[]) => {
           if (next.length > 0) onChange(MEDIA.filter((medium) => next.includes(medium)));
         }}
-        className="grid auto-cols-fr grid-flow-col gap-0.5 rounded-full bg-black/30 p-0.5"
+        className="grid auto-cols-fr grid-flow-col gap-0.5 rounded-full bg-well p-0.5"
       >
         {MEDIA.map((medium) => {
           const { label, icon: Icon } = MEDIUM_META[medium];

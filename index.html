@@ -8,8 +8,25 @@
       name="description"
       content="For all titles. Always. TVA (Timeline Viewing Assistant) is an unofficial, fan-made Marvel watch-order map: how the MCU, the Netflix Defenders Saga, Fox X-Men, Sony's Spider-Man films and more connect. Pick a work to see what to watch first."
     />
-    <!-- The page's --background (globals.css): the app is dark only. -->
+    <!-- The page's --background (globals.css), dark unless light is picked. -->
     <meta name="theme-color" content="#060d17" />
+    <!-- The theme before first paint: the viewer's pick, else the system's.
+         Mirrors src/lib/theme.ts. -->
+    <script>
+      (function () {
+        var theme = null;
+        try {
+          theme = localStorage.getItem("marvel-timeline:theme");
+        } catch (e) {}
+        var light =
+          theme === "light" ||
+          (theme !== "dark" && matchMedia("(prefers-color-scheme: light)").matches);
+        if (light) {
+          document.documentElement.classList.add("light");
+          document.querySelector('meta[name="theme-color"]').content = "#dfe6ec";
+        }
+      })();
+    </script>
     <style>
       /* The boot screen below, in the hologram's colors: a timeline drawn
          across, its works lighting up in order, branches budding off it and
@@ -53,6 +70,32 @@
       #boot.done {
         opacity: 0;
         pointer-events: none;
+      }
+      /* Light: the same drawing in ink on the pale blueprint. */
+      html.light #boot {
+        background:
+          radial-gradient(ellipse 60% 45% at 50% 45%, rgba(10, 140, 190, 0.1), transparent 70%),
+          #dfe6ec;
+        color: #0a86b8;
+      }
+      html.light #boot.ready .status {
+        color: #0a86b8;
+      }
+      html.light .tva-loader svg {
+        filter: drop-shadow(0 0 5px rgba(10, 140, 190, 0.35));
+      }
+      html.light .tva-loader .name {
+        text-shadow: 0 0 10px rgba(10, 140, 190, 0.3);
+      }
+      html.light .tva-loader .sub {
+        color: rgba(10, 110, 150, 0.6);
+      }
+      html.light .tva-loader .status {
+        color: rgba(20, 40, 60, 0.55);
+      }
+      /* The works' dots are hollowed in the ground's color. */
+      html.light .tva-loader g[fill] {
+        fill: #dfe6ec;
       }
       .tva-loader svg {
         width: min(360px, 80vw);

@@ -9,6 +9,8 @@
   --color-canvas: var(--canvas);
   --color-tint: var(--tint);
   --color-nub: var(--nub);
+  --color-well: var(--well);
+  --color-shade: var(--shade);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
@@ -95,6 +97,64 @@
   --input: oklch(0.85 0.1 215 / 18%);
   --ring: #5cd6ff;
   --radius: 0.625rem;
+  /* The icons' colors (icon-tones.ts), each kind of thing one. */
+  --tone-sky: #62c1ff;
+  --tone-rose: #ff7d97;
+  --tone-teal: #4fe0c4;
+  --tone-amber: #ffbe5c;
+  --tone-violet: #a99bff;
+  --tone-green: #6fe39a;
+  --tone-blue: #7aa8ff;
+  --tone-glow: 50%;
+  /* The sunken ground of a set of choices, and the shade over a view
+     behind a card. */
+  --well: rgb(0 0 0 / 30%);
+  --shade: rgb(0 0 0 / 30%);
+}
+
+/* Light: the same hologram drawn on a pale blueprint. The light turns to a
+   deeper cyan ink so it reads on paper; the washes and hairlines turn to
+   navy; the glass to frosted white. */
+:root.light {
+  color-scheme: light;
+  --marquee: #066790;
+  --ember: #e0700e;
+  --canvas: oklch(0.905 0.016 232);
+  --tint: oklch(0.32 0.05 245);
+  --nub: oklch(0.55 0.07 230);
+  --grid: oklch(0.45 0.09 230 / 5%);
+  --phase-fill: rgba(10, 140, 192, 0.05);
+  --phase-border: rgba(10, 140, 192, 0.45);
+  --decade-border-l: 55%;
+  --background: oklch(0.915 0.014 232);
+  --foreground: oklch(0.22 0.04 250);
+  --card: oklch(0.95 0.01 232);
+  --card-foreground: oklch(0.24 0.04 250);
+  --popover: oklch(0.95 0.01 232);
+  --popover-foreground: oklch(0.24 0.04 250);
+  --primary: oklch(0.55 0.13 225);
+  --primary-foreground: oklch(0.97 0.008 232);
+  --secondary: oklch(0.87 0.018 232);
+  --secondary-foreground: oklch(0.24 0.04 250);
+  --muted: oklch(0.87 0.018 232);
+  --muted-foreground: oklch(0.42 0.035 245);
+  --accent: oklch(0.87 0.018 232);
+  --accent-foreground: oklch(0.24 0.04 250);
+  --border: oklch(0.4 0.08 235 / 16%);
+  --input: oklch(0.4 0.08 235 / 22%);
+  --ring: #066790;
+  --glass-shade: 0.12;
+  --scan: oklch(0.4 0.08 235 / 2.5%);
+  --tone-sky: #1a8fd6;
+  --tone-rose: #e0456a;
+  --tone-teal: #0f9e86;
+  --tone-amber: #d88412;
+  --tone-violet: #6f5ce0;
+  --tone-green: #1f9e55;
+  --tone-blue: #3f6fe0;
+  --tone-glow: 25%;
+  --well: oklch(0.4 0.08 235 / 9%);
+  --shade: oklch(0.3 0.06 245 / 14%);
 }
 
 /* A floating surface as a pane of the hologram: a tinted glass, a hairline
@@ -106,7 +166,7 @@
   box-shadow:
     inset 0 1px 0 color-mix(in oklab, var(--marquee) 12%, transparent),
     0 0 22px -8px color-mix(in oklab, var(--marquee) 45%, transparent),
-    0 18px 40px -16px rgb(0 0 0 / 0.35);
+    0 18px 40px -16px rgb(0 0 0 / var(--glass-shade, 0.35));
 }
 /* The grounds under the map, the list and the views: a fine grid of the
    light, brighter toward the middle, as on the hologram's projector. */
@@ -147,7 +207,7 @@
     background: repeating-linear-gradient(
       to bottom,
       transparent 0 2px,
-      oklch(0.85 0.1 215 / 2.2%) 2px 3px
+      var(--scan, oklch(0.85 0.1 215 / 2.2%)) 2px 3px
     );
   }
   ::selection {

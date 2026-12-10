@@ -368,7 +368,14 @@ export function SpaceMap({
       onPointerUp={() => (drag.current = null)}
       onPointerCancel={() => (drag.current = null)}
     >
-      <canvas ref={canvasRef} aria-hidden style={{ width: size, height: size }} />
+      {/* Drawn in light, which adds up to a glow on the dark; on the light
+          theme's pale ground the same picture is turned to ink. */}
+      <canvas
+        ref={canvasRef}
+        aria-hidden
+        style={{ width: size, height: size }}
+        className="in-[.light]:hue-rotate-180 in-[.light]:invert"
+      />
       <div ref={labelsRef} className="pointer-events-none absolute inset-0">
         {SPACE.map((world) => {
           const on = marked.has(world.key) || world.key === picked;

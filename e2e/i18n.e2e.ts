@@ -31,3 +31,16 @@ test.describe("with a Japanese browser", () => {
     await expect(page.locator("[data-slot=detail-title]").first()).toHaveText("LOGAN／ローガン");
   });
 });
+
+test("the theme follows the system until picked in Settings, then stays", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("./en/settings");
+  const html = page.locator("html");
+  await expect(html).not.toHaveClass(/light/);
+  await page.getByRole("button", { name: "Light", exact: true }).click();
+  await expect(html).toHaveClass(/light/);
+  await page.reload();
+  await expect(html).toHaveClass(/light/);
+  await page.getByRole("button", { name: "Dark", exact: true }).click();
+  await expect(html).not.toHaveClass(/light/);
+});
