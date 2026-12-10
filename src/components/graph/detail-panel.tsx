@@ -2,7 +2,6 @@ import {
   CalendarDays,
   ChevronDown,
   ChevronLeft,
-  ChevronRight,
   ChevronUp,
   Clock,
   Earth,
@@ -383,14 +382,14 @@ function WorkHeader({
       animate="shown"
       className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 sm:gap-x-5"
     >
-      <span className="relative z-10 row-span-1 block h-24 w-16 shrink-0 overflow-hidden rounded-thumb bg-muted shadow-lg ring-1 shadow-black/50 ring-tint/15 sm:row-span-2 sm:h-40 sm:w-[6.7rem]">
+      <span className="relative z-10 row-span-1 block h-24 w-16 shrink-0 overflow-hidden rounded-thumb bg-muted shadow-lg ring-1 shadow-black/50 ring-tint/15 sm:row-span-2 sm:h-44 sm:w-[7.35rem]">
         <Poster key={work.id} work={work} loading="eager" />
       </span>
-      <span className="flex min-w-0 flex-col gap-2 self-center sm:self-start sm:pt-1">
+      <span className="flex min-w-0 flex-col gap-2 self-center sm:self-start">
         <m.span variants={ITEM} className="block">
           <span
             data-slot="detail-title"
-            className="block pr-24 text-base/snug font-semibold text-balance sm:text-xl/snug"
+            className="block pr-24 text-base/snug font-semibold tracking-tight text-balance sm:text-lg/snug"
           >
             {titleOf(work)}
           </span>
@@ -401,12 +400,8 @@ function WorkHeader({
           )}
         </m.span>
       </span>
-      <m.dl
-        variants={ITEM}
-        className={cn(
-          "col-span-2 grid grid-cols-2 gap-x-5 gap-y-3.5 rounded-item bg-tint/4 px-3.5 py-3 sm:col-span-1 sm:col-start-2 sm:grid-cols-3 sm:gap-x-8 sm:gap-y-4 sm:bg-transparent sm:p-0 sm:pt-1",
-        )}
-      >
+      {/* What it is, as a list of properties: a name and its value a row. */}
+      <m.dl variants={ITEM} className="col-span-2 flex flex-col sm:col-span-1 sm:col-start-2">
         <Fact icon={Shapes} label={t.factMedium}>
           <MediumIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           {t[MEDIUM_META[mediumOf(work)].label]}
@@ -436,10 +431,12 @@ function WorkHeader({
           </span>
         </Fact>
         <Fact icon={CalendarDays} label={upcoming ? t.factComing : t.factReleased}>
-          <span className={cn("flex flex-col tabular-nums", upcoming && "text-marquee")}>
+          <span
+            className={cn("flex items-baseline gap-2 tabular-nums", upcoming && "text-marquee")}
+          >
             {formatRelease(work, locale)}
             {days !== null && days >= 0 && (
-              <span className="text-xs whitespace-nowrap">
+              <span className="text-xs whitespace-nowrap text-muted-foreground">
                 {days === 0 ? t.outToday : t.inDays(days)}
               </span>
             )}
@@ -457,7 +454,7 @@ function WorkHeader({
       </m.dl>
       <m.div
         variants={ITEM}
-        className="col-span-2 flex items-center justify-between gap-3 border-t border-tint/10 pt-3"
+        className="col-span-2 flex items-center justify-between gap-3 border-t border-tint/8 pt-2.5"
       >
         <WorkTabs work={work} before={before} panel={panel} onTogglePanel={onTogglePanel} labeled />
         <WatchedToggle work={work} labeled />
@@ -496,25 +493,15 @@ function WorkTabs({
           title={`${t.watchFirst} · ${t.watchFirstCount(before)}`}
           className={TAB}
         >
-          <ListOrdered className="size-4 text-marquee" aria-hidden />
+          <ListOrdered className="size-3.5" aria-hidden />
           {/* One run of text, "Watch first 21", as its name begins. */}
-          <span>
-            {labeled && `${t.tabWatchFirst} `}
-            <span className="tabular-nums">{before}</span>
-          </span>
-          <ChevronDown
-            className={cn(
-              "size-4 text-muted-foreground transition-transform duration-300",
-              open && "rotate-180",
-              // A phone's card fits the named tabs and the eye only without it.
-              labeled && "max-sm:hidden",
-            )}
-            aria-hidden
-          />
+          {/* "Watch first 5" as one run of text, as its name begins. */}
+          {labeled && `${t.tabWatchFirst} `}
+          <span className={TAB_COUNT}>{before}</span>
         </button>
       ) : (
-        <span className="inline-flex h-8 items-center gap-1.5 text-xs text-muted-foreground">
-          <ListOrdered className="size-4" aria-hidden />
+        <span className="inline-flex h-7 items-center gap-1.5 px-2 text-[0.8125rem] text-muted-foreground">
+          <ListOrdered className="size-3.5" aria-hidden />
           {t.startHere}
         </span>
       )}
@@ -527,20 +514,10 @@ function WorkTabs({
           title={`${t.characters} · ${castCount}`}
           className={TAB}
         >
-          <Users className="size-4 text-marquee" aria-hidden />
+          <Users className="size-3.5" aria-hidden />
           {/* One run of text, "Watch first 21", as its name begins. */}
-          <span>
-            {labeled && `${t.tabCast} `}
-            <span className="tabular-nums">{castCount}</span>
-          </span>
-          <ChevronDown
-            className={cn(
-              "size-4 text-muted-foreground transition-transform duration-300",
-              panel === "cast" && "rotate-180",
-              labeled && "max-sm:hidden",
-            )}
-            aria-hidden
-          />
+          {labeled && `${t.tabCast} `}
+          <span className={TAB_COUNT}>{castCount}</span>
         </button>
       )}
     </span>
@@ -638,12 +615,12 @@ function Fact({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5">
-      <dt className="flex items-center gap-1 text-xs text-muted-foreground">
-        <Icon className="size-3.5" aria-hidden />
+    <div className="grid min-h-7 grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-2 text-[0.8125rem]">
+      <dt className="flex items-center gap-2 whitespace-nowrap text-muted-foreground">
+        <Icon className="size-3.5 shrink-0" aria-hidden />
         {label}
       </dt>
-      <dd className="flex min-w-0 items-center gap-1.5 text-sm">{children}</dd>
+      <dd className="flex min-w-0 items-center gap-1.5">{children}</dd>
     </div>
   );
 }
@@ -670,7 +647,7 @@ function EarthHeader({ earth, count }: { earth: EarthId; count: number }) {
         <m.span
           variants={ITEM}
           data-slot="detail-title"
-          className="block text-base/snug font-semibold text-balance sm:text-xl/snug"
+          className="block text-base/snug font-semibold tracking-tight text-balance sm:text-lg/snug"
         >
           {about ?? earthLabel(earth)}
         </m.span>
@@ -708,7 +685,7 @@ function RouteHeader({ route }: { route: (typeof ROUTES)[number] }) {
         <m.span
           variants={ITEM}
           data-slot="detail-title"
-          className="block text-base/snug font-semibold text-balance sm:text-xl/snug"
+          className="block text-base/snug font-semibold tracking-tight text-balance sm:text-lg/snug"
         >
           {ja ? route.titleJa : route.title}
         </m.span>
@@ -730,8 +707,12 @@ interface CardItem {
   note?: string;
 }
 
+// A fold-out's tab: quiet text with its count in a small badge, lit only
+// while open.
 const TAB =
-  "group inline-flex h-8 items-center gap-1.5 rounded-full border border-tint/10 bg-tint/5 pr-2.5 pl-3 text-sm whitespace-nowrap text-foreground/85 transition-colors hover:border-tint/20 hover:bg-tint/10 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-expanded:border-marquee/40 aria-expanded:bg-marquee/10";
+  "group inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[0.8125rem] whitespace-nowrap text-muted-foreground transition-colors hover:bg-tint/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-expanded:bg-tint/10 aria-expanded:text-foreground";
+const TAB_COUNT =
+  "rounded-sm bg-tint/10 px-1 font-mono text-[0.6875rem]/4 tabular-nums text-foreground/80";
 
 function CastList({
   cast,
@@ -747,7 +728,7 @@ function CastList({
     <div className="flex min-h-0 flex-col pt-3">
       <ol
         aria-label={label}
-        className="flex max-h-[min(52dvh,26rem)] min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-2"
+        className="flex max-h-[min(52dvh,26rem)] min-h-0 flex-col gap-px overflow-y-auto overscroll-contain px-1 pb-1"
       >
         {cast.map(({ character, appearance }) => {
           const works = characterWorks(character.id).length;
@@ -756,14 +737,14 @@ function CastList({
               <button
                 type="button"
                 onClick={() => onPick(character.id)}
-                className="flex w-full items-center gap-3 rounded-item border border-transparent bg-tint/5 p-2 text-left transition-colors hover:bg-tint/9 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+                className="flex w-full items-center gap-2.5 rounded-md p-1.5 text-left transition-colors hover:bg-tint/7 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
               >
-                <Portrait character={character} className="size-10" />
+                <Portrait character={character} className="size-8" />
                 <span className="min-w-0 flex-1">
-                  <span className="line-clamp-2 text-sm/snug font-medium [word-break:auto-phrase]">
+                  <span className="line-clamp-1 text-[0.8125rem]/snug font-medium [word-break:auto-phrase]">
                     {locale === "ja" ? character.nameJa : character.name}
                   </span>
-                  <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+                  <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
                     {appearance === "cameo" && (
                       <span className="rounded-full border border-tint/15 px-1.5 text-[0.6875rem]/4">
                         {t.cameo}
@@ -779,7 +760,6 @@ function CastList({
                     <SideCount icon={Film} n={works} label={t.appearsIn(works)} className="ml-1" />
                   </span>
                 </span>
-                <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               </button>
             </li>
           );
@@ -806,7 +786,7 @@ function CharacterHeader({ character, count }: { character: Character; count: nu
         <m.span
           variants={ITEM}
           data-slot="detail-title"
-          className="block text-base/snug font-semibold text-balance [word-break:auto-phrase] sm:text-xl/snug"
+          className="block text-base/snug font-semibold tracking-tight text-balance [word-break:auto-phrase] sm:text-lg/snug"
         >
           {locale === "ja" ? character.nameJa : character.name}
         </m.span>
@@ -881,7 +861,7 @@ function CardList({
       )}
       <ol
         aria-label={label}
-        className="flex max-h-[min(52dvh,26rem)] min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-2"
+        className="flex max-h-[min(52dvh,26rem)] min-h-0 flex-col gap-px overflow-y-auto overscroll-contain px-1 pb-1"
       >
         {items.map(({ work, note }) => (
           <WorkRow

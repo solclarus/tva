@@ -58,6 +58,8 @@ export function WorkRow({
           selected
             ? "border-marquee/45 bg-marquee/8 shadow-[inset_2px_0_0_var(--marquee)]"
             : "border-transparent bg-tint/5 hover:bg-tint/9",
+          // In a card, a quiet row: no ground of its own, only on hover.
+          brief && !selected && "gap-2.5 bg-transparent px-1.5 py-1 hover:bg-tint/7",
           // Picking: what's unpicked steps back, what's picked lights up.
           check && !check.checked && "opacity-60",
           check?.checked && "border-marquee bg-marquee/15 shadow-[inset_3px_0_0_var(--marquee)]",
@@ -80,7 +82,13 @@ export function WorkRow({
         <span
           className={cn(
             "relative block shrink-0 overflow-hidden rounded-thumb bg-muted",
-            art === "logo" ? "h-12 w-20" : "h-18 w-12",
+            brief
+              ? art === "logo"
+                ? "h-8 w-14"
+                : "h-12 w-8"
+              : art === "logo"
+                ? "h-12 w-20"
+                : "h-18 w-12",
           )}
         >
           {art === "logo" ? (
@@ -93,7 +101,12 @@ export function WorkRow({
             line under it on one line each, cropped when long (the full
             title on hover). */}
         <span className="min-w-0 flex-1" title={titleOf(work)}>
-          <span className="block truncate text-sm/snug font-medium">
+          <span
+            className={cn(
+              "block truncate font-medium",
+              brief ? "text-[0.8125rem]/snug" : "text-sm/snug",
+            )}
+          >
             {titleOf(work)}
             {watched && <span className="sr-only">{t.watchedSuffix}</span>}
           </span>
