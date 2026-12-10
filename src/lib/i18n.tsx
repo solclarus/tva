@@ -619,8 +619,8 @@ const ja: Messages = {
     extra: "補足的な短編",
   },
   offMapRemoved: "以前は掲載",
-  aboutSupport: "サポート",
-  aboutSupportBody: "無料・広告なしで公開しています。サポートがデータ更新の励みになります。",
+  aboutSupport: "応援",
+  aboutSupportBody: "無料・広告なしで公開しています。応援がデータ更新の励みになります。",
   aboutRights: "権利表記",
   aboutRightsBody:
     "ファンによる非公式プロジェクトで、Marvel・Disney・Sony ほか権利者とは関係ありません。作品名・キャラクター・ロゴは各権利者の商標、ポスターの著作権は各スタジオに帰属し、TMDB 経由で表示しています。",
