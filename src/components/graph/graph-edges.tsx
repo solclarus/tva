@@ -128,6 +128,7 @@ export function GraphEdges({
 
   return (
     <svg
+      data-slot="graph-edges"
       className="absolute inset-0 size-full"
       viewBox={`0 0 ${canvas.width} ${canvas.height}`}
       aria-hidden
