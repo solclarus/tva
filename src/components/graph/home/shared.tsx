@@ -49,7 +49,7 @@ export function Widget({
         className,
       )}
     >
-      <header className="flex items-center gap-2 border-b border-marquee/15 pb-1.5">
+      <header className="flex items-center gap-2">
         <Icon
           className="size-3.5 text-marquee drop-shadow-[0_0_4px_currentColor]"
           style={toneOf(Icon)}

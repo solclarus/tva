@@ -176,11 +176,11 @@ export function CommandBar({
           />
         </div>
         {formatShown && (
-          <div className="mt-4 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain border-t border-tint/8 px-2.5 py-4">
+          <div className="mt-7 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-2.5 py-4">
             <FormatControls {...toolbarProps} inSidebar />
           </div>
         )}
-        <div className="mt-auto shrink-0 border-t border-tint/8 p-2.5">
+        <div className="mt-auto shrink-0 p-2.5 pt-4">
           <SettingsMenu current={display} onOpen={onDisplayChange} side="left" tip="bottom" row />
         </div>
         {about}

@@ -131,7 +131,7 @@ export function AboutPage() {
       </div>
       <p className="mt-10 text-[0.9375rem]/relaxed text-foreground">{t.aboutLead}</p>
 
-      <div className="mt-10 divide-y divide-tint/10 border-t border-tint/10">
+      <div className="mt-4">
         <Section icon={Database} title={t.aboutData}>
           <p>{t.aboutDataBody}</p>
           <div className="flex items-center gap-3 rounded-item bg-tint/5 p-3">
