@@ -33,7 +33,7 @@ export function MapLegend() {
   return (
     <ul
       aria-label={t.linesPage}
-      className="pointer-events-none fixed top-4 left-4 z-30 flex flex-col gap-1 rounded-2xl bg-background/70 px-3 py-2 text-xs text-muted-foreground backdrop-blur md:top-auto md:bottom-6 md:left-6 lg:bottom-4 lg:left-4"
+      className="pointer-events-none fixed top-4 left-4 z-30 flex flex-col gap-1 rounded-surface bg-background/70 px-3 py-2 text-xs text-muted-foreground backdrop-blur md:top-auto md:bottom-6 md:left-6 lg:bottom-4 lg:left-4"
     >
       {EDGE_LEGEND.map(({ style, label, detail }) => (
         <li key={style} className="flex items-center gap-2">

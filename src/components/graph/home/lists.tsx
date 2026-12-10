@@ -179,7 +179,7 @@ export function RouteRows({
             <span
               key={work.id}
               className={cn(
-                "relative shrink-0 overflow-hidden rounded-xs ring-1",
+                "relative shrink-0 overflow-hidden rounded-thumb ring-1",
                 large ? "h-12 w-8" : "h-7 w-4.5",
                 watched.has(work.id) ? "ring-marquee/70" : "opacity-40 ring-tint/15 grayscale",
               )}

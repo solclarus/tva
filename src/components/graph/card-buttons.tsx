@@ -275,7 +275,7 @@ export function WatchedToggle({ work, labeled = false }: { work: WorkNode; label
       // A status, as in an issue tracker: an empty dashed circle, or the
       // watched check, named beside it where there's room.
       className={cn(
-        "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-md border border-tint/12 text-[0.8125rem] text-muted-foreground transition-colors hover:border-tint/25 hover:bg-tint/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-pressed:text-foreground",
+        "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-item border border-tint/12 text-[0.8125rem] text-muted-foreground transition-colors hover:border-tint/25 hover:bg-tint/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-pressed:text-foreground",
         labeled ? "pr-2.5 pl-2" : "w-7",
       )}
     >
