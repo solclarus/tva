@@ -39,6 +39,7 @@ import { routeWorks, watchFirst } from "@/lib/graph/watch-order";
 import { useI18n } from "@/lib/i18n";
 import { daysUntil, formatRelease } from "@/lib/release-date";
 import { runtimeOf, totalRuntime } from "@/lib/runtime";
+import { usePhone } from "@/lib/use-wide";
 import { cn } from "@/lib/utils";
 import { useWatched } from "@/lib/watched";
 
@@ -130,6 +131,7 @@ export function DetailPanel({
       : null;
   const cardKey = view ? `${view.kind}:${view.id}` : "";
   const cardRef = useRef<HTMLDivElement>(null);
+  const phone = usePhone();
   useOutsideClose(cardRef, view !== null, cardKey, onClose);
 
   // Along the card's top right: share (a work), a step smaller or larger,
@@ -186,7 +188,7 @@ export function DetailPanel({
     // reach); a click outside it closes it.
     <div
       data-slot="detail-card"
-      className="pointer-events-none fixed inset-x-0 top-4 right-(--pane) z-45 flex justify-center px-4 sm:top-6"
+      className="pointer-events-none fixed inset-x-0 top-0 right-(--pane) z-45 flex justify-center sm:top-6 sm:px-4"
     >
       {/* The card floats in and out once; moving to another work or route
             only replays its contents, so it stays in place. */}
@@ -195,24 +197,31 @@ export function DetailPanel({
           <m.div
             key="detail-panel"
             ref={cardRef}
-            initial={{ y: -16, scale: 0.96 }}
-            animate={{ y: 0, scale: 1 }}
-            exit={{
-              opacity: 0,
-              y: -10,
-              scale: 0.97,
-              transition: { duration: 0.18, ease: "easeIn" },
-            }}
+            // On a phone a sheet, sliding down from the top edge and back up
+            // (a swipe up on its grip sends it, one down unfolds it);
+            // wider, a card floating in.
+            initial={phone ? { y: "-100%" } : { y: -16, scale: 0.96 }}
+            animate={phone ? { y: 0 } : { y: 0, scale: 1 }}
+            exit={
+              phone
+                ? { y: "-100%", transition: { duration: 0.22, ease: "easeIn" } }
+                : {
+                    opacity: 0,
+                    y: -10,
+                    scale: 0.97,
+                    transition: { duration: 0.18, ease: "easeIn" },
+                  }
+            }
             transition={FLOAT}
             data-compact={compact || undefined}
-            className="pointer-events-auto relative flex max-h-[calc(100dvh-8.5rem)] w-full max-w-xl flex-col px-4 py-3 data-compact:py-2 sm:max-h-[calc(100dvh-10rem)] lg:max-h-[calc(100dvh-3rem)] lg:px-5 lg:py-4"
+            className="pointer-events-auto relative flex max-h-[85dvh] w-full max-w-xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-6 data-compact:pt-[calc(env(safe-area-inset-top)+0.5rem)] data-compact:pb-5 sm:max-h-[calc(100dvh-10rem)] sm:py-3 sm:data-compact:py-2 lg:max-h-[calc(100dvh-3rem)] lg:px-5 lg:py-4"
           >
             <m.div
               aria-hidden
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.4, ease: "easeOut" }}
-              className="pointer-events-none absolute inset-0 overflow-hidden rounded-surface hud-glass"
+              className="pointer-events-none absolute inset-0 overflow-hidden rounded-b-surface hud-glass max-sm:border-x-0 max-sm:border-t-0 sm:rounded-surface"
             >
               {work && <PosterWash work={work} />}
             </m.div>
@@ -321,6 +330,19 @@ export function DetailPanel({
                   )}
                 </AnimatePresence>
               </div>
+            )}
+            {/* The sheet's grip, on a phone: swipe up to close, down to unfold. */}
+            {phone && (
+              <m.div
+                aria-hidden
+                onPanEnd={(_, info) => {
+                  if (info.offset.y < -24) onClose();
+                  else if (info.offset.y > 24) onResize(1);
+                }}
+                className="absolute inset-x-0 bottom-0 flex h-6 cursor-grab touch-none items-center justify-center"
+              >
+                <span className="h-1 w-10 rounded-full bg-tint/30" />
+              </m.div>
             )}
           </m.div>
         )}

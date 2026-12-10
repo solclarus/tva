@@ -56,13 +56,13 @@ export function WorkRow({
         className={cn(
           "flex w-full items-center gap-3 rounded-item border p-2 text-left transition-[opacity,background-color,border-color] duration-200 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none",
           selected
-            ? "border-marquee/45 bg-marquee/8 shadow-[inset_2px_0_0_var(--marquee)]"
+            ? "border-marquee/45 bg-marquee/8"
             : "border-transparent bg-tint/5 hover:bg-tint/9",
           // In a card, a quiet row: no ground of its own, only on hover.
           brief && !selected && "gap-2.5 bg-transparent px-1.5 py-1 hover:bg-tint/7",
           // Picking: what's unpicked steps back, what's picked lights up.
           check && !check.checked && "opacity-60",
-          check?.checked && "border-marquee bg-marquee/15 shadow-[inset_3px_0_0_var(--marquee)]",
+          check?.checked && "border-marquee bg-marquee/15",
           (dimmed || check?.disabled) && "opacity-35",
         )}
       >
