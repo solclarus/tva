@@ -125,7 +125,7 @@ export function CommandPalette(props: Props) {
       label: `${t.layoutLabel}: ${t[label]}`,
       icon,
       current: props.display === value,
-      keywords: "layout map list connections 表示形式 マップ リスト つながり",
+      keywords: "layout map list connections レイアウト 表示形式 マップ リスト つながり",
       run: () => props.onDisplayChange(value),
     })),
     ...ordersFor(props.display).map(({ value, label, icon }) => ({
