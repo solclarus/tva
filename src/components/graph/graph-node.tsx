@@ -137,8 +137,10 @@ export function GraphNode({
         />
       )}
       {watched && (
+        // Under the poster's corner, clear of the picture (the franchise's
+        // bar is under its middle).
         <WatchedMark
-          className={`absolute -top-1.5 -right-1.5 ${style.grayscale ? "grayscale" : ""}`}
+          className={`absolute right-0 -bottom-4.5 size-3 ${style.grayscale ? "grayscale" : ""}`}
         />
       )}
       {hasOutgoing && <span aria-hidden className={nubClass.outgoing} />}

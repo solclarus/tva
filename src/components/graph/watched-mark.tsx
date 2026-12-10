@@ -1,18 +1,24 @@
-import { Eye } from "lucide-react";
-
 import { cn } from "@/lib/utils";
 
-// The eye on a watched work: a poster's or tile's corner, or a row's end.
+// A watched work's mark, drawn as a status rather than a badge: a filled
+// circle with a check, set beside a title, a year or under a poster, never
+// over the picture.
 export function WatchedMark({ className }: { className?: string }) {
   return (
-    <span
+    <svg
       aria-hidden
-      className={cn(
-        "z-10 flex size-4.5 items-center justify-center rounded-full bg-white text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.6)]",
-        className,
-      )}
+      viewBox="0 0 14 14"
+      className={cn("size-3.5 shrink-0 text-marquee", className)}
     >
-      <Eye className="size-3" strokeWidth={2.75} />
-    </span>
+      <circle cx="7" cy="7" r="7" fill="currentColor" />
+      <path
+        d="M4.2 7.2 6.1 9 9.9 5"
+        fill="none"
+        stroke="var(--background)"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }

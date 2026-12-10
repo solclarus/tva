@@ -136,9 +136,7 @@ export function WorkRow({
           </span>
         </span>
         {/* Watched: a check at the row's end, clear of the poster. */}
-        {watched && (
-          <WatchedMark className="size-5 shrink-0 bg-marquee text-background shadow-none" />
-        )}
+        {watched && <WatchedMark className="size-4" />}
       </button>
     </li>
   );
@@ -194,7 +192,6 @@ export function WorkTile({
           ) : (
             <Poster key={work.id} work={work} />
           )}
-          {watched && <WatchedMark className="absolute top-1.5 right-1.5" />}
           {check && (
             <span
               aria-hidden
@@ -213,7 +210,9 @@ export function WorkTile({
           {titleOf(work)}
           {watched && <span className="sr-only">{t.watchedSuffix}</span>}
         </span>
-        <span className="px-0.5 font-mono text-[0.625rem] text-muted-foreground tabular-nums">
+        {/* Watched: a status beside the year, clear of the picture. */}
+        <span className="flex items-center gap-1 px-0.5 font-mono text-[0.625rem] text-muted-foreground tabular-nums">
+          {watched && <WatchedMark className="size-3" />}
           {work.releaseDate.slice(0, 4)}
         </span>
       </button>
