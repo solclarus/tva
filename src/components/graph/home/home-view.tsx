@@ -68,14 +68,14 @@ export function HomeView({
         "relative h-dvh overflow-y-auto overscroll-contain hud-ground lg:overflow-hidden",
         // Clear of the command bar: along the bottom on phones, the controls'
         // column on the right (lg), then the bar along the top (xl).
-        "px-4 pt-5 pb-28 sm:px-6 lg:pt-20 lg:pr-28 lg:pb-5 lg:pl-4 xl:pt-20 xl:pr-4",
+        "px-4 pt-5 pb-28 sm:px-6 lg:pt-20 lg:pr-28 lg:pb-5 lg:pl-4 xl:pt-6 xl:pr-4",
       )}
     >
       <m.div
         variants={{ shown: { transition: { staggerChildren: 0.05 } } }}
         initial="hidden"
         animate="shown"
-        className="mx-auto flex max-w-[120rem] flex-col gap-8 lg:grid lg:h-full lg:grid-cols-[var(--side-width)_minmax(0,1fr)_var(--side-width)] lg:gap-6 xl:gap-10"
+        className="mx-auto flex max-w-[120rem] flex-col gap-8 lg:grid lg:h-full lg:grid-cols-[minmax(16rem,21rem)_minmax(0,1fr)_minmax(16rem,21rem)] lg:gap-6"
       >
         {/* What this is, above everything on a phone; a computer has it in
             the bar along the top, and in between it sits over the left

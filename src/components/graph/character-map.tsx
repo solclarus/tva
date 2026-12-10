@@ -1,7 +1,7 @@
-import { Film, Globe2, Users } from "lucide-react";
+import { Globe2, Users } from "lucide-react";
 import { useMemo } from "react";
 
-import { CHARACTERS, type Character } from "@/data/characters";
+import type { Character } from "@/data/characters";
 import { EARTH_META, type EarthId } from "@/data/works";
 import { CIRCLES, placeCharacters, standouts } from "@/lib/character-venn";
 import { metCharacters, worksCount } from "@/lib/characters";
@@ -10,10 +10,10 @@ import { useWide, useWider } from "@/lib/use-wide";
 import { cn } from "@/lib/utils";
 import { useWatched } from "@/lib/watched";
 
-import { EarthCircles, shortName } from "./earth-circles";
+import { EarthCircles } from "./earth-circles";
 import { Hint } from "./hint";
 import { Portrait } from "./portrait";
-import { CARD_ROOM, PRESSED, rightRoom, SIDE_ROW, SideCount, SideList } from "./side-list";
+import { rightRoom, SIDE_ROW, SideCount, SideList } from "./side-list";
 
 interface Props {
   currentId: string | null;
@@ -36,10 +36,6 @@ export interface Room {
   bottom: number;
 }
 
-// Everyone in at least one work, most first: the list down the left.
-const BY_WORKS = CHARACTERS.filter((c) => worksCount(c.id) > 0).sort(
-  (a, b) => worksCount(b.id) - worksCount(a.id),
-);
 // How many of an Earth's faces its row in the list shows.
 const FACES_PER_EARTH = 8;
 
@@ -83,10 +79,10 @@ export function CharacterMap({
 
   // On a computer the lists stand either side, as on places.
   const room: Room = {
-    left: wide ? CARD_ROOM : 12,
+    left: 12,
     right: wide ? rightRoom(wider) : 12,
     // Below the card, or the controls along the top on wide screens.
-    top: cardShown ? 150 : wider ? 88 : 16,
+    top: cardShown ? 150 : 16,
     bottom: wide ? 24 : 96,
   };
   // Refit when the card comes or goes.
@@ -156,32 +152,11 @@ export function CharacterMap({
 
       {wide && (
         <SideList
-          side="left"
-          wider={wider}
-          label={t.charactersMost(BY_WORKS.length)}
-          icon={<Users className="size-3.5 text-marquee" aria-hidden />}
-        >
-          {BY_WORKS.map((character) => (
-            <li key={character.id}>
-              <PersonRow
-                character={character}
-                works={worksCount(character.id)}
-                current={character.id === currentId}
-                unmet={!!met && !met.has(character.id)}
-                onPick={onPick}
-              />
-            </li>
-          ))}
-        </SideList>
-      )}
-      {wide && (
-        <SideList
           side="right"
           wider={wider}
           label={t.charactersEarths}
           icon={<Globe2 className="size-3.5 text-marquee" aria-hidden />}
           // Clear of the zoom controls in the corner below it.
-          className={wider ? "bottom-48" : undefined}
         >
           {earths.map(({ earth, people }) => {
             const on = earth === pickedEarth;
@@ -269,50 +244,5 @@ export function CharacterMap({
         </SideList>
       )}
     </main>
-  );
-}
-
-// A row in the list of characters: their face, the name they go by, and
-// how many works they're in; it opens their card.
-function PersonRow({
-  character,
-  works,
-  current,
-  unmet,
-  onPick,
-}: {
-  character: Character;
-  works: number;
-  current: boolean;
-  // In none of the works watched yet.
-  unmet: boolean;
-  onPick: (id: string) => void;
-}) {
-  const { t, locale, earthLabel } = useI18n();
-  const name = locale === "ja" ? character.nameJa : character.name;
-  return (
-    <button
-      type="button"
-      onClick={() => onPick(character.id)}
-      aria-pressed={current}
-      className={cn(SIDE_ROW, PRESSED)}
-    >
-      <Portrait
-        character={character}
-        className={cn("size-7 border", unmet && "opacity-40 grayscale")}
-      />
-      {/* The name they go by, and under it who they are, so the two Captain
-          Americas tell apart. */}
-      <span aria-hidden className={cn("flex min-w-0 flex-1 flex-col", unmet && "opacity-60")}>
-        <span className="truncate">{shortName(name)}</span>
-        {shortName(name) !== name && (
-          <span className="truncate text-[0.6875rem] text-muted-foreground">
-            {name.split(/\s*[/／]\s*/)[0]}
-          </span>
-        )}
-      </span>
-      <span className="sr-only">{`${name} (${earthLabel(character.earth)})`}</span>
-      <SideCount icon={Film} n={works} label={t.routeCount(works)} />
-    </button>
   );
 }

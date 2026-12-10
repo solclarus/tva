@@ -44,7 +44,10 @@ export type Display =
   | "characters"
   | "character-tiles"
   | "places"
-  | "records";
+  | "records"
+  | "help"
+  | "about"
+  | "settings";
 const DISPLAYS: readonly Display[] = [
   "home",
   "map",
@@ -54,6 +57,9 @@ const DISPLAYS: readonly Display[] = [
   "character-tiles",
   "places",
   "records",
+  "help",
+  "about",
+  "settings",
 ];
 
 const GROUP_BYS: readonly GroupBy[] = ["franchise", "earth"];
@@ -96,7 +102,15 @@ function pick<T extends string>(value: string | null, allowed: readonly T[], fal
 // still opens.
 // Each screen's path under the language: home is the language alone, the
 // map and the list share the works' page (`layout` says which).
-export type Page = "" | "works" | "characters" | "places" | "watching";
+export type Page =
+  | ""
+  | "works"
+  | "characters"
+  | "places"
+  | "watching"
+  | "help"
+  | "about"
+  | "settings";
 export const PAGE_OF: Record<Display, Page> = {
   home: "",
   map: "works",
@@ -106,8 +120,11 @@ export const PAGE_OF: Record<Display, Page> = {
   "character-tiles": "characters",
   places: "places",
   records: "watching",
+  help: "help",
+  about: "about",
+  settings: "settings",
 };
-const PAGES: Page[] = ["works", "characters", "places", "watching"];
+const PAGES: Page[] = ["works", "characters", "places", "watching", "help", "about", "settings"];
 
 // The screen a path names (`/ja/works`, `/en/places.html`), if any.
 export function pageOf(pathname: string): Page | null {

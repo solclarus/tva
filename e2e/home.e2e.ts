@@ -176,7 +176,7 @@ test("every screen but home names itself in the link", async ({ page }) => {
   await mark.click();
   await expect(page).toHaveURL(/\/en$/);
   await expect(mark).toHaveAttribute("aria-current", "page");
-  await expect(views.getByRole("button", { name: "Home" })).toHaveCount(0);
+  await expect(views.getByRole("button", { name: "Home" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("moving to another screen closes the card; the map and the list keep it", async ({ page }) => {

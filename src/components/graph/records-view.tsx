@@ -84,7 +84,7 @@ export function RecordsView({
   return (
     <main
       aria-label={t.progress}
-      className="relative h-dvh overflow-y-auto overscroll-contain hud-ground px-4 pt-6 pb-28 sm:px-6 lg:pt-20 lg:pr-28 lg:pb-10 xl:pt-24 xl:pr-6"
+      className="relative h-dvh overflow-y-auto overscroll-contain hud-ground px-4 pt-6 pb-28 sm:px-6 lg:pt-20 lg:pr-28 lg:pb-10 xl:pt-8 xl:pr-6"
     >
       <m.div
         variants={{ shown: { transition: { staggerChildren: 0.05 } } }}

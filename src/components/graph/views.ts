@@ -26,7 +26,16 @@ import type { Display } from "@/lib/url-state";
 // The view controls' model, rendered by the View panel, the top bar and the
 // palette alike.
 
-export type View = "home" | "works" | "characters" | "places" | "records";
+export type View =
+  | "home"
+  | "works"
+  | "characters"
+  | "places"
+  | "records"
+  // The app's own pages, from the menu.
+  | "help"
+  | "about"
+  | "settings";
 export type WorksDisplay = Extract<Display, "map" | "list" | "tiles">;
 
 interface Choice<T> {

@@ -2,6 +2,7 @@ import { Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 import { FabBar, FabDivider } from "./fab";
 
@@ -12,12 +13,13 @@ interface Props {
   onZoomIn: () => void;
   onZoomOut: () => void;
   onFit: () => void;
+  className?: string;
 }
 
 // Scales are floats, so "at the limit" allows a little slack.
 const EPSILON = 0.001;
 
-export function ZoomFab({ zoom, minZoom, maxZoom, onZoomIn, onZoomOut, onFit }: Props) {
+export function ZoomFab({ zoom, minZoom, maxZoom, onZoomIn, onZoomOut, onFit, className }: Props) {
   const { t } = useI18n();
   return (
     // Desktop only: phones pinch to zoom. Bottom-right, beside the centred
@@ -25,7 +27,10 @@ export function ZoomFab({ zoom, minZoom, maxZoom, onZoomIn, onZoomOut, onFit }: 
     <FabBar
       from="bottom"
       data-slot="command-bar"
-      className="fixed right-6 bottom-6 z-40 hidden flex-col md:flex lg:right-4 lg:bottom-4"
+      className={cn(
+        "fixed right-6 bottom-6 z-40 hidden flex-col md:flex lg:right-4 lg:bottom-4 xl:right-[calc(var(--pane)+1rem)]",
+        className,
+      )}
     >
       <Button
         variant="ghost"

@@ -65,3 +65,7 @@ export function BarTip({
     </span>
   );
 }
+
+// A row down the sidebar on the widest screens: an icon and its name.
+export const SIDEBAR_ROW =
+  "flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-[0.8125rem] text-muted-foreground transition-colors hover:bg-tint/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-[current=page]:bg-tint/10 aria-[current=page]:text-foreground data-pressed:bg-tint/10 data-pressed:text-foreground";
