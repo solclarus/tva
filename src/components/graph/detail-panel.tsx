@@ -344,7 +344,7 @@ function PosterWash({ work }: { work: WorkNode }) {
           <img
             src={posterUrl(work, "w154")}
             alt=""
-            className="absolute inset-0 size-full scale-150 object-cover opacity-70 blur-3xl saturate-150"
+            className="absolute inset-0 size-full scale-150 object-cover opacity-70 blur-3xl saturate-150 in-[.light]:opacity-30"
           />
         ) : (
           <div

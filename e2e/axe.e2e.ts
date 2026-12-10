@@ -85,3 +85,18 @@ test("home, and home with a work's card", async ({ page }) => {
   await page.waitForTimeout(800);
   expect(await violations(page)).toEqual([]);
 });
+
+test.describe("in the dark theme", () => {
+  test.use({ colorScheme: "dark" });
+
+  test("a work's card on the list, and Your watching", async ({ page }) => {
+    await page.goto("./?view=list&work=avengers");
+    await expect(page.locator("[data-slot=detail-title]").first()).toBeVisible();
+    await page.waitForTimeout(800);
+    expect(await violations(page)).toEqual([]);
+    await page.goto("./en/watching");
+    await expect(page.getByRole("main", { name: "Your watching" })).toBeVisible();
+    await page.waitForTimeout(800);
+    expect(await violations(page)).toEqual([]);
+  });
+});

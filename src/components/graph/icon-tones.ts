@@ -34,14 +34,15 @@ import {
 
 // Each kind of thing one color, wherever its icon shows: in a card's
 // properties, home's and Watching's headings, the sidebar's screens and the
-// lists beside a view. A little lit, so the icon reads at a glance.
-const SKY = "#62c1ff";
-const ROSE = "#ff7d97";
-const TEAL = "#4fe0c4";
-const AMBER = "#ffbe5c";
-const VIOLET = "#a99bff";
-const GREEN = "#6fe39a";
-const BLUE = "#7aa8ff";
+// lists beside a view. A little lit, so the icon reads at a glance. The
+// colors are globals.css's --tone-*, deeper in the light theme.
+const SKY = "var(--tone-sky)";
+const ROSE = "var(--tone-rose)";
+const TEAL = "var(--tone-teal)";
+const AMBER = "var(--tone-amber)";
+const VIOLET = "var(--tone-violet)";
+const GREEN = "var(--tone-green)";
+const BLUE = "var(--tone-blue)";
 
 const TONES = new Map<LucideIcon, string>([
   // Where you are, and what's next.
@@ -90,5 +91,10 @@ const TONES = new Map<LucideIcon, string>([
 // icon without one, which keeps its text's color.
 export function toneOf(icon: LucideIcon): React.CSSProperties | undefined {
   const tone = TONES.get(icon);
-  return tone ? { color: tone, filter: `drop-shadow(0 0 4px ${tone}80)` } : undefined;
+  return tone
+    ? {
+        color: tone,
+        filter: `drop-shadow(0 0 4px color-mix(in oklab, ${tone} var(--tone-glow), transparent))`,
+      }
+    : undefined;
 }

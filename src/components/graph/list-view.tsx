@@ -278,7 +278,7 @@ export function ListView({
       {cardShown && (
         <div
           aria-hidden
-          className="pointer-events-none fixed inset-0 z-30 animate-in bg-black/30 duration-200 fade-in"
+          className="pointer-events-none fixed inset-0 z-30 animate-in bg-shade duration-200 fade-in"
         />
       )}
       {/* Picking lights the screen's edges, so the mode can't be missed. */}

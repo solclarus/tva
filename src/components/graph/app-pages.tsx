@@ -7,8 +7,11 @@ import {
   Heart,
   Languages,
   Lightbulb,
+  Moon,
   Route,
   Scale,
+  Sun,
+  SunMoon,
   type LucideIcon,
 } from "lucide-react";
 import { useState } from "react";
@@ -16,6 +19,7 @@ import { useState } from "react";
 import { BuyMeACoffeeMark } from "@/components/graph/buy-me-a-coffee-mark";
 import { NOT_ON_THE_MAP, type OffMapReason } from "@/data/not-on-the-map";
 import { LOCALE_NAMES, LOCALES, useI18n, type Locale } from "@/lib/i18n";
+import { useTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 import { Section as Box, Segmented } from "./filter-controls";
@@ -323,10 +327,27 @@ export function HelpPage({ onRoute }: { onRoute: (id: string) => void }) {
 // the left and its choice on the right.
 export function SettingsPage() {
   const { t, locale, setLocale } = useI18n();
+  const [theme, setTheme] = useTheme();
   return (
     <PageShell label={t.menuSettings}>
       <PageTitle>{t.menuSettings}</PageTitle>
       <div className="mt-8 divide-y divide-tint/10 border-y border-tint/10">
+        <div className="flex items-center justify-between gap-4 py-3.5">
+          <span className="flex items-center gap-2.5 text-sm">
+            <SunMoon className="size-4" style={toneOf(SunMoon)} aria-hidden />
+            {t.theme}
+          </span>
+          <Segmented<Theme>
+            inline
+            label={t.theme}
+            value={theme}
+            onChange={setTheme}
+            options={[
+              { value: "dark", label: t.themeDark, icon: Moon },
+              { value: "light", label: t.themeLight, icon: Sun },
+            ]}
+          />
+        </div>
         <div className="flex items-center justify-between gap-4 py-3.5">
           <span className="flex items-center gap-2.5 text-sm">
             <Languages className="size-4" style={toneOf(Languages)} aria-hidden />

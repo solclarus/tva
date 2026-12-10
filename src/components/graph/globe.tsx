@@ -2,6 +2,7 @@ import { geoEquirectangular, geoGraticule10, geoPath } from "d3-geo";
 import { useEffect, useRef, useState } from "react";
 import {
   AdditiveBlending,
+  NormalBlending,
   BackSide,
   FrontSide,
   CanvasTexture,
@@ -22,6 +23,7 @@ import land110m from "world-atlas/land-110m.json";
 import { ambientLoop } from "@/lib/ambient-loop";
 import { holdBoot } from "@/lib/boot";
 import { motionMs } from "@/lib/motion";
+import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 import { ScreenLoader } from "./screen-loader";
@@ -82,6 +84,9 @@ function toVector(lat: number, lon: number) {
 
 // The hologram's light, a cool cyan: the same as --marquee in globals.css.
 export const ACCENT = [0.36, 0.84, 1];
+// On the light theme's pale ground light can't add up to a glow, so the
+// same drawing is laid on in ink: the light theme's deeper cyan.
+export const INK = [0.03, 0.4, 0.6];
 
 // The hologram's surface, an equirectangular map wrapped round the sphere:
 // the land as a field of dots, the graticule as fine lines, on nothing.
@@ -140,7 +145,7 @@ const VERTEX = `
 // The hologram's shell: the surface map, a crisp rim of light (fresnel), a
 // band of light sweeping slowly up it, a faint flicker, over a nearly clear
 // fill; its far side, seen through, dimmer.
-function shell(near: boolean) {
+function shell(near: boolean, light: boolean) {
   return new ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: `
@@ -165,16 +170,16 @@ function shell(near: boolean) {
       }`,
     uniforms: {
       map: { value: surface() },
-      tint: { value: ACCENT },
-      strength: { value: near ? 1 : 0.15 },
+      tint: { value: light ? INK : ACCENT },
+      strength: { value: near ? (light ? 1.1 : 1) : light ? 0.22 : 0.15 },
       time: { value: 0 },
       // The barest tint across the shell.
-      fill: { value: 0.008 },
+      fill: { value: light ? 0.03 : 0.008 },
     },
     side: near ? FrontSide : BackSide,
     transparent: true,
     depthWrite: false,
-    blending: AdditiveBlending,
+    blending: light ? NormalBlending : AdditiveBlending,
   });
 }
 
@@ -213,6 +218,7 @@ export function Globe({
   const pinsRef = useRef<HTMLDivElement>(null);
   const facing = useRef<GlobeView>({ ...target });
   const [drawn, setDrawn] = useState(false);
+  const [theme] = useTheme();
   // While the app boots it holds the boot screen until it's drawn, so it
   // never arrives a beat after everything else (see lib/boot.ts).
   const releaseBoot = useRef<(() => void) | null>(null);
@@ -303,10 +309,10 @@ export function Globe({
     if (!current) return;
     const { far, near } = current.meshes;
     for (const mesh of [far, near]) disposeMaterial(mesh);
-    far.material = shell(false);
-    near.material = shell(true);
+    far.material = shell(false, theme === "light");
+    near.material = shell(true, theme === "light");
     current.render();
-  }, [size]);
+  }, [size, theme]);
 
   useEffect(() => scene.current?.render(), [pins]);
 
