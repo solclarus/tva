@@ -43,6 +43,14 @@ import { cn } from "@/lib/utils";
 import { useWatched } from "@/lib/watched";
 
 import { BulkWatched, ICON_BUTTON, ShareWork, WatchedToggle } from "./card-buttons";
+import {
+  CalendarFilled,
+  ClockFilled,
+  EarthFilled,
+  LibraryFilled,
+  ScreenFilled,
+  ShapesFilled,
+} from "./filled-icons";
 import { MEDIUM_META } from "./medium-badge";
 import { Portrait } from "./portrait";
 import { Poster } from "./poster";
@@ -605,14 +613,14 @@ function Streaming({ work }: { work: WorkNode }) {
   );
 }
 
-// The color of each property's tile.
-const FACT_TONES = new Map<typeof Earth, string>([
-  [Shapes, "#8b7cf6"],
-  [Library, "#f25c7a"],
-  [Earth, "#22c3a6"],
-  [CalendarDays, "#f2a23a"],
-  [Clock, "#3aa8f2"],
-  [MonitorPlay, "#4cc57a"],
+// Each property's icon, filled, in a color of its own, a little lit.
+const FACT_ICONS = new Map<typeof Earth, [typeof ClockFilled, string]>([
+  [Shapes, [ShapesFilled, "#a99bff"]],
+  [Library, [LibraryFilled, "#ff7d97"]],
+  [Earth, [EarthFilled, "#4fe0c4"]],
+  [CalendarDays, [CalendarFilled, "#ffbe5c"]],
+  [Clock, [ClockFilled, "#62c1ff"]],
+  [MonitorPlay, [ScreenFilled, "#6fe39a"]],
 ]);
 
 function Fact({
@@ -624,19 +632,16 @@ function Fact({
   label: string;
   children: React.ReactNode;
 }) {
-  const tone = FACT_TONES.get(Icon) ?? "#94a3b8";
+  const [Filled, tone] = FACT_ICONS.get(Icon) ?? [ClockFilled, "#94a3b8"];
   return (
     <div className="grid min-h-7 grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-2 text-[0.8125rem]">
       <dt className="flex items-center gap-2 whitespace-nowrap text-muted-foreground">
-        {/* Each property's icon on a small tile of its own color, lit from
-            above and glowing a little, so the rows tell apart at a glance. */}
-        <span
-          aria-hidden
-          style={{ "--tone": tone } as React.CSSProperties}
-          className="flex size-5 shrink-0 items-center justify-center rounded-[0.3125rem] bg-linear-to-b from-[color-mix(in_oklab,var(--tone)_92%,white)] to-[color-mix(in_oklab,var(--tone)_70%,black)] text-white shadow-[0_0_10px_-3px_var(--tone),inset_0_1px_0_rgb(255_255_255/0.35)] ring-1 ring-white/10"
-        >
-          <Icon className="size-3" strokeWidth={2.4} />
-        </span>
+        {/* Each property's icon alone, filled in a color of its own and
+            glowing a little, so the rows tell apart at a glance. */}
+        <Filled
+          style={{ color: tone, filter: `drop-shadow(0 0 4px ${tone}80)` }}
+          className="size-3.5 shrink-0"
+        />
         {label}
       </dt>
       <dd className="flex min-w-0 items-center gap-1.5">{children}</dd>
