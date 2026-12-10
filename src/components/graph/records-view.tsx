@@ -91,7 +91,7 @@ export function RecordsView({
         variants={{ shown: { transition: { staggerChildren: 0.05 } } }}
         initial="hidden"
         animate="shown"
-        className="mx-auto flex max-w-5xl flex-col gap-10"
+        className="mx-auto flex max-w-5xl flex-col gap-14"
       >
         {/* How far: the ring, the figures, and the picture to share. */}
         <m.header
