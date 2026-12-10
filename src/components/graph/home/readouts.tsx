@@ -91,7 +91,7 @@ export function PhaseBars({ phases }: { phases: Progress["phases"] }) {
           <li key={p.phase} aria-label={`${t.phase(p.phase)}: ${t.worksOf(p.watched, p.total)}`}>
             <span
               aria-hidden
-              className="relative flex h-9 w-full items-end overflow-hidden rounded-xs bg-marquee/10"
+              className="relative flex h-9 w-full items-end overflow-hidden rounded-item bg-marquee/10"
             >
               <span
                 className="w-full bg-marquee shadow-[0_0_8px_var(--marquee)] transition-[height] duration-700"

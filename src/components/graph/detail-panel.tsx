@@ -712,9 +712,9 @@ interface CardItem {
 // A fold-out's tab: quiet text with its count in a small badge, lit only
 // while open.
 const TAB =
-  "group inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[0.8125rem] whitespace-nowrap text-muted-foreground transition-colors hover:bg-tint/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-expanded:bg-tint/10 aria-expanded:text-foreground";
+  "group inline-flex h-7 items-center gap-1.5 rounded-item px-2 text-[0.8125rem] whitespace-nowrap text-muted-foreground transition-colors hover:bg-tint/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-expanded:bg-tint/10 aria-expanded:text-foreground";
 const TAB_COUNT =
-  "rounded-sm bg-tint/10 px-1 font-mono text-[0.6875rem]/4 tabular-nums text-foreground/80";
+  "rounded-item bg-tint/10 px-1 font-mono text-[0.6875rem]/4 tabular-nums text-foreground/80";
 
 function CastList({
   cast,
@@ -739,7 +739,7 @@ function CastList({
               <button
                 type="button"
                 onClick={() => onPick(character.id)}
-                className="flex w-full items-center gap-2.5 rounded-md p-1.5 text-left transition-colors hover:bg-tint/7 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+                className="flex w-full items-center gap-2.5 rounded-item p-1.5 text-left transition-colors hover:bg-tint/7 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
               >
                 <Portrait character={character} className="size-8" />
                 <span className="min-w-0 flex-1">

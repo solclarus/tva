@@ -191,7 +191,7 @@ export function MiniMap({
                       <div
                         key={work.id}
                         className={cn(
-                          "absolute overflow-hidden rounded-md ring-1 transition-[opacity,box-shadow] duration-500",
+                          "absolute overflow-hidden rounded-thumb ring-1 transition-[opacity,box-shadow] duration-500",
                           focused
                             ? "opacity-100 shadow-[0_0_24px_var(--marquee)] ring-4 ring-marquee"
                             : near

@@ -39,13 +39,15 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  /* Near-square corners, an instrument's: floating surfaces (panels, menus,
-     dialogs, map cards) and the rows and blocks in them; posters and
-     thumbnails a touch softer. Controls, chips and labels are pills
-     (rounded-full); faces are circles. Nothing else. */
-  --radius-surface: 0.25rem;
-  --radius-item: 0.1875rem;
-  --radius-thumb: 0.25rem;
+  /* Three corners, softened a little, and nothing else: floating surfaces
+     (panels, menus, dialogs, the card, the sidebar's panes and map cards);
+     the rows, tabs, blocks and buttons in them, a step less so they sit
+     concentric inside; and posters and thumbnails. Controls, chips and
+     labels are pills (rounded-full); faces are circles; the tiniest marks
+     (a year's cells, the rail's ticks) stay nearly square. */
+  --radius-surface: 0.625rem;
+  --radius-item: 0.4375rem;
+  --radius-thumb: 0.375rem;
 }
 
 :root {

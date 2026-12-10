@@ -148,7 +148,7 @@ export function CommandBar({
             onClick={() => onDisplayChange("home")}
             aria-label={t.brandHome}
             aria-current={display === "home" ? "page" : undefined}
-            className="-ml-1 rounded-md px-1 py-0.5 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+            className="-ml-1 rounded-item px-1 py-0.5 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
           >
             <Brand />
           </button>
@@ -163,7 +163,7 @@ export function CommandBar({
             <span className="flex-1 text-left">{t.search}</span>
             <kbd
               aria-hidden
-              className="rounded border border-tint/15 px-1 font-mono text-[0.625rem] text-muted-foreground"
+              className="rounded-item border border-tint/15 px-1 font-mono text-[0.625rem] text-muted-foreground"
             >
               /
             </kbd>

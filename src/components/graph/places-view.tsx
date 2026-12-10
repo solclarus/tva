@@ -275,7 +275,7 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
                           onClick={() => onSelect(id)}
                           title={titleOf(work)}
                           aria-label={titleOf(work)}
-                          className="block rounded-xs transition hover:brightness-125 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+                          className="block rounded-thumb transition hover:brightness-125 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
                         >
                           <Thumb work={work} poster="h-12 w-8" logo="h-7 w-13" />
                         </button>
@@ -418,7 +418,7 @@ function Thumb({ work, poster, logo }: { work: WorkNode; poster: string; logo: s
   return (
     <span
       className={cn(
-        "relative block shrink-0 overflow-hidden rounded-xs bg-muted ring-1 ring-tint/15",
+        "relative block shrink-0 overflow-hidden rounded-thumb bg-muted ring-1 ring-tint/15",
         art === "logo" ? logo : poster,
       )}
     >
