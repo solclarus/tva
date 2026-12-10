@@ -1,5 +1,17 @@
 import {
+  GitFork,
   CalendarClock,
+  CircleHelp,
+  Cog,
+  Info,
+  Compass,
+  Database,
+  EyeOff,
+  Heart,
+  Languages,
+  Layers,
+  Lightbulb,
+  Scale,
   CalendarDays,
   ChartColumnBig,
   Clock,
@@ -58,6 +70,20 @@ const TONES = new Map<LucideIcon, string>([
   [Shapes, VIOLET],
   [Library, ROSE],
   [MonitorPlay, GREEN],
+  // The app's own pages.
+  [Compass, SKY],
+  [GitFork, BLUE],
+  [Lightbulb, AMBER],
+  [Database, TEAL],
+  [EyeOff, ROSE],
+  [Heart, ROSE],
+  [Scale, VIOLET],
+  [Languages, SKY],
+  [CircleHelp, TEAL],
+  [Cog, BLUE],
+  [Info, VIOLET],
+  // The MCU's phases.
+  [Layers, BLUE],
 ]);
 
 // The style that colors an icon in its tone, glowing a little; none for an

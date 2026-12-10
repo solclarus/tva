@@ -1,4 +1,16 @@
-import { ChevronDown, Languages } from "lucide-react";
+import {
+  ChevronDown,
+  Compass,
+  Database,
+  EyeOff,
+  GitFork,
+  Heart,
+  Languages,
+  Lightbulb,
+  Route,
+  Scale,
+  type LucideIcon,
+} from "lucide-react";
 import { useState } from "react";
 
 import { BuyMeACoffeeMark } from "@/components/graph/buy-me-a-coffee-mark";
@@ -6,7 +18,7 @@ import { NOT_ON_THE_MAP, type OffMapReason } from "@/data/not-on-the-map";
 import { LOCALE_NAMES, LOCALES, useI18n, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-import { Section as Box, SectionLabel, Segmented } from "./filter-controls";
+import { Section as Box, Segmented } from "./filter-controls";
 import { toneOf } from "./icon-tones";
 import { EDGE_LEGEND, LineSample } from "./map-legend";
 import { RouteList } from "./progress-card";
@@ -16,10 +28,29 @@ const REPO_URL = "https://github.com/solclarus/tva";
 const COFFEE_URL = "https://buymeacoffee.com/solclarus";
 const TAGLINE = "For all titles. Always.";
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+// A heading on the app's pages: its icon in its color (see icon-tones.ts)
+// beside its name.
+function Heading({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) {
+  return (
+    <h2 className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+      <Icon className="size-3.5 shrink-0" style={toneOf(Icon)} aria-hidden />
+      {children}
+    </h2>
+  );
+}
+
+function Section({
+  icon,
+  title,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <section className="space-y-2 py-5">
-      <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
+      <Heading icon={icon}>{title}</Heading>
       <div className="space-y-2 text-sm/relaxed">{children}</div>
     </section>
   );
@@ -78,7 +109,7 @@ export function AboutPage() {
       <p className="mt-6 text-sm/relaxed text-foreground">{t.aboutLead}</p>
 
       <div className="mt-6 divide-y divide-tint/10 border-t border-tint/10">
-        <Section title={t.aboutData}>
+        <Section icon={Database} title={t.aboutData}>
           <p>{t.aboutDataBody}</p>
           <div className="flex items-center gap-3 rounded-item bg-tint/5 p-3">
             <a
@@ -110,14 +141,14 @@ export function AboutPage() {
           </div>
         </Section>
 
-        <Section title={t.aboutOffMap}>
+        <Section icon={EyeOff} title={t.aboutOffMap}>
           <p>{t.aboutOffMapBody}</p>
           <OffMapList />
         </Section>
 
         {/* Support, not payment: everything stays free and open. The
               button in Buy Me a Coffee's own colors and cup. */}
-        <Section title={t.aboutSupport}>
+        <Section icon={Heart} title={t.aboutSupport}>
           <p>{t.aboutSupportBody}</p>
           <a
             href={COFFEE_URL}
@@ -132,7 +163,7 @@ export function AboutPage() {
         </Section>
 
         <footer className="space-y-2 pt-5 text-xs/relaxed text-muted-foreground">
-          <h3 className="sr-only">{t.aboutRights}</h3>
+          <Heading icon={Scale}>{t.aboutRights}</Heading>
           <p>{t.aboutRightsBody}</p>
           <p>
             {t.aboutLicenseBody}{" "}
@@ -220,7 +251,7 @@ export function HelpPage({ onRoute }: { onRoute: (id: string) => void }) {
     <PageShell label={t.howToUse}>
       <PageTitle>{t.howToUse}</PageTitle>
       <div className="mt-8 flex flex-col gap-3">
-        <SectionLabel>{t.howViews}</SectionLabel>
+        <Heading icon={Compass}>{t.howViews}</Heading>
         <Box>
           {VIEWS.map(({ value, label, icon: Icon }) => (
             <div key={value} className="flex items-start gap-2 text-xs">
@@ -236,7 +267,7 @@ export function HelpPage({ onRoute }: { onRoute: (id: string) => void }) {
             </div>
           ))}
         </Box>
-        <SectionLabel>{t.linesPage}</SectionLabel>
+        <Heading icon={GitFork}>{t.linesPage}</Heading>
         <Box>
           {EDGE_LEGEND.map(({ style, label, detail }) => (
             <div key={style} className="flex items-start gap-2 text-xs">
@@ -250,9 +281,9 @@ export function HelpPage({ onRoute }: { onRoute: (id: string) => void }) {
             </div>
           ))}
         </Box>
-        <SectionLabel>{t.howRoutes}</SectionLabel>
+        <Heading icon={Route}>{t.howRoutes}</Heading>
         <RouteList onPick={onRoute} />
-        <SectionLabel>{t.howTips}</SectionLabel>
+        <Heading icon={Lightbulb}>{t.howTips}</Heading>
         <Box>
           <ul className="flex list-disc flex-col gap-1.5 pl-4 text-xs">
             {t.howTipList.map((tip) => (
@@ -275,7 +306,7 @@ export function SettingsPage() {
       <div className="mt-8 divide-y divide-tint/10 border-y border-tint/10">
         <div className="flex items-center justify-between gap-4 py-3.5">
           <span className="flex items-center gap-2.5 text-sm">
-            <Languages className="size-4 text-muted-foreground" aria-hidden />
+            <Languages className="size-4" style={toneOf(Languages)} aria-hidden />
             {t.language}
           </span>
           <Segmented<Locale>

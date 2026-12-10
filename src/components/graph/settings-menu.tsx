@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import { useOverlay } from "@/lib/overlay";
 
 import { BarTip, SIDEBAR_ROW, type TipSide } from "./fab";
+import { toneOf } from "./icon-tones";
 
 // The app's own pages: how to use it, its settings, and about it.
 export type AppPage = "help" | "settings" | "about";
@@ -42,7 +43,7 @@ export function SettingsMenu({ current, onOpen, side, tip, row = false }: Props)
       aria-current={current === page ? "page" : undefined}
       className={SIDEBAR_ROW}
     >
-      <Icon className="size-4" aria-hidden />
+      <Icon className="size-4" style={toneOf(Icon)} aria-hidden />
       {t[label]}
     </button>
   ));
