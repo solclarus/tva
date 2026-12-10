@@ -175,7 +175,7 @@ test("release order is a calendar with year and month labels", async ({ page }) 
 test("timelines light only the selection, with no lines", async ({ page }) => {
   await page.goto("./?mode=release&work=iron-man-2");
   await expect(page.locator('button[aria-label="Iron Man 2"]')).toBeAttached();
-  const lines = page.locator("svg path[stroke-linecap=round]");
+  const lines = page.locator("[data-slot=graph-edges] path[stroke-linecap=round]");
   await expect(lines).toHaveCount(0);
   // Iron Man 2 builds on Iron Man, yet only the selection stays lit.
   await expect.poll(() => opacityOf(page, "iron-man")).toBeLessThan(1);

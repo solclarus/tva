@@ -43,6 +43,14 @@ import { cn } from "@/lib/utils";
 import { useWatched } from "@/lib/watched";
 
 import { BulkWatched, ICON_BUTTON, ShareWork, WatchedToggle } from "./card-buttons";
+import {
+  CalendarFilled,
+  ClockFilled,
+  EarthFilled,
+  LibraryFilled,
+  ScreenFilled,
+  ShapesFilled,
+} from "./filled-icons";
 import { MEDIUM_META } from "./medium-badge";
 import { Portrait } from "./portrait";
 import { Poster } from "./poster";
@@ -605,6 +613,16 @@ function Streaming({ work }: { work: WorkNode }) {
   );
 }
 
+// Each property's icon, filled, in a color of its own, a little lit.
+const FACT_ICONS = new Map<typeof Earth, [typeof ClockFilled, string]>([
+  [Shapes, [ShapesFilled, "#a99bff"]],
+  [Library, [LibraryFilled, "#ff7d97"]],
+  [Earth, [EarthFilled, "#4fe0c4"]],
+  [CalendarDays, [CalendarFilled, "#ffbe5c"]],
+  [Clock, [ClockFilled, "#62c1ff"]],
+  [MonitorPlay, [ScreenFilled, "#6fe39a"]],
+]);
+
 function Fact({
   icon: Icon,
   label,
@@ -614,10 +632,16 @@ function Fact({
   label: string;
   children: React.ReactNode;
 }) {
+  const [Filled, tone] = FACT_ICONS.get(Icon) ?? [ClockFilled, "#94a3b8"];
   return (
     <div className="grid min-h-7 grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-2 text-[0.8125rem]">
       <dt className="flex items-center gap-2 whitespace-nowrap text-muted-foreground">
-        <Icon className="size-3.5 shrink-0" aria-hidden />
+        {/* Each property's icon alone, filled in a color of its own and
+            glowing a little, so the rows tell apart at a glance. */}
+        <Filled
+          style={{ color: tone, filter: `drop-shadow(0 0 4px ${tone}80)` }}
+          className="size-3.5 shrink-0"
+        />
         {label}
       </dt>
       <dd className="flex min-w-0 items-center gap-1.5">{children}</dd>

@@ -1,4 +1,6 @@
 import { Check, Copy, Download, Image as ImageIcon, Link, Share } from "lucide-react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { useEffect, useState } from "react";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -13,8 +15,6 @@ import { visitedPlaces, type Progress } from "@/lib/progress";
 import { progressImage } from "@/lib/progress-image";
 import { cn } from "@/lib/utils";
 import { setWatched, toggleWatched, useWatched } from "@/lib/watched";
-
-import { WatchedMark } from "./watched-mark";
 
 // A post on X with the text, the link and the hashtags filled in.
 export function xPostUrl(text: string, url: string, hashtags: string): string {
@@ -279,23 +279,86 @@ export function WatchedToggle({ work, labeled = false }: { work: WorkNode; label
         labeled ? "pr-2.5 pl-2" : "w-7",
       )}
     >
-      {watched ? (
-        <WatchedMark />
-      ) : (
-        <svg aria-hidden viewBox="0 0 14 14" className="size-3.5 shrink-0">
-          <circle
-            cx="7"
-            cy="7"
-            r="6"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeDasharray="2.4 2.1"
-          />
-        </svg>
-      )}
+      <WatchedStatus watched={watched} />
       {labeled && <span aria-hidden>{t.watched}</span>}
     </button>
+  );
+}
+
+// The watched status, changing with a little motion: marked, the circle
+// fills from its middle, the check draws itself and a ring of light spreads
+// and fades; unmarked, the dashed circle turns back in. Nothing moves on
+// first showing, nor with reduced motion.
+function WatchedStatus({ watched }: { watched: boolean }) {
+  return (
+    <span className="relative grid size-3.5 shrink-0 place-items-center">
+      <AnimatePresence initial={false} mode="popLayout">
+        {watched ? (
+          <m.svg
+            key="on"
+            aria-hidden
+            viewBox="0 0 14 14"
+            className="col-start-1 row-start-1 size-3.5 overflow-visible text-marquee"
+            exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.12 } }}
+          >
+            <m.circle
+              cx="7"
+              cy="7"
+              r="7"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.2"
+              initial={{ scale: 1, opacity: 0.8 }}
+              animate={{ scale: 2.1, opacity: 0 }}
+              transition={{ duration: 0.55, ease: "easeOut" }}
+              style={{ transformOrigin: "7px 7px" }}
+            />
+            <m.circle
+              cx="7"
+              cy="7"
+              r="7"
+              fill="currentColor"
+              initial={{ scale: 0.3 }}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", stiffness: 520, damping: 22 }}
+              style={{ transformOrigin: "7px 7px" }}
+            />
+            <m.path
+              d="M4.2 7.2 6.1 9 9.9 5"
+              fill="none"
+              stroke="var(--background)"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ delay: 0.08, duration: 0.22, ease: "easeOut" }}
+            />
+          </m.svg>
+        ) : (
+          <m.svg
+            key="off"
+            aria-hidden
+            viewBox="0 0 14 14"
+            className="col-start-1 row-start-1 size-3.5"
+            initial={{ opacity: 0, rotate: -90, scale: 0.7 }}
+            animate={{ opacity: 1, rotate: 0, scale: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.1 } }}
+            transition={{ type: "spring", stiffness: 380, damping: 24 }}
+          >
+            <circle
+              cx="7"
+              cy="7"
+              r="6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeDasharray="2.4 2.1"
+            />
+          </m.svg>
+        )}
+      </AnimatePresence>
+    </span>
   );
 }
 
