@@ -354,7 +354,7 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
           aria-label={
             spot ? placeLabel(spot, locale === "ja") : locale === "ja" ? shown.nameJa : shown.name
           }
-          className="fixed inset-x-0 top-4 z-45 mx-auto flex max-h-[45dvh] w-[min(36rem,calc(100vw-2rem))] flex-col gap-2 rounded-surface hud-glass p-3 sm:top-6"
+          className="fixed inset-x-0 top-0 z-45 mx-auto flex max-h-[50dvh] w-full flex-col gap-2 rounded-b-surface border-x-0 border-t-0 hud-glass p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] sm:top-6 sm:w-[min(36rem,calc(100vw-2rem))] sm:rounded-surface sm:border-x sm:border-t sm:pt-3"
         >
           <header className="flex items-center gap-2">
             <MapPin
