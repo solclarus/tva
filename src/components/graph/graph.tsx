@@ -572,7 +572,8 @@ export function Graph() {
           activeSet={selectedId || listed ? activeSet : null}
           onSelect={handleSelect}
           cardShown={card.current !== null}
-          startSelecting={listSelecting}
+          selecting={listSelecting}
+          onSelectingChange={setListSelecting}
           tiles={display === "tiles"}
         />
       )}
@@ -608,6 +609,8 @@ export function Graph() {
         onVisibleGroupsChange={handleVisibleGroupsChange}
         onPhasesChange={handlePhasesChange}
         onGroupByChange={handleGroupByChange}
+        selecting={listSelecting}
+        onSelectingChange={setListSelecting}
       />
     </>
   );

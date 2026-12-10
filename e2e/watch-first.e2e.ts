@@ -104,9 +104,12 @@ test("a whole list is marked at once, and Your watching counts it", async ({ pag
   // In the list, a section's "Select all" picks the franchise to unmark at once.
   await page.goto("./?view=list");
   await expect(page.getByRole("button", { name: /: MCU$/ })).toHaveCount(0);
-  await page.getByRole("button", { name: "Select", exact: true }).click();
+  await page.getByRole("button", { name: "Pick works to mark" }).click();
   await page.getByRole("button", { name: "Select all: MCU" }).click();
-  await page.getByRole("toolbar").getByRole("button", { name: "Not watched" }).click();
+  // Some are watched, so the bar's one mark first marks them all; then,
+  // all watched, it unmarks them.
+  await page.getByRole("toolbar").getByRole("button", { name: "Watched", exact: true }).click();
+  await page.getByRole("toolbar").getByRole("button", { name: "Unwatched" }).click();
   // An old link to the progress card opens the page.
   await page.goto("./?list=progress");
   await expect(
@@ -116,7 +119,7 @@ test("a whole list is marked at once, and Your watching counts it", async ({ pag
 
 test("picking several works in the list marks them together", async ({ page }) => {
   await page.goto("./?view=list");
-  await page.getByRole("button", { name: "Select", exact: true }).click();
+  await page.getByRole("button", { name: "Pick works to mark" }).click();
   const row = (id: string) => page.locator(`#list-${id} button`);
   // A tap checks a row instead of opening it; shift-click takes the run.
   await row("iron-man").click();
@@ -128,7 +131,7 @@ test("picking several works in the list marks them together", async ({ page }) =
   await expect(bar).toContainText("5 selected");
 
   await bar.getByRole("button", { name: "Watched", exact: true }).click();
-  await expect(bar).toContainText("0 selected");
+  await expect(bar.getByRole("button", { name: "Unwatched" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(bar).toHaveCount(0);
   await expect(row("iron-man-2")).toContainText("(watched)");

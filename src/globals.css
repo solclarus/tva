@@ -287,3 +287,58 @@ body[data-overlay] [data-slot="tooltip-content"] {
     transition: opacity 150ms;
   }
 }
+
+/* Picking works: the screen's edges glow pale blue, a light running round
+   them (still, with reduced motion). */
+@property --select-glow-turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.select-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in oklab, var(--marquee) 70%, transparent),
+    inset 0 0 28px 2px color-mix(in oklab, var(--marquee) 40%, transparent),
+    inset 0 0 90px 8px color-mix(in oklab, #c8f1ff 14%, transparent);
+  animation: select-glow-in 300ms ease-out;
+}
+.select-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 4px;
+  background: conic-gradient(
+    from var(--select-glow-turn),
+    #5cd6ff,
+    #e6f9ff,
+    #7fa8ff,
+    #5cd6ff,
+    #bdefff,
+    #5cd6ff
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  filter: blur(6px);
+  opacity: 0.9;
+  animation: select-glow-turn 5s linear infinite;
+}
+@keyframes select-glow-turn {
+  to {
+    --select-glow-turn: 360deg;
+  }
+}
+@keyframes select-glow-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .select-glow::before {
+    animation: none;
+  }
+}

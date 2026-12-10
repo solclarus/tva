@@ -83,6 +83,9 @@ export const ARTS: Choice<NodeArt>[] = [
   { value: "logo", label: "artLogo", icon: Type },
 ];
 
+// Where works can be picked several at once.
+export const picksWorks = (display: Display): boolean => display === "list" || display === "tiles";
+
 export const isWorksDisplay = (display: Display): display is WorksDisplay =>
   display === "map" || display === "list" || display === "tiles";
 
@@ -120,4 +123,7 @@ export interface ViewControlsProps {
   onVisibleChange: (visible: Set<string>) => void;
   onPhasesChange: (phases: ReadonlySet<number>) => void;
   onGroupByChange: (by: GroupBy) => void;
+  // Picking several works in the list or tiles, to mark them at once.
+  selecting: boolean;
+  onSelectingChange: (on: boolean) => void;
 }
