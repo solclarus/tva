@@ -85,6 +85,9 @@ export const ARTS: Choice<NodeArt>[] = [
 
 // Where works can be picked several at once.
 export const picksWorks = (display: Display): boolean => display === "list" || display === "tiles";
+// Where works are drawn as pictures (posters or title logos, one choice):
+// the works' screens and the places'.
+export const showsArt = (view: View): boolean => view === "works" || view === "places";
 
 export const isWorksDisplay = (display: Display): display is WorksDisplay =>
   display === "map" || display === "list" || display === "tiles";

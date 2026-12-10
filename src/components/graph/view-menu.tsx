@@ -5,6 +5,7 @@ import { CheckCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useI18n } from "@/lib/i18n";
+import { useNodeArt } from "@/lib/node-art";
 import { useOverlay } from "@/lib/overlay";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +13,8 @@ import { BarTip, type TipSide } from "./fab";
 import { FilterDot, FilterSection, PILL_CLASS, SectionLabel, Segmented } from "./filter-controls";
 import {
   picksWorks,
+  ARTS,
+  showsArt,
   isFiltered,
   isWorksDisplay,
   layoutsFor,
@@ -57,12 +60,14 @@ export function ViewMenu({
   const [open, setOpen] = useOverlay(part === "pages" ? "pages" : "view");
   const filtered = isFiltered(media, grouping);
   const layouts = layoutsFor(view);
-  if (part === "format" && layouts.length === 0) return null;
-  // The pages' button shows the screen itself; the format's, the layout.
+  const [art, setArt] = useNodeArt();
+  if (part === "format" && layouts.length === 0 && !showsArt(view)) return null;
+  // The pages' button shows the screen itself; the format's, the layout (or,
+  // with no layouts, how the works are drawn).
   const shown =
     part === "pages"
       ? VIEWS.find((v) => v.value === view)!
-      : layouts.find((l) => l.value === display)!;
+      : (layouts.find((l) => l.value === display) ?? ARTS.find((a) => a.value === art)!);
 
   return (
     <BarTip label={part === "pages" ? t.pagesButton : t.viewButton} side={tip}>
@@ -113,12 +118,22 @@ export function ViewMenu({
             </ToggleGroup>
           ) : (
             <>
-              <Segmented
-                label={t.layoutLabel}
-                value={display}
-                onChange={onDisplayChange}
-                options={layouts.map((l) => ({ ...l, label: t[l.label] }))}
-              />
+              {layouts.length > 0 && (
+                <Segmented
+                  label={t.layoutLabel}
+                  value={display}
+                  onChange={onDisplayChange}
+                  options={layouts.map((l) => ({ ...l, label: t[l.label] }))}
+                />
+              )}
+              {showsArt(view) && (
+                <Segmented
+                  label={t.nodeArt}
+                  value={art}
+                  onChange={setArt}
+                  options={ARTS.map((a) => ({ ...a, label: t[a.label] }))}
+                />
+              )}
               {isWorksDisplay(display) && (
                 <>
                   <Segmented

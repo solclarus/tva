@@ -2,6 +2,7 @@ import { CheckCheck, ListFilter } from "lucide-react";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useI18n } from "@/lib/i18n";
+import { useNodeArt } from "@/lib/node-art";
 import { useOverlay } from "@/lib/overlay";
 import { cn } from "@/lib/utils";
 
@@ -9,6 +10,8 @@ import { BarTip } from "./fab";
 import { FilterDot, FilterSection, PILL_CLASS, Segmented } from "./filter-controls";
 import {
   picksWorks,
+  ARTS,
+  showsArt,
   isFiltered,
   isWorksDisplay,
   CHARACTER_LAYOUTS,
@@ -45,6 +48,7 @@ export function ViewToolbar({
   const view = viewOf(display);
   const [open, setOpen] = useOverlay("view");
   const filtered = isFiltered(media, grouping);
+  const [art, setArt] = useNodeArt();
 
   if (part === "pages")
     return (
@@ -60,9 +64,19 @@ export function ViewToolbar({
         }))}
       />
     );
-  if (view !== "characters" && !(showsWorks(view) && isWorksDisplay(display))) return null;
+  if (view !== "characters" && !(showsWorks(view) && isWorksDisplay(display)) && !showsArt(view))
+    return null;
   return (
     <div className="flex items-center gap-2">
+      {showsArt(view) && (
+        <Segmented
+          inline
+          label={t.nodeArt}
+          value={art}
+          onChange={setArt}
+          options={ARTS.map((a) => ({ ...a, label: t[a.label] }))}
+        />
+      )}
       {view === "characters" && (
         <>
           <Segmented
