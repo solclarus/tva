@@ -1,17 +1,17 @@
 import { expect, test } from "@playwright/test";
 
 test("switches to Japanese and remembers it", async ({ page }) => {
-  await page.goto("./?work=thor-ragnarok");
-  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText("Thor: Ragnarok");
-  await page.getByRole("button", { name: /^Menu( \(filtered\))?$/ }).click();
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  // Settings is a page of its own, from the menu at the sidebar's foot.
+  await page.goto("./");
+  await page
+    .getByRole("navigation", { name: "Menu" })
+    .getByRole("button", { name: "Settings" })
+    .click();
+  await expect(page).toHaveURL(/\/settings(\?|$)/);
   await page.getByRole("button", { name: "日本語" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
-  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText(
-    "マイティ・ソー バトルロイヤル",
-  );
-  await expect(page.getByRole("button", { name: /^メニュー(（絞り込み中）)?$/ })).toBeVisible();
-  await page.reload();
+  await expect(page.getByRole("main", { name: "設定" })).toBeVisible();
+  await page.goto("./?work=thor-ragnarok");
   await expect(page.locator("[data-slot=detail-title]").first()).toHaveText(
     "マイティ・ソー バトルロイヤル",
   );

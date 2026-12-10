@@ -63,7 +63,7 @@ const en = {
     places: "Where the stories take place, on a globe; pick a place for its works.",
     records:
       "What you've watched: how far through you are, by phase and franchise, and a picture to share.",
-  } as Record<View, string>,
+  } as Partial<Record<View, string>>,
   howRoutes: "Routes to try",
   howTips: "Tips",
   howTipList: [
@@ -285,6 +285,7 @@ const en = {
   selectAll: "Select all",
   deselectAll: "Deselect all",
   selectStop: "Stop picking",
+  sidebar: "Sidebar",
   selectWorks: "Pick works to mark",
   selectedCount: (n: number) => `${n} selected`,
   selectHint: "Tap works to pick them",
@@ -307,10 +308,10 @@ const en = {
     "An unofficial, fan-made map of how Marvel films and series connect, to help decide what to watch before what.",
   aboutData: "Data",
   aboutDataBody:
-    "Release dates, posters and running times come from TMDB; where each work streams in Japan comes from JustWatch, via TMDB. Character pictures come from the Marvel Database (marvel.fandom.com), and where it has none, the actor's photo from TMDB. Connections between works and Earth designations are compiled by hand; Earth numbers not stated on screen follow the Marvel Database.",
+    "Works and posters come from TMDB, streaming in Japan from JustWatch (via TMDB), and character pictures from the Marvel Database. Connections and Earth numbers are compiled by hand.",
   aboutOffMap: "Not on the map",
   aboutOffMapBody:
-    "A work outside the MCU is on the map only when a line ties it in, and announced works wait for a title and a year. These are left off for now, each with what would bring it in.",
+    "Works outside the MCU appear only when tied to it, and announced works once they have a title and a year.",
   offMapShow: (n: number) => `Show the ${n} left off`,
   offMapHide: "Hide the list",
   offMapReason: {
@@ -321,13 +322,11 @@ const en = {
   } as Record<OffMapReason, string>,
   offMapRemoved: "Was on the map",
   aboutSupport: "Support",
-  aboutSupportBody:
-    "TVA is free, with no ads. If you'd like to support it, a coffee goes toward keeping it up to date.",
+  aboutSupportBody: "Free, with no ads. A coffee helps keep it up to date.",
   aboutRights: "Rights",
   aboutRightsBody:
-    "This is a fan project, not affiliated with or endorsed by Marvel, Disney, Sony Pictures, Netflix, or 20th Century Studios; TVA here stands for Timeline Viewing Assistant. Titles, characters, and logos are trademarks of their owners; posters are © their respective studios and are shown via TMDB to identify each work.",
-  aboutLicenseBody:
-    "The source code is released under the MIT License. It does not cover the titles, posters, or trademarks above.",
+    "A fan project, not affiliated with or endorsed by Marvel, Disney, Sony or other rights holders. Titles, characters and logos are trademarks of their owners; posters are © their studios, shown via TMDB.",
+  aboutLicenseBody: "Code under the MIT License (titles, posters and trademarks excluded).",
   viewOnGitHub: "View on GitHub",
   close: "Close",
 };
@@ -585,6 +584,7 @@ const ja: Messages = {
   selectAll: "すべて選択",
   deselectAll: "選択を解除",
   selectStop: "選択をやめる",
+  sidebar: "サイドバー",
   selectWorks: "作品を選んでまとめて記録",
   selectedCount: (n) => `${n}件を選択中`,
   selectHint: "作品をタップして選択",
@@ -606,10 +606,10 @@ const ja: Messages = {
     "マーベルの映画・ドラマのつながりを1枚にまとめた、ファンによる非公式マップです。どの作品の前に何を観ればいいかを確かめられます。",
   aboutData: "データ",
   aboutDataBody:
-    "公開日・ポスター・上映時間は TMDB から、日本での配信情報は TMDB 経由で JustWatch から取得しています。キャラクターの画像は Marvel Database（marvel.fandom.com）から、ないものは TMDB の俳優写真を使っています。作品同士のつながりとアース番号は手作業でまとめたもので、作中で明示されていないアース番号は Marvel Database に従っています。",
+    "作品データとポスターは TMDB、日本の配信情報は JustWatch（TMDB 経由）、キャラクター画像は Marvel Database から。作品のつながりとアース番号は手作業でまとめています。",
   aboutOffMap: "マップにない作品",
   aboutOffMapBody:
-    "MCU 以外の作品は、MCU とつながる場合だけ載せています。発表済みの作品は、タイトルと公開年が決まってから載せます。いま載せていない作品と、載せる条件の一覧です。",
+    "MCU 以外の作品は MCU とつながる場合だけ、発表済みの作品はタイトルと公開年が決まってから載せます。",
   offMapShow: (n) => `${n}件を表示`,
   offMapHide: "一覧を閉じる",
   offMapReason: {
@@ -620,13 +620,11 @@ const ja: Messages = {
   },
   offMapRemoved: "以前は掲載",
   aboutSupport: "応援",
-  aboutSupportBody:
-    "TVA は無料・広告なしで公開しています。応援してもらえると、作品データを最新に保つ励みになります。",
+  aboutSupportBody: "無料・広告なしで公開しています。応援がデータ更新の励みになります。",
   aboutRights: "権利表記",
   aboutRightsBody:
-    "本サイトはファンによる非公式プロジェクトで、Marvel、Disney、Sony Pictures、Netflix、20th Century Studios とは関係がなく、承認も受けていません。サイト名の TVA は Timeline Viewing Assistant の略です。作品名・キャラクター・ロゴは各権利者の商標です。ポスターの著作権は各スタジオに帰属し、作品を識別するために TMDB 経由で表示しています。",
-  aboutLicenseBody:
-    "ソースコードは MIT License で公開しています。上記の作品名・ポスター・商標はライセンスの対象外です。",
+    "ファンによる非公式プロジェクトで、Marvel・Disney・Sony ほか権利者とは関係ありません。作品名・キャラクター・ロゴは各権利者の商標、ポスターの著作権は各スタジオに帰属し、TMDB 経由で表示しています。",
+  aboutLicenseBody: "コードは MIT License（作品名・ポスター・商標は対象外）。",
   viewOnGitHub: "GitHub で見る",
   close: "閉じる",
 };

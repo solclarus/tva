@@ -4,9 +4,6 @@ import { cn } from "@/lib/utils";
 // lists either side of places and characters, home's columns), in pixels:
 // --side-width in globals.css.
 export const SIDE_WIDTH = 384;
-// Where a view's room starts on the left beside the card or the left list,
-// which stand in one place: their inset, their width and a gap.
-export const CARD_ROOM = 16 + SIDE_WIDTH + 24;
 // The same on the right, beside the right list: past the sidebar below xl.
 export const rightRoom = (wider: boolean) => (wider ? 16 : 112) + SIDE_WIDTH + 24;
 
@@ -66,12 +63,24 @@ export function SideList({
   return (
     <section
       aria-label={label}
+      // Docked down the right on the widest screens: the card and the zoom
+      // keep clear of it (see --pane).
+      data-pane={wider ? side : undefined}
       className={cn(
-        "absolute bottom-4 z-20 flex w-(--side-width) flex-col gap-2 rounded-surface hud-glass p-3",
-        // Where the card stands, so it takes the left list's place exactly:
-        // below the top bar where it lines the top (xl); else from the top.
-        side === "left" ? "left-4" : wider ? "right-4" : "right-28",
-        wider ? "top-20" : "top-4",
+        "absolute z-20 flex w-(--side-width) flex-col gap-2 p-3",
+        // Beside the sidebar on the widest screens, a pane down the screen's
+        // edge, as in an issue tracker; narrower, a panel floating clear of
+        // the bar's column.
+        wider
+          ? "inset-y-0 border-tint/10 bg-background/75 backdrop-blur-xl"
+          : "inset-y-4 rounded-surface hud-glass",
+        side === "left"
+          ? wider
+            ? "left-0 border-r"
+            : "left-4"
+          : wider
+            ? "right-0 border-l"
+            : "right-28",
         className,
       )}
     >

@@ -99,25 +99,25 @@ test("hovering a poster focuses its relatives, not its phase", async ({ page }) 
   await expect.poll(() => opacityOf(page, "moon-knight")).toBe(1);
 });
 
-test("About shows the TMDB notice", async ({ page }) => {
+test("About is a page of its own, with the TMDB notice", async ({ page }) => {
   await page.goto("./?view=map");
-  await page.getByRole("button", { name: /^Menu( \(filtered\))?$/ }).click();
-  await page.getByRole("button", { name: "About" }).click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("not endorsed, certified, or otherwise approved by TMDB");
-  await expect(dialog.getByRole("img", { name: "TMDB" })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(dialog).toHaveCount(0);
+  await page
+    .getByRole("navigation", { name: "Menu" })
+    .getByRole("button", { name: "About" })
+    .click();
+  await expect(page).toHaveURL(/\/about(\?|$)/);
+  const about = page.getByRole("main", { name: "About" });
+  await expect(about).toContainText("not endorsed, certified, or otherwise approved by TMDB");
+  await expect(about.getByRole("img", { name: "TMDB" })).toBeVisible();
 });
 
 test("About lists the works left off the map", async ({ page }) => {
   await page.goto("./?view=map");
-  await page.getByRole("button", { name: /^Menu( \(filtered\))?$/ }).click();
-  await page.getByRole("button", { name: "About" }).click();
-  const dialog = page.locator("[data-slot=dialog-content]");
-  await dialog.getByRole("button", { name: /Show the \d+ left off/ }).click();
-  await expect(dialog).toContainText("X-Men '97");
-  await expect(dialog).toContainText("Was on the map");
+  await page.goto("./en/about");
+  const about = page.getByRole("main", { name: "About" });
+  await about.getByRole("button", { name: /Show the \d+ left off/ }).click();
+  await expect(about).toContainText("X-Men '97");
+  await expect(about).toContainText("Was on the map");
 });
 
 test("a poster TMDB can't serve falls back to stand-in art", async ({ page }) => {
@@ -214,11 +214,8 @@ test("settings switch with buttons and filter groups with chips", async ({ page 
 });
 
 test("a route's card lists its works, and picking one shows it", async ({ page }) => {
-  await page.goto("./?media=movie");
-  await page.getByRole("button", { name: /^Menu( \(filtered\))?$/ }).click();
-  await page.getByRole("button", { name: "How to use" }).click();
-  await page.getByRole("button", { name: /The Defenders Saga/ }).click();
-  await expect(page).toHaveURL(/list=route%3Adefenders/);
+  // On the map with films alone, a route's card opens from its link.
+  await page.goto("./?view=map&media=movie&list=route%3Adefenders");
   await expect(page.getByRole("list", { name: "The Defenders Saga" }).locator("li")).toHaveCount(
     14,
   );
@@ -278,12 +275,6 @@ test("the bar keeps moving between screens apart from laying out the works", asy
   await page.getByRole("button", { name: /^View:/ }).click();
   await expect(panel.getByRole("group", { name: "Layout" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: /^Menu$/ }).click();
-  // How to use: the views, the lines, routes to try and tips, together.
-  await panel.getByRole("button", { name: "How to use" }).click();
-  await expect(panel).toContainText("Reference only");
-  await expect(panel).toContainText("Routes to try");
-  await page.keyboard.press("Escape");
 
   // Whatever can be clicked shows a pointer, menu items included.
   const cursor = (locator: import("@playwright/test").Locator) =>
@@ -291,6 +282,15 @@ test("the bar keeps moving between screens apart from laying out the works", asy
   await page.getByRole("button", { name: /^View:/ }).click();
   expect(await cursor(page.getByRole("button", { name: "Release", exact: true }))).toBe("pointer");
   expect(await cursor(page.locator('button[aria-label="Iron Man"]'))).toBe("pointer");
+  await page.keyboard.press("Escape");
+
+  // How to use, from the menu, is a page of its own: the views, the lines,
+  // routes to try and tips, together.
+  await page.getByRole("button", { name: /^Menu$/ }).click();
+  await panel.getByRole("button", { name: "How to use" }).click();
+  const help = page.getByRole("main", { name: "How to use" });
+  await expect(help).toContainText("Reference only");
+  await expect(help).toContainText("Routes to try");
 });
 
 test("the command palette runs commands and opens works from the keyboard", async ({ page }) => {
@@ -339,7 +339,7 @@ test("only one menu or dialog is open at a time, over a quiet map", async ({ pag
   await expect(page.locator("body")).not.toHaveAttribute("data-overlay", /.+/);
 });
 
-test("on the widest screens the View controls line the top", async ({ page }) => {
+test("on the widest screens the View controls stand down the sidebar", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("./?view=map");
   // Where to look, then, for the works, how: the layout and the order.

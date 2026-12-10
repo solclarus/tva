@@ -16,7 +16,7 @@ import { Globe, middleOf, type GlobeView } from "./globe";
 import { Hint } from "./hint";
 import { Logo } from "./logo";
 import { Poster } from "./poster";
-import { CARD_ROOM, PRESSED, rightRoom, SIDE_ROW, SideCount, SideList } from "./side-list";
+import { rightRoom, SIDE_ROW, SideCount, SideList } from "./side-list";
 import { SpaceMap } from "./space-map";
 import { useOutsideClose } from "./use-outside-close";
 import { useTapAway } from "./use-tap-away";
@@ -39,19 +39,13 @@ const BY_WORKS = <T extends { works: string[] }>(list: T[]) =>
   [...list].sort((a, b) => b.works.length - a.works.length);
 const EARTH_INDEX = BY_WORKS(SPOTS);
 const SPACE_INDEX = BY_WORKS(SPACE.filter((s) => s.key !== EARTH));
-const PLACED_WORKS = [...new Set([...Object.keys(PLACES), ...SPACE.flatMap((s) => s.works)])]
-  .flatMap((id) => WORK_BY_ID.get(id) ?? [])
-  .sort((a, b) => a.releaseDate.localeCompare(b.releaseDate));
 
 export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Props) {
   const { t, titleOf, locale } = useI18n();
   const wide = useWide();
   const wider = useWider();
   const [picked, setPicked] = useState<string | null>(null);
-  // A work picked in the list of works: its places light and the globe
-  // turns to them, but no card opens, so the list stays (its row marked).
-  const [focused, setFocused] = useState<string | null>(null);
-  const focusId = selectedId ?? focused;
+  const focusId = selectedId;
   // Which scale: Earth's places on the globe, or the worlds in space. A
   // work set mostly off Earth opens on space, one mostly on it on the globe;
   // picking Earth in space, or switching, changes it.
@@ -65,13 +59,11 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
   // Picking a place, or picking it again to let it go, lets go of a work
   // picked in the list too, so only the place is lit.
   const togglePlace = (key: string) => {
-    setFocused(null);
     setPicked((current) => (current === key ? null : key));
   };
   // A tap on space or the globe's ground lets go of everything picked.
   const tapAway = useTapAway(() => {
     setPicked(null);
-    setFocused(null);
     onDeselect();
   });
   const spot = SPOTS.find((s) => s.key === picked) ?? null;
@@ -100,22 +92,11 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
 
   // A work picked from a place's posters is picked in the list of works
   // (and brought into view there), as picking its row would.
-  const worksList = useRef<HTMLOListElement>(null);
   // A phone's card of a place, at the top like a work's, and closing the
   // same way: a click outside it.
   const placeCard = useRef<HTMLElement>(null);
   const placeCardShown = !!shown && !wide && !cardShown;
   useOutsideClose(placeCard, placeCardShown, shown?.key ?? "", () => setPicked(null));
-  useEffect(() => {
-    if (!focused) return;
-    worksList.current
-      ?.querySelector(`[data-work="${CSS.escape(focused)}"]`)
-      ?.scrollIntoView({ block: "nearest", behavior: motionMs(1) ? "smooth" : "auto" });
-  }, [focused]);
-  const focusWork = (id: string) => {
-    setPicked(null);
-    setFocused(id);
-  };
 
   const target = useMemo<GlobeView>(() => {
     if (spot) return { lat: spot.lat, lon: spot.lon };
@@ -123,13 +104,12 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
     return HOME;
   }, [spot, own]);
 
-  // The globe as large as the room left by the card and the controls.
-  // On a computer the lists stand either side (the card takes the left
-  // when it's open).
+  // The globe as large as the room left by the card, the controls and, on
+  // a computer, the list of places on the right.
   const room = {
-    left: wide ? CARD_ROOM : 16,
+    left: 16,
     right: wide ? rightRoom(wider) : 16,
-    top: cardShown || placeCardShown ? 160 : wider ? 88 : 24,
+    top: cardShown || placeCardShown ? 160 : 24,
     // On a phone the strip of places stands over the bar.
     bottom: wide ? 24 : 212,
   };
@@ -228,38 +208,6 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
 
       {wide && (
         <SideList
-          side="left"
-          wider={wider}
-          label={t.placesWorks(PLACED_WORKS.length)}
-          icon={<Film className="size-3.5 text-marquee" aria-hidden />}
-          listRef={worksList}
-        >
-          {PLACED_WORKS.map((work) => {
-            const on = work.id === focused;
-            return (
-              <li key={work.id} data-work={work.id} className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPicked(null);
-                    setFocused(on ? null : work.id);
-                  }}
-                  aria-pressed={on}
-                  className={cn(SIDE_ROW, PRESSED)}
-                >
-                  <Thumb work={work} poster="h-11 w-7.5" logo="h-7 w-13" />
-                  <span className="min-w-0 flex-1 truncate">{titleOf(work)}</span>
-                  <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
-                    {work.releaseDate.slice(0, 4)}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </SideList>
-      )}
-      {wide && (
-        <SideList
           side="right"
           wider={wider}
           label={t.placesIndex}
@@ -322,9 +270,8 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
                       <li key={id}>
                         <button
                           type="button"
-                          // With the card open (the list of works giving way to
-                          // it) a poster moves the card to its work instead.
-                          onClick={() => (cardShown ? onSelect(id) : focusWork(id))}
+                          // A poster opens its work's card.
+                          onClick={() => onSelect(id)}
                           title={titleOf(work)}
                           aria-label={titleOf(work)}
                           className="block rounded-xs transition hover:brightness-125 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"

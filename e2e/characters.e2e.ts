@@ -67,9 +67,7 @@ test("the characters view shows who lives on which Earth, and opens their cards"
   await expect(page).toHaveURL(/\/characters(\?|$)/);
 });
 
-test("on a computer the characters view lists everyone and every Earth beside it", async ({
-  page,
-}) => {
+test("on a computer the characters view lists every Earth beside it", async ({ page }) => {
   await page.goto("./?view=characters");
   const earths = page.getByRole("region", { name: "Every Earth, most people first" });
   const fox = earths.getByRole("button", { name: /Earth-10005/ });
@@ -99,13 +97,6 @@ test("on a computer the characters view lists everyone and every Earth beside it
     .first()
     .click();
   await expect(page.locator("[data-slot=detail-title]")).toBeVisible();
-  // The list of everyone opens a card too, and steps aside for it.
-  await page.goto("./?view=characters");
-  await page
-    .getByRole("region", { name: /^Characters, most works first/ })
-    .getByRole("button", { name: /^Nick Fury/ })
-    .click();
-  await expect(page.locator("[data-slot=detail-title]")).toHaveText(/Nick Fury/);
 });
 
 test("the characters view opens on the MCU's Earth, zooms, and fits the whole", async ({
@@ -130,13 +121,12 @@ test("the places view puts the works on a globe, and picks one from a place", as
   await view.getByRole("button", { name: "Prague, Czechia", exact: true }).click({ force: true });
   const works = page.getByRole("list", { name: "Works set in Prague" });
   await expect(works.getByRole("listitem")).toHaveCount(1);
-  // On a computer its poster picks the work in the list of works, no card.
+  // Its poster opens the work's card, the globe staying.
   await works.getByRole("button", { name: /Spider-Man: Far From Home/ }).click();
-  await expect(
-    page.getByRole("list", { name: /^Works with a place/ }).getByRole("button", { pressed: true }),
-  ).toContainText("Spider-Man: Far From Home");
-  await expect(page.locator("[data-slot=detail-title]")).toHaveCount(0);
-  await expect(page).toHaveURL(/\/places(\?|$)/);
+  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText(
+    "Spider-Man: Far From Home",
+  );
+  await expect(page).toHaveURL(/\/places\?.*work=spider-man-far-from-home/);
 });
 
 test("the places view goes up to space, where Earth is one world, and back", async ({ page }) => {
@@ -159,7 +149,7 @@ test("the places view goes up to space, where Earth is one world, and back", asy
   ).toHaveCount(1);
 });
 
-test("on a computer the places stand beside the globe: every work, and every place", async ({
+test("on a computer every place stands beside the globe, and a poster opens its work", async ({
   page,
 }) => {
   await page.goto("./?view=places");
@@ -169,8 +159,7 @@ test("on a computer the places stand beside the globe: every work, and every pla
   await newYork.click();
   await expect(newYork).toHaveAttribute("aria-pressed", "true");
   await expect(places.getByRole("button", { name: /^London, United Kingdom \d/ })).toBeVisible();
-  // A poster picks its work in the list of works, on the left, without a
-  // card, and the place lets go.
+  // A poster opens its work's card.
   const poster = places
     .getByRole("list", { name: "Works set in New York, United States" })
     .getByRole("listitem")
@@ -178,17 +167,7 @@ test("on a computer the places stand beside the globe: every work, and every pla
     .getByRole("button");
   const title = (await poster.getAttribute("aria-label"))!;
   await poster.click();
-  const works = page.getByRole("list", { name: /^Works with a place/ });
-  await expect(works.getByRole("button", { pressed: true })).toContainText(title);
-  await expect(page.locator("[data-slot=detail-title]")).toHaveCount(0);
-  await expect(newYork).toHaveAttribute("aria-pressed", "false");
-
-  // Picking a work on the left marks it and turns the globe to its places,
-  // without a card.
-  const ironMan = works.getByRole("button", { name: "Iron Man 2008", exact: true });
-  await ironMan.click();
-  await expect(ironMan).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("[data-slot=detail-title]")).toHaveCount(0);
+  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText(title);
 });
 
 test("the characters can show as tiles, Earth by Earth, each opening their card", async ({

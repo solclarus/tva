@@ -178,7 +178,7 @@ export function ListView({
         selecting ? "pb-44 lg:pb-24" : "pb-28 lg:pb-8",
         // Under the card, which floats over the top; on wide screens, below
         // the search at the top right too.
-        cardShown ? "pt-36 sm:pt-44" : "pt-4 lg:pt-20 xl:pl-6",
+        cardShown ? "pt-36 sm:pt-44" : "pt-4 lg:pt-20 xl:pt-8 xl:pl-6",
       )}
     >
       <div className="@container mx-auto flex w-full max-w-7xl flex-col gap-6">

@@ -53,6 +53,9 @@ export const SCREENS = {
   characters: { ja: "キャラクター", en: "Characters" },
   places: { ja: "舞台", en: "Places" },
   watching: { ja: "視聴記録", en: "Your watching" },
+  help: { ja: "使い方", en: "How to use" },
+  about: { ja: "このサイトについて", en: "About" },
+  settings: { ja: "設定", en: "Settings" },
 } as const;
 
 export function screenPage(lang: "ja" | "en", screen: keyof typeof SCREENS): PageMeta {

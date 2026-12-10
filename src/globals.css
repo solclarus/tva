@@ -51,6 +51,10 @@
      computer: the card, Places' and Characters' lists, home's columns.
      SIDE_WIDTH in side-list.tsx is the same in pixels. */
   --side-width: 24rem;
+  /* The sidebar's width on the widest screens (none narrower). */
+  --rail: 0px;
+  /* The width of a pane docked down the screen's right (none without one). */
+  --pane: 0px;
   /* The whole app is a hologram (after the places' globe): a deep navy
      ground, fine lines, and one light, a cyan. Dark only: the light needs
      the dark to glow in. */
@@ -340,5 +344,11 @@ body[data-overlay] [data-slot="tooltip-content"] {
 @media (prefers-reduced-motion: reduce) {
   .select-glow::before {
     animation: none;
+  }
+}
+
+@media (width >= 80rem) {
+  :root {
+    --rail: 16rem;
   }
 }

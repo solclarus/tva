@@ -55,6 +55,7 @@ const PlacesView = lazy(() =>
 const CharacterMap = lazy(() =>
   import("./character-map").then((module) => ({ default: module.CharacterMap })),
 );
+import { AboutPage, HelpPage, SettingsPage } from "./app-pages";
 import { CharacterTiles } from "./character-tiles";
 import { CommandBar } from "./command-bar";
 import { attachDesktopInput, keepInView } from "./desktop-input";
@@ -501,97 +502,109 @@ export function Graph() {
 
   return (
     <>
-      {display === "home" ? (
-        <HomeView
-          selectedId={selectedId}
-          onOpenWork={(id) => handleSearchSelect(id)}
-          onOpenProgress={() => showDisplay("records")}
-          onOpenRoute={(id) => card.openRoute(id)}
-          onOpenCharacter={(id) => card.openCharacter(id, "search")}
-          onExplore={(target, order) => {
-            if (order) setMode(order);
-            showDisplay(target);
-          }}
-          onOpenMap={(id) => {
-            setMode("recommended");
-            showDisplay("map");
-            if (id) handleSearchSelect(id);
-          }}
-          onMarkInList={() => {
-            showDisplay("list");
-            setListSelecting(true);
-          }}
-        />
-      ) : display === "map" ? (
-        <>
-          {map}
-          {mode === "recommended" && card.current === null && <MapLegend />}
-        </>
-      ) : display === "records" ? (
-        <RecordsView
-          onOpenWork={(id) => handleSearchSelect(id)}
-          onOpenRoute={(id) => card.openRoute(id)}
-          onOpenCharacter={(id) => card.openCharacter(id, "search")}
-          onOpenPlaces={() => showDisplay("places")}
-          onMarkInList={() => {
-            showDisplay("list");
-            setListSelecting(true);
-          }}
-        />
-      ) : display === "places" ? (
-        <Suspense fallback={<ScreenLoader />}>
-          <PlacesView
+      {/* The screen, beside the sidebar on the widest screens: the sidebar
+          is no part of it, so whatever stands fixed on the screen (the card,
+          the bars over a view, the picking glow) is placed within this, which
+          contains it, not the window. */}
+      <div className="relative h-dvh xl:ml-(--rail) xl:contain-[layout] xl:has-data-[pane=right]:[--pane:var(--side-width)]">
+        {display === "home" ? (
+          <HomeView
             selectedId={selectedId}
-            onSelect={(id) => card.select(id)}
-            onDeselect={card.close}
-            cardShown={card.current !== null}
+            onOpenWork={(id) => handleSearchSelect(id)}
+            onOpenProgress={() => showDisplay("records")}
+            onOpenRoute={(id) => card.openRoute(id)}
+            onOpenCharacter={(id) => card.openCharacter(id, "search")}
+            onExplore={(target, order) => {
+              if (order) setMode(order);
+              showDisplay(target);
+            }}
+            onOpenMap={(id) => {
+              setMode("recommended");
+              showDisplay("map");
+              if (id) handleSearchSelect(id);
+            }}
+            onMarkInList={() => {
+              showDisplay("list");
+              setListSelecting(true);
+            }}
           />
-        </Suspense>
-      ) : display === "character-tiles" ? (
-        <CharacterTiles
-          currentId={current?.kind === "character" ? current.id : null}
-          onPick={(id) => card.openCharacter(id, "search")}
-        />
-      ) : display === "characters" ? (
-        <Suspense fallback={<ScreenLoader />}>
-          <CharacterMap
+        ) : display === "map" ? (
+          <>
+            {map}
+            {mode === "recommended" && card.current === null && <MapLegend />}
+          </>
+        ) : display === "help" ? (
+          <HelpPage onRoute={(id) => card.openRoute(id)} />
+        ) : display === "about" ? (
+          <AboutPage />
+        ) : display === "settings" ? (
+          <SettingsPage />
+        ) : display === "records" ? (
+          <RecordsView
+            onOpenWork={(id) => handleSearchSelect(id)}
+            onOpenRoute={(id) => card.openRoute(id)}
+            onOpenCharacter={(id) => card.openCharacter(id, "search")}
+            onOpenPlaces={() => showDisplay("places")}
+            onMarkInList={() => {
+              showDisplay("list");
+              setListSelecting(true);
+            }}
+          />
+        ) : display === "places" ? (
+          <Suspense fallback={<ScreenLoader />}>
+            <PlacesView
+              selectedId={selectedId}
+              onSelect={(id) => card.select(id)}
+              onDeselect={card.close}
+              cardShown={card.current !== null}
+            />
+          </Suspense>
+        ) : display === "character-tiles" ? (
+          <CharacterTiles
             currentId={current?.kind === "character" ? current.id : null}
             onPick={(id) => card.openCharacter(id, "search")}
-            onDeselect={card.close}
-            pickedEarth={current?.kind === "earth" ? current.id : null}
-            onPickEarth={(earth) => (earth ? card.openEarth(earth) : card.close())}
-            cardShown={card.current !== null}
           />
-        </Suspense>
-      ) : (
-        <ListView
-          mode={mode}
-          grouping={grouping}
-          graph={viewGraph}
-          selectedId={selectedId}
-          activeSet={selectedId || listed ? activeSet : null}
-          onSelect={handleSelect}
-          cardShown={card.current !== null}
-          selecting={listSelecting}
-          onSelectingChange={setListSelecting}
-          tiles={display === "tiles"}
+        ) : display === "characters" ? (
+          <Suspense fallback={<ScreenLoader />}>
+            <CharacterMap
+              currentId={current?.kind === "character" ? current.id : null}
+              onPick={(id) => card.openCharacter(id, "search")}
+              onDeselect={card.close}
+              pickedEarth={current?.kind === "earth" ? current.id : null}
+              onPickEarth={(earth) => (earth ? card.openEarth(earth) : card.close())}
+              cardShown={card.current !== null}
+            />
+          </Suspense>
+        ) : (
+          <ListView
+            mode={mode}
+            grouping={grouping}
+            graph={viewGraph}
+            selectedId={selectedId}
+            activeSet={selectedId || listed ? activeSet : null}
+            onSelect={handleSelect}
+            cardShown={card.current !== null}
+            selecting={listSelecting}
+            onSelectingChange={setListSelecting}
+            tiles={display === "tiles"}
+          />
+        )}
+        <DetailPanel
+          view={card.current}
+          previous={card.previous}
+          graph={graph}
+          onClose={card.close}
+          onBack={card.back}
+          onTogglePanel={(panel) => {
+            card.togglePanel(panel);
+            card.setSize("large");
+          }}
+          onPick={(id) => reveal(id) && card.pick(id)}
+          size={card.size}
+          onResize={card.resize}
+          onCharacter={(id) => card.openCharacter(id, "card")}
         />
-      )}
-      <DetailPanel
-        view={card.current}
-        previous={card.previous}
-        graph={graph}
-        onClose={card.close}
-        onBack={card.back}
-        onTogglePanel={(panel) => {
-          card.togglePanel(panel);
-          card.setSize("large");
-        }}
-        onPick={(id) => reveal(id) && card.pick(id)}
-        size={card.size}
-        onResize={card.resize}
-        onCharacter={(id) => card.openCharacter(id, "card")}
-      />
+      </div>
 
       <CommandBar
         selectedId={selectedId}

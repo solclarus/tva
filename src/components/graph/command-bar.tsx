@@ -5,17 +5,16 @@ import type { GroupBy, Grouping } from "@/lib/graph/groups";
 import type { ViewMode } from "@/lib/graph/layout";
 import type { MediaFilter } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
-import { openOverlay, useOverlay } from "@/lib/overlay";
+import { openOverlay } from "@/lib/overlay";
 import type { Display } from "@/lib/url-state";
 import { useWide, useWider } from "@/lib/use-wide";
+import { cn } from "@/lib/utils";
 
-import { AboutDialog } from "./about-dialog";
 import { Brand } from "./brand";
 import { CommandPalette } from "./command-palette";
-import { BarTip, FabBar, type TipSide } from "./fab";
+import { BarTip, FabBar, SIDEBAR_ROW, type TipSide } from "./fab";
 import { SettingsMenu } from "./settings-menu";
-import { ViewMenu } from "./view-menu";
-import { ViewToolbar } from "./view-toolbar";
+import { FormatControls, PageList, ViewMenu } from "./view-menu";
 import { layoutsFor, showsArt, viewOf, type DisplayTarget } from "./views";
 
 interface Props {
@@ -58,7 +57,6 @@ export function CommandBar({
   onSelectingChange,
 }: Props) {
   const { t } = useI18n();
-  const [aboutOpen, setAboutOpen] = useOverlay("about");
   const wide = useWide();
   const wider = useWider();
   const tip: TipSide = wider ? "bottom" : wide ? "left" : "top";
@@ -97,26 +95,24 @@ export function CommandBar({
   const formatShown = layoutsFor(viewOf(display)).length > 0 || showsArt(viewOf(display));
   const menu = (
     <SettingsMenu
-      onAbout={() => setAboutOpen(true)}
-      onProgressOpen={onProgressOpen}
-      onRouteOpen={onRouteOpen}
+      current={display}
+      onOpen={onDisplayChange}
       side={wide ? "left" : "top"}
       tip={tip}
     />
   );
   const about = (
     <>
-      <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />
       <CommandPalette
         selectedId={selectedId}
+        onProgressOpen={onProgressOpen}
         display={display}
         onDisplayChange={onDisplayChange}
         mode={mode}
         onModeChange={onModeChange}
-        onProgressOpen={onProgressOpen}
         onRouteOpen={onRouteOpen}
         onCharacterOpen={onCharacterOpen}
-        onAbout={() => setAboutOpen(true)}
+        onAbout={() => onDisplayChange("about")}
         onSearchSelect={onSearchSelect}
       />
     </>
@@ -137,40 +133,58 @@ export function CommandBar({
       selecting,
       onSelectingChange,
     };
+    // On the widest screens, a sidebar fixed down the left, as in an issue
+    // tracker: the name (home), search, the screens, what only this screen
+    // offers, and the menu at the foot. The views stand beside it.
     return (
-      <div
+      <aside
         data-slot="command-bar"
-        className="pointer-events-none fixed inset-x-4 top-4 z-40 flex items-start justify-between gap-3"
+        aria-label={t.sidebar}
+        className="fixed inset-y-0 left-0 z-40 flex w-(--rail) flex-col border-r border-tint/10 bg-background/85 backdrop-blur-xl"
       >
-        <FabBar from="top" className="pointer-events-auto">
+        <div className="flex h-14 shrink-0 items-center px-4">
           <button
             type="button"
             onClick={() => onDisplayChange("home")}
             aria-label={t.brandHome}
             aria-current={display === "home" ? "page" : undefined}
-            className="mr-1 rounded-full py-0.5 pr-3 pl-1 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+            className="-ml-1 rounded-md px-1 py-0.5 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
           >
             <Brand />
           </button>
-          <span aria-hidden className="h-5 w-px bg-border/60" />
-          <ViewToolbar part="pages" {...toolbarProps} />
-        </FabBar>
-        <div className="flex items-start gap-4">
-          {/* What only this screen offers, in a bar like the pages' one,
-              clear of the search and the menu. */}
-          {formatShown && (
-            <FabBar from="top" className="pointer-events-auto">
-              <ViewToolbar part="format" {...toolbarProps} />
-            </FabBar>
-          )}
-          {/* Search and the menu stand bare, without a bar of their own. */}
-          <div className="pointer-events-auto flex items-center gap-1 pt-2">
-            {search}
-            {menu}
+        </div>
+        <div className="flex shrink-0 flex-col gap-3 px-2.5">
+          <button
+            type="button"
+            onClick={() => openOverlay("palette")}
+            className={cn(SIDEBAR_ROW, "border border-tint/10 bg-tint/4")}
+          >
+            <Search className="size-4" aria-hidden />
+            <span className="flex-1 text-left">{t.search}</span>
+            <kbd
+              aria-hidden
+              className="rounded border border-tint/15 px-1 font-mono text-[0.625rem] text-muted-foreground"
+            >
+              /
+            </kbd>
+          </button>
+          <PageList
+            view={viewOf(display)}
+            onDisplayChange={onDisplayChange}
+            label={t.displayLabel}
+            rows
+          />
+        </div>
+        {formatShown && (
+          <div className="mt-4 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain border-t border-tint/8 px-2.5 py-4">
+            <FormatControls {...toolbarProps} inSidebar />
           </div>
+        )}
+        <div className="mt-auto shrink-0 border-t border-tint/8 p-2.5">
+          <SettingsMenu current={display} onOpen={onDisplayChange} side="left" tip="bottom" row />
         </div>
         {about}
-      </div>
+      </aside>
     );
   }
   if (wide) {

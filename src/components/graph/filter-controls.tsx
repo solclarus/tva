@@ -61,7 +61,7 @@ export function Segmented<T extends string>({
       {options.map(({ value: option, label: optionLabel, icon: Icon, lang }) => {
         const toggle = (
           <Toggle key={option} value={option} lang={lang} className={PILL_CLASS}>
-            {Icon && <Icon className="size-3.5" />}
+            {Icon && <Icon className="size-3.5 shrink-0" />}
             <span className={cn(inline && Icon && "sr-only")}>{optionLabel}</span>
           </Toggle>
         );
@@ -88,7 +88,7 @@ export function Segmented<T extends string>({
 // On a switch's tinted track muted text falls short of 4.5:1, so the
 // choices not taken are a shade darker.
 export const PILL_CLASS =
-  "flex min-h-8 items-center justify-center gap-1.5 rounded-full px-3 text-xs whitespace-nowrap text-foreground/70 transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee data-pressed:bg-tint/15 data-pressed:text-foreground";
+  "flex min-h-8 items-center justify-center gap-1.5 rounded-full px-2.5 text-xs whitespace-nowrap text-foreground/70 transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee data-pressed:bg-tint/15 data-pressed:text-foreground";
 
 export function MediaToggles({
   media,
@@ -119,7 +119,7 @@ export function MediaToggles({
               disabled={media.length === 1 && media[0] === medium}
               className={`${PILL_CLASS} disabled:cursor-default`}
             >
-              <Icon className="size-3.5" />
+              <Icon className="size-3.5 shrink-0" />
               {t[label]}
             </Toggle>
           );

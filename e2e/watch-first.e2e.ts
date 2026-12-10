@@ -39,9 +39,7 @@ test("a work with no prerequisites says you can start there", async ({ page }) =
 });
 
 test("a route opens as a card, and its works lead on from it", async ({ page }) => {
-  await page.goto("./?view=map");
-  await page.getByRole("button", { name: /^Menu( \(filtered\))?$/ }).click();
-  await page.getByRole("button", { name: "How to use" }).click();
+  await page.goto("./en/help");
   await page.getByRole("button", { name: /The MCU's Spider-Man/ }).click();
   await expect(title(page)).toHaveText("The MCU's Spider-Man");
   await expect(page).toHaveURL(/list=route%3Amcu-spider-man/);
@@ -53,10 +51,10 @@ test("a route opens as a card, and its works lead on from it", async ({ page }) 
   await page.getByRole("button", { name: "Back to The MCU's Spider-Man" }).click();
   await expect(title(page)).toHaveText("The MCU's Spider-Man");
 
-  // ✕ closes it all, leaving the map as it was.
+  // ✕ closes it all, leaving the page as it was.
   await page.getByRole("button", { name: "Clear selection" }).click();
   await expect(page).not.toHaveURL(/list=|work=/);
-  await expect(page.locator('button[aria-label="Iron Man"]')).toBeAttached();
+  await expect(page.getByRole("main", { name: "How to use" })).toBeVisible();
 });
 
 test("watched works are marked, leave time left, and are remembered", async ({ page }) => {
@@ -86,10 +84,9 @@ test("a whole list is marked at once, and Your watching counts it", async ({ pag
   await expect(page.getByRole("button", { name: "Unmark all" })).toBeVisible();
   await expect(page.locator("#card-thor")).toContainText("(watched)");
 
-  // Your watching, from the menu, is a page of its own: five works,
+  // Your watching, among the screens, is a page of its own: five works,
   // Phase 1 five in, and the five among the works watched.
-  await page.getByRole("button", { name: /^Menu( \(filtered\))?$/ }).click();
-  await page.getByRole("button", { name: "Your watching" }).click();
+  await page.getByRole("group", { name: "Show" }).getByRole("button", { name: "Watching" }).click();
   await expect(page).toHaveURL(/\/watching(\?|$)/);
   const records = page.getByRole("main", { name: "Your watching" });
   await expect(records.getByText(/^5 \/ \d+$/)).toBeVisible();
@@ -142,9 +139,8 @@ test("the card says where a work streams in Japan; About credits JustWatch", asy
   await page.goto("./?work=wandavision");
   const link = page.getByRole("link", { name: /Disney Plus/ });
   await expect(link).toHaveAttribute("href", /themoviedb\.org\/tv\/85271.*watch\?locale=JP/);
-  await page.getByRole("button", { name: /^Menu( \(filtered\))?$/ }).click();
-  await page.getByRole("button", { name: "About" }).click();
-  await expect(page.getByRole("dialog")).toContainText("JustWatch");
+  await page.goto("./en/about");
+  await expect(page.getByRole("main", { name: "About" })).toContainText("JustWatch");
 });
 
 test("a long press on a work in the list starts picking, with it checked", async ({ page }) => {

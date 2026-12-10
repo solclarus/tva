@@ -81,7 +81,7 @@ export function useSelectionFit({
         const card = document.querySelector("[data-slot=detail-card]")?.getBoundingClientRect();
         const cardBottom =
           card && card.height > 0 ? card.bottom - wrapper.getBoundingClientRect().top + 12 : 0;
-        const floor = viewport.width >= BREAKPOINTS.xl ? 96 : sidebar ? 32 : 24;
+        const floor = sidebar ? 32 : 24;
         const below = Math.min(
           Math.max(floor, cardBottom, selectedId ? (phone ? 120 : 150) : 0),
           viewport.height * 0.6 - 88,
