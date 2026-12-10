@@ -7,6 +7,7 @@ import { LOCALE_NAMES, LOCALES, useI18n, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 import { Section as Box, SectionLabel, Segmented } from "./filter-controls";
+import { toneOf } from "./icon-tones";
 import { EDGE_LEGEND, LineSample } from "./map-legend";
 import { RouteList } from "./progress-card";
 import { VIEWS } from "./views";
@@ -223,7 +224,11 @@ export function HelpPage({ onRoute }: { onRoute: (id: string) => void }) {
         <Box>
           {VIEWS.map(({ value, label, icon: Icon }) => (
             <div key={value} className="flex items-start gap-2 text-xs">
-              <Icon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+              <Icon
+                className="mt-0.5 size-3.5 shrink-0 text-muted-foreground"
+                style={toneOf(Icon)}
+                aria-hidden
+              />
               <span>
                 <span className="font-medium">{t[label]}</span>
                 <span className="text-muted-foreground"> · {t.howViewHints[value]}</span>

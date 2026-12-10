@@ -12,6 +12,7 @@ import { useWatched } from "@/lib/watched";
 
 import { EarthCircles } from "./earth-circles";
 import { Hint } from "./hint";
+import { toneOf } from "./icon-tones";
 import { Portrait } from "./portrait";
 import { rightRoom, SIDE_ROW, SideCount, SideList } from "./side-list";
 
@@ -155,7 +156,7 @@ export function CharacterMap({
           side="right"
           wider={wider}
           label={t.charactersEarths}
-          icon={<Globe2 className="size-3.5 text-marquee" aria-hidden />}
+          icon={<Globe2 className="size-3.5" style={toneOf(Globe2)} aria-hidden />}
           // Clear of the zoom controls in the corner below it.
         >
           {earths.map(({ earth, people }) => {
