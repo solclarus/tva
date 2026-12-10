@@ -39,6 +39,25 @@ function Heading({ icon: Icon, children }: { icon: LucideIcon; children: React.R
   );
 }
 
+// One part of a page: its heading, then what it holds close under it. Parts
+// stand well apart (see PageShell's children), so each reads as its own.
+function PageSection({
+  icon,
+  title,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-3">
+      <Heading icon={icon}>{title}</Heading>
+      {children}
+    </section>
+  );
+}
+
 function Section({
   icon,
   title,
@@ -49,7 +68,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="space-y-2 py-5">
+    <section className="space-y-3 py-9">
       <Heading icon={icon}>{title}</Heading>
       <div className="space-y-2 text-sm/relaxed">{children}</div>
     </section>
@@ -73,7 +92,7 @@ function PageShell({ label, children }: { label: string; children: React.ReactNo
       aria-label={label}
       className="h-dvh overflow-y-auto overscroll-contain hud-ground px-5 pt-10 pb-32 sm:px-8 sm:pt-16 lg:pr-28 lg:pb-16 xl:pr-8"
     >
-      <div className="mx-auto max-w-xl">{children}</div>
+      <div className="mx-auto max-w-3xl">{children}</div>
     </main>
   );
 }
@@ -88,27 +107,27 @@ export function AboutPage() {
     <PageShell label={t.about}>
       {/* The app's icon, in its dark variant, on the hologram's
             ground; beside the name, so it needs no text of its own. */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-6">
         <img
           src={`${import.meta.env.BASE_URL}favicon-dark.svg`}
           alt=""
-          className="size-14 shrink-0"
+          className="size-24 shrink-0 drop-shadow-[0_0_24px_rgb(255_60_60/0.25)]"
         />
         <div className="min-w-0">
-          <PageTitle>{t.aboutTitle}</PageTitle>
-          <p className="text-sm text-muted-foreground" lang="en">
+          <h1 className="text-4xl/tight font-semibold tracking-tight">{t.aboutTitle}</h1>
+          <p className="mt-1 text-base text-muted-foreground" lang="en">
             {t.aboutExpansion}
           </p>
           {/* The tagline, after the TVA's "For all time. Always."; English
                 in either language, as a name is. */}
-          <p className="mt-1 text-xs font-medium text-marquee" lang="en">
+          <p className="mt-2 text-sm font-medium text-marquee" lang="en">
             {TAGLINE}
           </p>
         </div>
       </div>
-      <p className="mt-6 text-sm/relaxed text-foreground">{t.aboutLead}</p>
+      <p className="mt-10 text-[0.9375rem]/relaxed text-foreground">{t.aboutLead}</p>
 
-      <div className="mt-6 divide-y divide-tint/10 border-t border-tint/10">
+      <div className="mt-10 divide-y divide-tint/10 border-t border-tint/10">
         <Section icon={Database} title={t.aboutData}>
           <p>{t.aboutDataBody}</p>
           <div className="flex items-center gap-3 rounded-item bg-tint/5 p-3">
@@ -162,7 +181,7 @@ export function AboutPage() {
           </a>
         </Section>
 
-        <footer className="space-y-2 pt-5 text-xs/relaxed text-muted-foreground">
+        <footer className="space-y-3 pt-9 text-xs/relaxed text-muted-foreground">
           <Heading icon={Scale}>{t.aboutRights}</Heading>
           <p>{t.aboutRightsBody}</p>
           <p>
@@ -250,47 +269,51 @@ export function HelpPage({ onRoute }: { onRoute: (id: string) => void }) {
   return (
     <PageShell label={t.howToUse}>
       <PageTitle>{t.howToUse}</PageTitle>
-      <div className="mt-8 flex flex-col gap-3">
-        <Heading icon={Compass}>{t.howViews}</Heading>
-        <Box>
-          {VIEWS.map(({ value, label, icon: Icon }) => (
-            <div key={value} className="flex items-start gap-2 text-xs">
-              <Icon
-                className="mt-0.5 size-3.5 shrink-0 text-muted-foreground"
-                style={toneOf(Icon)}
-                aria-hidden
-              />
-              <span>
-                <span className="font-medium">{t[label]}</span>
-                <span className="text-muted-foreground"> · {t.howViewHints[value]}</span>
-              </span>
-            </div>
-          ))}
-        </Box>
-        <Heading icon={GitFork}>{t.linesPage}</Heading>
-        <Box>
-          {EDGE_LEGEND.map(({ style, label, detail }) => (
-            <div key={style} className="flex items-start gap-2 text-xs">
-              <span className="flex h-4 items-center">
-                <LineSample style={style} />
-              </span>
-              <span>
-                {t[label]}
-                {detail && <span className="text-muted-foreground"> · {t[detail]}</span>}
-              </span>
-            </div>
-          ))}
-        </Box>
-        <Heading icon={Route}>{t.howRoutes}</Heading>
-        <RouteList onPick={onRoute} />
-        <Heading icon={Lightbulb}>{t.howTips}</Heading>
-        <Box>
-          <ul className="flex list-disc flex-col gap-1.5 pl-4 text-xs">
-            {t.howTipList.map((tip) => (
-              <li key={tip}>{tip}</li>
+      <div className="mt-10 flex flex-col gap-12">
+        <PageSection icon={Compass} title={t.howViews}>
+          <Box>
+            {VIEWS.map(({ value, label, icon: Icon }) => (
+              <div key={value} className="flex items-start gap-2 text-xs">
+                <Icon
+                  className="mt-0.5 size-3.5 shrink-0 text-muted-foreground"
+                  style={toneOf(Icon)}
+                  aria-hidden
+                />
+                <span>
+                  <span className="font-medium">{t[label]}</span>
+                  <span className="text-muted-foreground"> · {t.howViewHints[value]}</span>
+                </span>
+              </div>
             ))}
-          </ul>
-        </Box>
+          </Box>
+        </PageSection>
+        <PageSection icon={GitFork} title={t.linesPage}>
+          <Box>
+            {EDGE_LEGEND.map(({ style, label, detail }) => (
+              <div key={style} className="flex items-start gap-2 text-xs">
+                <span className="flex h-4 items-center">
+                  <LineSample style={style} />
+                </span>
+                <span>
+                  {t[label]}
+                  {detail && <span className="text-muted-foreground"> · {t[detail]}</span>}
+                </span>
+              </div>
+            ))}
+          </Box>
+        </PageSection>
+        <PageSection icon={Route} title={t.howRoutes}>
+          <RouteList onPick={onRoute} />
+        </PageSection>
+        <PageSection icon={Lightbulb} title={t.howTips}>
+          <Box>
+            <ul className="flex list-disc flex-col gap-1.5 pl-4 text-xs">
+              {t.howTipList.map((tip) => (
+                <li key={tip}>{tip}</li>
+              ))}
+            </ul>
+          </Box>
+        </PageSection>
       </div>
     </PageShell>
   );

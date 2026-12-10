@@ -75,7 +75,7 @@ export function HomeView({
         variants={{ shown: { transition: { staggerChildren: 0.05 } } }}
         initial="hidden"
         animate="shown"
-        className="mx-auto flex max-w-[120rem] flex-col gap-8 lg:grid lg:h-full lg:grid-cols-[minmax(16rem,21rem)_minmax(0,1fr)_minmax(16rem,21rem)] lg:gap-6"
+        className="mx-auto flex max-w-[120rem] flex-col gap-10 lg:grid lg:h-full lg:grid-cols-[minmax(16rem,21rem)_minmax(0,1fr)_minmax(16rem,21rem)] lg:gap-6"
       >
         {/* What this is, above everything on a phone; a computer has it in
             the bar along the top, and in between it sits over the left
@@ -184,7 +184,7 @@ export function HomeView({
 // columns it steps aside, so its readouts take their own phone order.
 function Column({ children }: { children: React.ReactNode }) {
   return (
-    <div className="contents lg:flex lg:min-h-0 lg:flex-col lg:gap-5 lg:overflow-hidden">
+    <div className="contents lg:flex lg:min-h-0 lg:flex-col lg:gap-6 lg:overflow-hidden">
       {children}
     </div>
   );
