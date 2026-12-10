@@ -219,7 +219,9 @@ export function WorkTile({
             </span>
           )}
         </span>
-        <span className="line-clamp-2 px-0.5 text-xs/snug font-medium">
+        {/* Two lines' room whatever the title, cropped past it, so every
+            tile in a row is one height. */}
+        <span className="line-clamp-2 min-h-[2lh] px-0.5 text-xs/snug font-medium">
           {titleOf(work)}
           {watched && <span className="sr-only">{t.watchedSuffix}</span>}
         </span>

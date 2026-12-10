@@ -176,9 +176,8 @@ export function ListView({
         // where there is one (lg), and of nothing once they line the top (xl).
         "h-dvh overflow-y-auto overscroll-contain hud-ground px-3 transition-[padding] duration-200 sm:px-6 lg:px-28 xl:pr-6",
         selecting ? "pb-44 lg:pb-24" : "pb-28 lg:pb-8",
-        // Under the card, which floats over the top; on wide screens, below
-        // the search at the top right too.
-        cardShown ? "pt-36 sm:pt-44" : "pt-4 lg:pt-20 xl:pt-8 xl:pl-6",
+        // The list stays put under the card, which floats over it.
+        "pt-4 lg:pt-20 xl:pt-8 xl:pl-6",
       )}
     >
       <div className="@container mx-auto flex w-full max-w-7xl flex-col gap-6">
@@ -274,6 +273,14 @@ export function ListView({
           </section>
         ))}
       </div>
+      {/* With a card open, the list behind it steps back under a light
+          shade, staying where it was. */}
+      {cardShown && (
+        <div
+          aria-hidden
+          className="pointer-events-none fixed inset-0 z-30 animate-in bg-black/30 duration-200 fade-in"
+        />
+      )}
       {/* Picking lights the screen's edges, so the mode can't be missed. */}
       {selecting && <div aria-hidden className="select-glow" />}
       {selecting && (
