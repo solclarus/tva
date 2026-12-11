@@ -35,7 +35,7 @@ export function CharacterTiles({
   return (
     <main
       aria-label={t.displayCharacters}
-      className="h-dvh overflow-y-auto overscroll-contain hud-ground px-4 pt-6 pb-28 sm:px-6 lg:pt-20 lg:pr-28 lg:pb-10 xl:pt-8 xl:pr-6"
+      className="h-dvh overflow-y-auto overscroll-contain hud-ground px-4 pt-6 pb-28 sm:px-6 lg:pt-20 lg:pr-28 lg:pb-10 xl:pt-[calc(var(--top)+2rem)] xl:pr-6"
     >
       {/* Earth-616 takes a row of its own; the smaller Earths share rows,
           each as wide as its people need (a tile and its gap apiece). */}

@@ -177,7 +177,7 @@ export function ListView({
         "h-dvh overflow-y-auto overscroll-contain hud-ground px-3 transition-[padding] duration-200 sm:px-6 lg:px-28 xl:pr-6",
         selecting ? "pb-44 lg:pb-24" : "pb-28 lg:pb-8",
         // The list stays put under the card, which floats over it.
-        "pt-4 lg:pt-20 xl:pt-8 xl:pl-6",
+        "pt-4 lg:pt-20 xl:pt-[calc(var(--top)+2rem)] xl:pl-6",
       )}
     >
       <div className="@container mx-auto flex w-full max-w-7xl flex-col gap-6">

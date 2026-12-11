@@ -96,7 +96,9 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
   // A phone's card of a place, at the top like a work's, and closing the
   // same way: a click outside it.
   const placeCard = useRef<HTMLElement>(null);
-  const placeCardShown = !!shown && !wide && !cardShown;
+  // On a phone, and on the widest screens where the strip of places has
+  // no room for their works, a picked place's works stand in a card.
+  const placeCardShown = !!shown && (!wide || wider) && !cardShown;
   useOutsideClose(placeCard, placeCardShown, shown?.key ?? "", () => setPicked(null));
 
   const target = useMemo<GlobeView>(() => {
@@ -109,8 +111,9 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
   // a computer, the list of places on the right.
   const room = {
     left: 16,
-    right: wide ? rightRoom(wider) : 16,
-    top: cardShown || placeCardShown ? 160 : 24,
+    right: wide && !wider ? rightRoom(false) : 16,
+    // On the widest screens, under the bar and the strip of places.
+    top: wider ? 170 : cardShown || placeCardShown ? 160 : 24,
     // On a phone the strip of places stands over the bar.
     bottom: wide ? 24 : 212,
   };
@@ -207,7 +210,18 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
           <Hint className="bottom-56 lg:bottom-20">{t.placesHint}</Hint>
         )}
 
-      {wide && (
+      {wider && (
+        <PlaceStrip
+          // The busiest places: enough to drift by, few enough to draw
+          // lightly (no glass behind each chip).
+          places={(scale === "earth" ? EARTH_INDEX : SPACE_INDEX).slice(0, 40)}
+          picked={picked}
+          onPick={togglePlace}
+          label={t.placesIndex}
+          ja={locale === "ja"}
+        />
+      )}
+      {wide && !wider && (
         <SideList
           side="right"
           wider={wider}
@@ -354,7 +368,7 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
           aria-label={
             spot ? placeLabel(spot, locale === "ja") : locale === "ja" ? shown.nameJa : shown.name
           }
-          className="fixed inset-x-0 top-0 z-45 mx-auto flex max-h-[50dvh] w-full flex-col gap-2 rounded-b-surface border-x-0 border-t-0 hud-glass p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] sm:top-6 sm:w-[min(36rem,calc(100vw-2rem))] sm:rounded-surface sm:border-x sm:border-t sm:pt-3"
+          className="fixed inset-x-0 top-0 z-45 mx-auto flex max-h-[50dvh] w-full flex-col gap-2 rounded-b-surface border-x-0 border-t-0 hud-glass p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] sm:top-6 sm:w-[min(36rem,calc(100vw-2rem))] sm:rounded-surface sm:border-x sm:border-t sm:pt-3 xl:top-[calc(var(--top)+1rem)]"
         >
           <header className="flex items-center gap-2">
             <MapPin
@@ -424,5 +438,79 @@ function Thumb({ work, poster, logo }: { work: WorkNode; poster: string; logo: s
     >
       {art === "logo" ? <Logo work={work} /> : <Poster work={work} compact />}
     </span>
+  );
+}
+
+// On the widest screens the places run along the top, under the bar of the
+// screen's controls: a strip of chips drifting slowly sideways (still while
+// pointed at or focused, and with reduced motion, where it scrolls instead),
+// each the place's name over its country and how many works are set there.
+// A chip picks its place, as a pin does.
+function PlaceStrip({
+  places,
+  picked,
+  onPick,
+  label,
+  ja,
+}: {
+  places: ReadonlyArray<(typeof SPOTS)[number] | (typeof SPACE)[number]>;
+  picked: string | null;
+  onPick: (key: string) => void;
+  label: string;
+  ja: boolean;
+}) {
+  const chip = (place: (typeof places)[number], copy: boolean) => {
+    // The main name alone, its detail ("Greenwich Village", "Sanctum")
+    // moved under it beside the country.
+    const full = ja ? place.nameJa : place.name;
+    const [, main = full, detail] = /^(.+?)\s*[（(](.+)[）)]$/.exec(full) ?? [];
+    const name = main;
+    const country = "country" in place ? place.country?.[ja ? 1 : 0] : undefined;
+    const sub = [
+      detail,
+      country && !main.includes(country) && country !== detail ? country : undefined,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    const on = place.key === picked;
+    return (
+      <li key={`${copy ? "copy-" : ""}${place.key}`} aria-hidden={copy || undefined}>
+        <button
+          type="button"
+          tabIndex={copy ? -1 : undefined}
+          onClick={() => onPick(place.key)}
+          aria-pressed={on}
+          className={cn(
+            "flex h-12 shrink-0 items-center gap-3 rounded-item border border-tint/12 bg-card/90 py-1.5 pr-3 pl-3.5 text-left transition-colors hover:bg-card focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none",
+            on && "ring-1 ring-marquee",
+          )}
+        >
+          <span className="flex min-w-0 flex-col">
+            <span className="text-[0.8125rem]/tight font-medium whitespace-nowrap">{name}</span>
+            {sub && (
+              <span className="text-[0.6875rem]/tight whitespace-nowrap text-muted-foreground">
+                {sub}
+              </span>
+            )}
+          </span>
+          <span className="rounded-item bg-tint/10 px-1.5 font-mono text-[0.6875rem]/5 text-muted-foreground tabular-nums">
+            {place.works.length}
+          </span>
+        </button>
+      </li>
+    );
+  };
+  return (
+    <nav
+      aria-label={label}
+      className="group/strip absolute inset-x-0 top-19 z-20 overflow-hidden mask-x-from-95% mask-x-to-100% motion-reduce:overflow-x-auto"
+    >
+      {/* Twice over, so the drift runs on without a seam; the copy is
+          hidden from screen readers and the keyboard. */}
+      <ul className="flex w-max animate-[place-drift_90s_linear_infinite] gap-2 px-4 py-1 will-change-transform group-focus-within/strip:paused group-hover/strip:paused motion-reduce:animate-none">
+        {places.map((place) => chip(place, false))}
+        {places.map((place) => chip(place, true))}
+      </ul>
+    </nav>
   );
 }

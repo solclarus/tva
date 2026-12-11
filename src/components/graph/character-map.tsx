@@ -83,7 +83,7 @@ export function CharacterMap({
     left: 12,
     right: wide ? rightRoom(wider) : 12,
     // Below the card, or the controls along the top on wide screens.
-    top: cardShown ? 150 : 16,
+    top: cardShown ? 150 : wider ? 88 : 16,
     bottom: wide ? 24 : 96,
   };
   // Refit when the card comes or goes.

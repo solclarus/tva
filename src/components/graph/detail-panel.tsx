@@ -188,7 +188,7 @@ export function DetailPanel({
     // reach); a click outside it closes it.
     <div
       data-slot="detail-card"
-      className="pointer-events-none fixed inset-x-0 top-0 right-(--pane) z-45 flex justify-center sm:top-6 sm:px-4"
+      className="pointer-events-none fixed inset-x-0 top-0 right-(--pane) z-45 flex justify-center sm:top-6 sm:px-4 xl:top-[calc(var(--top)+1.5rem)]"
     >
       {/* The card floats in and out once; moving to another work or route
             only replays its contents, so it stays in place. */}

@@ -98,6 +98,10 @@ export const picksWorks = (display: Display): boolean => display === "list" || d
 // the works' screens and the places'.
 export const showsArt = (view: View): boolean => view === "works" || view === "places";
 
+// Whether a screen offers anything of its own to lay out (the view bar).
+export const hasViewBar = (display: Display): boolean =>
+  layoutsFor(viewOf(display)).length > 0 || showsArt(viewOf(display));
+
 export const isWorksDisplay = (display: Display): display is WorksDisplay =>
   display === "map" || display === "list" || display === "tiles";
 

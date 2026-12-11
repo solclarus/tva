@@ -105,8 +105,14 @@ test("a whole list is marked at once, and Your watching counts it", async ({ pag
   await page.getByRole("button", { name: "Select all: MCU" }).click();
   // Some are watched, so the bar's one mark first marks them all; then,
   // all watched, it unmarks them.
-  await page.getByRole("toolbar").getByRole("button", { name: "Watched", exact: true }).click();
-  await page.getByRole("toolbar").getByRole("button", { name: "Unwatched" }).click();
+  await page
+    .getByRole("toolbar", { name: /selected$/ })
+    .getByRole("button", { name: "Watched", exact: true })
+    .click();
+  await page
+    .getByRole("toolbar", { name: /selected$/ })
+    .getByRole("button", { name: "Unwatched" })
+    .click();
   // An old link to the progress card opens the page.
   await page.goto("./?list=progress");
   await expect(
@@ -124,7 +130,7 @@ test("picking several works in the list marks them together", async ({ page }) =
   await expect(row("incredible-hulk")).toHaveAttribute("aria-pressed", "true");
   await row("avengers").click();
   await expect(page.locator("[data-slot=detail-title]")).toHaveCount(0);
-  const bar = page.getByRole("toolbar");
+  const bar = page.getByRole("toolbar", { name: /selected$/ });
   await expect(bar).toContainText("5 selected");
 
   await bar.getByRole("button", { name: "Watched", exact: true }).click();

@@ -46,6 +46,7 @@ import { motionMs } from "@/lib/motion";
 import { useNodeArt } from "@/lib/node-art";
 import { closeOverlays } from "@/lib/overlay";
 import { pageOf, parseUrlState, withMedium } from "@/lib/url-state";
+import { cn } from "@/lib/utils";
 
 // The globe and its map of the world load only when the places are first
 // shown, nothing in their place meanwhile: the globe fades in once drawn.
@@ -75,7 +76,7 @@ import { DEVICE_DISPLAY, useDisplay } from "./use-display";
 import { useHoverFocus } from "./use-hover-focus";
 import { useSelectionFit } from "./use-selection-fit";
 import { useUrlSync } from "./use-url-sync";
-import { isWorksDisplay, viewOf, type DisplayTarget, type WorksDisplay } from "./views";
+import { hasViewBar, isWorksDisplay, viewOf, type DisplayTarget, type WorksDisplay } from "./views";
 import { ZoomFab } from "./zoom-fab";
 
 const MIN_ZOOM = 0.2;
@@ -506,7 +507,14 @@ export function Graph() {
           is no part of it, so whatever stands fixed on the screen (the card,
           the bars over a view, the picking glow) is placed within this, which
           contains it, not the window. */}
-      <div className="relative h-dvh xl:ml-(--rail) xl:contain-[layout] xl:has-data-[pane=right]:[--pane:var(--side-width)]">
+      <div
+        className={cn(
+          "relative h-dvh xl:ml-(--rail) xl:contain-[layout] xl:has-data-[pane=right]:[--pane:var(--side-width)]",
+          // Room at the top for the bar of the screen's own controls (and on
+          // Places the strip of places under it), on the widest screens.
+          display === "places" ? "xl:[--top:9rem]" : hasViewBar(display) && "xl:[--top:4.5rem]",
+        )}
+      >
         {display === "home" ? (
           <HomeView
             selectedId={selectedId}
