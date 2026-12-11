@@ -59,6 +59,9 @@
   --rail: 0px;
   /* The width of a pane docked down the screen's right (none without one). */
   --pane: 0px;
+  /* Room at the top of the screen for the bar of its own controls on the
+     widest screens (graph.tsx sets it where there is one). */
+  --top: 0rem;
   /* The whole app is a hologram (after the places' globe): a deep navy
      ground, fine lines, and one light, a cyan. Dark only: the light needs
      the dark to glow in. */
@@ -412,5 +415,13 @@ body[data-overlay] [data-slot="tooltip-content"] {
 @media (width >= 80rem) {
   :root {
     --rail: 16rem;
+  }
+}
+
+/* The strip of places drifting along the top of Places (places-view.tsx):
+   one whole length of it, then round again. */
+@keyframes place-drift {
+  to {
+    transform: translateX(-50%);
   }
 }

@@ -178,22 +178,15 @@ export function FormatControls({
   selecting,
   onSelectingChange,
   onPicked,
-  inSidebar = false,
-}: ViewControlsProps & {
-  onPicked?: () => void;
-  // Down the sidebar: the filters open beside it rather than stand in it.
-  inSidebar?: boolean;
-}) {
+}: ViewControlsProps & { onPicked?: () => void }) {
   const { t } = useI18n();
   const view = viewOf(display);
   const layouts = layoutsFor(view);
   const [art, setArt] = useNodeArt();
-  // Down the sidebar each choice is a row, as the screens above are.
-  const Choice = inSidebar ? SidebarChoices : Segmented;
   return (
     <>
       {layouts.length > 0 && (
-        <Choice
+        <Segmented
           label={t.layoutLabel}
           value={display}
           onChange={onDisplayChange}
@@ -201,7 +194,7 @@ export function FormatControls({
         />
       )}
       {showsArt(view) && (
-        <Choice
+        <Segmented
           label={t.nodeArt}
           value={art}
           onChange={setArt}
@@ -210,55 +203,21 @@ export function FormatControls({
       )}
       {isWorksDisplay(display) && (
         <>
-          <Choice
+          <Segmented
             label={t.orderLabel}
             value={mode}
             onChange={onModeChange}
             options={ordersFor(display).map((o) => ({ ...o, label: t[o.label] }))}
           />
-          {inSidebar ? (
-            <Popover>
-              <PopoverTrigger
-                aria-label={
-                  isFiltered(media, grouping)
-                    ? `${t.filterSection} (${t.filtered})`
-                    : t.filterSection
-                }
-                className={cn(SIDEBAR_ROW, "relative")}
-              >
-                <ListFilter className="size-4" aria-hidden />
-                {t.filterSection}
-                {isFiltered(media, grouping) && <FilterDot />}
-              </PopoverTrigger>
-              <PopoverContent
-                side="right"
-                align="start"
-                sideOffset={14}
-                className="flex max-h-[min(80dvh,40rem)] w-[min(24rem,calc(100vw-2rem))] flex-col gap-3 overflow-y-auto overscroll-contain"
-              >
-                <FilterSection
-                  media={media}
-                  onMediaChange={onMediaChange}
-                  grouping={grouping}
-                  onVisibleChange={onVisibleChange}
-                  onPhasesChange={onPhasesChange}
-                  onGroupByChange={onGroupByChange}
-                />
-              </PopoverContent>
-            </Popover>
-          ) : (
-            <>
-              <SectionLabel>{t.filterSection}</SectionLabel>
-              <FilterSection
-                media={media}
-                onMediaChange={onMediaChange}
-                grouping={grouping}
-                onVisibleChange={onVisibleChange}
-                onPhasesChange={onPhasesChange}
-                onGroupByChange={onGroupByChange}
-              />
-            </>
-          )}
+          <SectionLabel>{t.filterSection}</SectionLabel>
+          <FilterSection
+            media={media}
+            onMediaChange={onMediaChange}
+            grouping={grouping}
+            onVisibleChange={onVisibleChange}
+            onPhasesChange={onPhasesChange}
+            onGroupByChange={onGroupByChange}
+          />
         </>
       )}
       {picksWorks(display) && (
@@ -270,11 +229,7 @@ export function FormatControls({
             onPicked?.();
           }}
           aria-pressed={selecting}
-          className={
-            inSidebar
-              ? SIDEBAR_ROW
-              : cn(PILL_CLASS, "justify-start rounded-item bg-tint/5 hover:bg-tint/10")
-          }
+          className={cn(PILL_CLASS, "justify-start rounded-item bg-tint/5 hover:bg-tint/10")}
         >
           <CheckCheck className="size-3.5" aria-hidden />
           {selecting ? t.selectStop : t.selectWorks}
@@ -284,37 +239,108 @@ export function FormatControls({
   );
 }
 
-// A choice down the sidebar: its name, then each option a row with its icon,
-// the chosen one lit, as the screens' rows above.
-function SidebarChoices<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: { value: T; label: string; icon?: typeof CheckCheck }[];
-  onChange: (value: T) => void;
-}) {
+// On the widest screens, what only this screen offers stands in a bar along
+// the top of the screen, its choices named: the layout, how works are
+// drawn, their order, the filters (opening under it) and picking several.
+export function ViewBar({
+  mode,
+  onModeChange,
+  display,
+  onDisplayChange,
+  media,
+  onMediaChange,
+  grouping,
+  onVisibleChange,
+  onPhasesChange,
+  onGroupByChange,
+  selecting,
+  onSelectingChange,
+}: ViewControlsProps) {
+  const { t } = useI18n();
+  const view = viewOf(display);
+  const layouts = layoutsFor(view);
+  const [art, setArt] = useNodeArt();
+  const filtered = isFiltered(media, grouping);
+  const rule = <span aria-hidden className="h-5 w-px shrink-0 bg-border/60" />;
   return (
-    <div className="flex flex-col gap-1">
-      <SectionLabel>{label}</SectionLabel>
-      <ToggleGroup
-        aria-label={label}
-        value={[value]}
-        // Pressing the current choice again would leave none; ignore it.
-        onValueChange={(next: T[]) => next[0] && onChange(next[0])}
-        orientation="vertical"
-        className="flex flex-col gap-0.5"
-      >
-        {options.map(({ value: option, label: optionLabel, icon: Icon }) => (
-          <Toggle key={option} value={option} className={SIDEBAR_ROW}>
-            {Icon && <Icon className="size-4 shrink-0" aria-hidden />}
-            {optionLabel}
-          </Toggle>
-        ))}
-      </ToggleGroup>
+    <div
+      role="toolbar"
+      aria-label={t.viewButton}
+      className="flex items-center gap-2 rounded-full hud-glass p-1.5"
+    >
+      {layouts.length > 0 && (
+        <Segmented
+          inline
+          labeled
+          label={t.layoutLabel}
+          value={display}
+          onChange={onDisplayChange}
+          options={layouts.map((l) => ({ ...l, label: t[l.label] }))}
+        />
+      )}
+      {showsArt(view) && (
+        <>
+          {layouts.length > 0 && rule}
+          <Segmented
+            inline
+            labeled
+            label={t.nodeArt}
+            value={art}
+            onChange={setArt}
+            options={ARTS.map((a) => ({ ...a, label: t[a.label] }))}
+          />
+        </>
+      )}
+      {isWorksDisplay(display) && (
+        <>
+          {rule}
+          <Segmented
+            inline
+            labeled
+            label={t.orderLabel}
+            value={mode}
+            onChange={onModeChange}
+            options={ordersFor(display).map((o) => ({ ...o, label: t[o.label] }))}
+          />
+          {rule}
+          <Popover>
+            <PopoverTrigger
+              aria-label={filtered ? `${t.filterSection} (${t.filtered})` : t.filterSection}
+              className={cn(PILL_CLASS, "relative bg-well")}
+            >
+              <ListFilter className="size-3.5" aria-hidden />
+              {t.filterSection}
+              {filtered && <FilterDot />}
+            </PopoverTrigger>
+            <PopoverContent
+              side="bottom"
+              align="start"
+              sideOffset={12}
+              className="flex max-h-[min(80dvh,40rem)] w-[min(24rem,calc(100vw-2rem))] flex-col gap-3 overflow-y-auto overscroll-contain"
+            >
+              <FilterSection
+                media={media}
+                onMediaChange={onMediaChange}
+                grouping={grouping}
+                onVisibleChange={onVisibleChange}
+                onPhasesChange={onPhasesChange}
+                onGroupByChange={onGroupByChange}
+              />
+            </PopoverContent>
+          </Popover>
+        </>
+      )}
+      {picksWorks(display) && (
+        <button
+          type="button"
+          onClick={() => onSelectingChange(!selecting)}
+          aria-pressed={selecting}
+          className={cn(PILL_CLASS, "bg-well")}
+        >
+          <CheckCheck className="size-3.5" aria-hidden />
+          {selecting ? t.selectStop : t.selectWorks}
+        </button>
+      )}
     </div>
   );
 }

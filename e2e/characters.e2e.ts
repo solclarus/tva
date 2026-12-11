@@ -130,18 +130,16 @@ test("the places view puts the works on a globe, and picks one from a place", as
 });
 
 test("the places view goes up to space, where Earth is one world, and back", async ({ page }) => {
+  // The strip of places drifts; still, with reduced motion.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   // A work mostly off Earth opens on space.
   await page.goto("./?view=places&work=guardians-of-the-galaxy-vol-2");
   const view = page.getByRole("main", { name: "Places" });
   await view.getByRole("button", { name: "Berhert", exact: true }).click();
-  // The list of places marks it, with its works' posters, and stays whole.
-  await expect(page.getByRole("button", { name: /^Berhert \d/, pressed: true })).toBeVisible();
-  await expect(
-    page
-      .getByRole("list", { name: "Works set in Berhert" })
-      .getByRole("button", { name: "Guardians of the Galaxy Vol. 2" }),
-  ).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Asgard \d/ })).toBeVisible();
+  // The strip of places marks it, and stays whole.
+  const strip = page.getByRole("navigation", { name: "Every place, most works first" });
+  await expect(strip.getByRole("button", { name: /^Berhert/, pressed: true })).toBeAttached();
+  await expect(strip.getByRole("button", { name: /^Asgard/ })).toBeAttached();
   // Earth, picked in space, comes down to the globe.
   await view.getByRole("button", { name: "Earth", exact: true }).first().click();
   await expect(
@@ -149,25 +147,21 @@ test("the places view goes up to space, where Earth is one world, and back", asy
   ).toHaveCount(1);
 });
 
-test("on a computer every place stands beside the globe, and a poster opens its work", async ({
+test("on a computer the places run along the top; one lists its works in a card", async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("./?view=places");
-  const places = page.getByRole("list", { name: "Every place, most works first" });
-  // Picking a place marks it and turns the globe there; the list stays whole.
-  const newYork = places.getByRole("button", { name: /^New York, United States \d/ });
-  await newYork.click();
-  await expect(newYork).toHaveAttribute("aria-pressed", "true");
-  await expect(places.getByRole("button", { name: /^London, United Kingdom \d/ })).toBeVisible();
-  // A poster opens its work's card.
-  const poster = places
-    .getByRole("list", { name: "Works set in New York, United States" })
-    .getByRole("listitem")
-    .first()
-    .getByRole("button");
-  const title = (await poster.getAttribute("aria-label"))!;
-  await poster.click();
-  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText(title);
+  const strip = page.getByRole("navigation", { name: "Every place, most works first" });
+  // A chip names the city, its country under it, and picks the place.
+  const london = strip.getByRole("button", { name: /^London/ });
+  await expect(london).toContainText("United Kingdom");
+  await london.click();
+  await expect(london).toHaveAttribute("aria-pressed", "true");
+  // Its works stand in a card under the strip; one opens its own card.
+  const works = page.getByRole("list", { name: /^Works set in London/ });
+  await works.getByRole("button").first().click();
+  await expect(page.locator("[data-slot=detail-title]").first()).toBeVisible();
 });
 
 test("the characters can show as tiles, Earth by Earth, each opening their card", async ({

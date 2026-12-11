@@ -14,7 +14,7 @@ import { Brand } from "./brand";
 import { CommandPalette } from "./command-palette";
 import { BarTip, FabBar, SIDEBAR_ROW, type TipSide } from "./fab";
 import { SettingsMenu } from "./settings-menu";
-import { FormatControls, PageList, ViewMenu } from "./view-menu";
+import { PageList, ViewBar, ViewMenu } from "./view-menu";
 import { layoutsFor, showsArt, viewOf, type DisplayTarget } from "./views";
 
 interface Props {
@@ -134,57 +134,67 @@ export function CommandBar({
       onSelectingChange,
     };
     // On the widest screens, a sidebar fixed down the left, as in an issue
-    // tracker: the name (home), search, the screens, what only this screen
-    // offers, and the menu at the foot. The views stand beside it.
+    // tracker: the name (home), search, the screens, and the menu at the
+    // foot. The views stand beside it, what only each offers in a bar along
+    // its top.
     return (
-      <aside
-        data-slot="command-bar"
-        aria-label={t.sidebar}
-        className="fixed inset-y-0 left-0 z-40 flex w-(--rail) flex-col border-r border-tint/10 bg-background/85 backdrop-blur-xl"
-      >
-        <div className="flex h-14 shrink-0 items-center px-4">
-          <button
-            type="button"
-            onClick={() => onDisplayChange("home")}
-            aria-label={t.brandHome}
-            aria-current={display === "home" ? "page" : undefined}
-            className="-ml-1 rounded-item px-1 py-0.5 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
-          >
-            <Brand />
-          </button>
-        </div>
-        <div className="flex shrink-0 flex-col gap-3 px-2.5">
-          <button
-            type="button"
-            onClick={() => openOverlay("palette")}
-            className={cn(SIDEBAR_ROW, "border border-tint/10 bg-tint/4")}
-          >
-            <Search className="size-4" aria-hidden />
-            <span className="flex-1 text-left">{t.search}</span>
-            <kbd
-              aria-hidden
-              className="rounded-item border border-tint/15 px-1 font-mono text-[0.625rem] text-muted-foreground"
+      <>
+        <aside
+          data-slot="command-bar"
+          aria-label={t.sidebar}
+          className="fixed inset-y-0 left-0 z-40 flex w-(--rail) flex-col border-r border-tint/10 bg-background/85 backdrop-blur-xl"
+        >
+          <div className="flex h-14 shrink-0 items-center px-4">
+            <button
+              type="button"
+              onClick={() => onDisplayChange("home")}
+              aria-label={t.brandHome}
+              aria-current={display === "home" ? "page" : undefined}
+              className="-ml-1 rounded-item px-1 py-0.5 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
             >
-              /
-            </kbd>
-          </button>
-          <PageList
-            view={viewOf(display)}
-            onDisplayChange={onDisplayChange}
-            label={t.displayLabel}
-            rows
-          />
-        </div>
+              <Brand />
+            </button>
+          </div>
+          <div className="flex shrink-0 flex-col gap-3 px-2.5">
+            <button
+              type="button"
+              onClick={() => openOverlay("palette")}
+              className={cn(SIDEBAR_ROW, "border border-tint/10 bg-tint/4")}
+            >
+              <Search className="size-4" aria-hidden />
+              <span className="flex-1 text-left">{t.search}</span>
+              <kbd
+                aria-hidden
+                className="rounded-item border border-tint/15 px-1 font-mono text-[0.625rem] text-muted-foreground"
+              >
+                /
+              </kbd>
+            </button>
+            <PageList
+              view={viewOf(display)}
+              onDisplayChange={onDisplayChange}
+              label={t.displayLabel}
+              rows
+            />
+          </div>
+          <div className="mt-auto shrink-0 p-2.5 pt-4">
+            <SettingsMenu current={display} onOpen={onDisplayChange} side="left" tip="bottom" row />
+          </div>
+          {about}
+        </aside>
+        {/* What only this screen offers, along the top of the screen beside
+          the sidebar. */}
         {formatShown && (
-          <div className="mt-7 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-2.5 py-4">
-            <FormatControls {...toolbarProps} inSidebar />
+          <div
+            data-slot="command-bar"
+            className="pointer-events-none fixed top-4 right-4 left-[calc(var(--rail)+1rem)] z-40 flex"
+          >
+            <div className="pointer-events-auto">
+              <ViewBar {...toolbarProps} />
+            </div>
           </div>
         )}
-        <div className="mt-auto shrink-0 p-2.5 pt-4">
-          <SettingsMenu current={display} onOpen={onDisplayChange} side="left" tip="bottom" row />
-        </div>
-        {about}
-      </aside>
+      </>
     );
   }
   if (wide) {

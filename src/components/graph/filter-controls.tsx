@@ -40,12 +40,15 @@ export function Segmented<T extends string>({
   options,
   onChange,
   inline = false,
+  labeled = false,
 }: {
   label: string;
   value: T;
   options: Option<T>[];
   onChange: (value: T) => void;
   inline?: boolean;
+  // Inline, the choices named beside their icons rather than on hover.
+  labeled?: boolean;
 }) {
   const group = (
     <ToggleGroup
@@ -62,11 +65,11 @@ export function Segmented<T extends string>({
         const toggle = (
           <Toggle key={option} value={option} lang={lang} className={PILL_CLASS}>
             {Icon && <Icon className="size-3.5 shrink-0" />}
-            <span className={cn(inline && Icon && "sr-only")}>{optionLabel}</span>
+            <span className={cn(inline && Icon && !labeled && "sr-only")}>{optionLabel}</span>
           </Toggle>
         );
         // Along the top bar the choices are icons, named on hover.
-        return inline && Icon ? (
+        return inline && Icon && !labeled ? (
           <BarTip key={option} label={optionLabel} side="bottom">
             {toggle}
           </BarTip>
