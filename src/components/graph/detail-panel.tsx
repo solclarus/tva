@@ -56,6 +56,7 @@ import { Poster } from "./poster";
 import { SideCount } from "./side-list";
 import type { CardSize, CardView, WorkPanel } from "./use-card";
 import { useOutsideClose } from "./use-outside-close";
+import { WatchedBar } from "./watched-mark";
 import { WorkRow } from "./work-row";
 
 interface Props {
@@ -405,6 +406,7 @@ function WorkHeader({
     >
       <span className="relative z-10 row-span-1 block h-24 w-16 shrink-0 overflow-hidden rounded-thumb bg-muted shadow-lg ring-1 shadow-black/50 ring-tint/15 sm:row-span-2 sm:h-44 sm:w-[7.35rem]">
         <Poster key={work.id} work={work} loading="eager" />
+        <PosterWatched id={work.id} />
       </span>
       <span className="flex min-w-0 flex-col gap-2 self-center sm:self-start">
         <m.span variants={ITEM} className="block">
@@ -570,6 +572,7 @@ function WorkBrief({
     >
       <span className="relative z-10 block h-28 w-[4.7rem] shrink-0 overflow-hidden rounded-thumb bg-muted shadow-lg ring-1 shadow-black/50 ring-tint/15">
         <Poster key={work.id} work={work} loading="eager" />
+        <PosterWatched id={work.id} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <m.span
@@ -981,4 +984,10 @@ function CardList({
       </ol>
     </div>
   );
+}
+
+// The card's poster carries the watched bar, as the work's picture does
+// everywhere else.
+function PosterWatched({ id }: { id: string }) {
+  return useWatched().has(id) ? <WatchedBar /> : null;
 }

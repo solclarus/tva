@@ -220,7 +220,7 @@ export function WatchedStatus({
   className = "size-4",
 }: {
   watched: boolean;
-  /** Size, to match the WatchedMark it stands in for. */
+  /** Size, to suit where it stands (a row's end, a tile's year). */
   className?: string;
 }) {
   return (

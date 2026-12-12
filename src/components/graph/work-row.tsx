@@ -9,7 +9,7 @@ import { WatchedStatus } from "./card-buttons";
 import { Logo } from "./logo";
 import { EarthTag, FranchiseTag, MediumChip } from "./medium-badge";
 import { Poster } from "./poster";
-import { WatchedMark } from "./watched-mark";
+import { WatchedBar } from "./watched-mark";
 
 // One work as a card-like row: poster, title, then kind, franchise, phase,
 // year and running time. Shared by
@@ -80,6 +80,7 @@ export function WorkRow({
           ) : (
             <Poster key={work.id} work={work} compact />
           )}
+          {watched && !check && <WatchedBar />}
         </span>
         {/* Every row one height, as tall as its picture: the title and the
             line under it on one line each, cropped when long (the full
@@ -118,13 +119,10 @@ export function WorkRow({
             )}
           </span>
         </span>
-        {/* Watched: its mark at the row's end; while marking several, the
-            same place is the switch, an empty dashed circle or the check. */}
-        {check ? (
-          <WatchedStatus watched={check.checked} className="size-4" />
-        ) : (
-          watched && <WatchedMark className="size-4" />
-        )}
+        {/* Watched: a bar along the foot of its picture; while marking
+            several, the row's end holds the switch, an empty dashed circle
+            or the check. */}
+        {check && <WatchedStatus watched={check.checked} className="size-4" />}
       </button>
     </li>
   );
@@ -185,6 +183,7 @@ export function WorkTile({
           ) : (
             <Poster key={work.id} work={work} />
           )}
+          {watched && !check && <WatchedBar />}
           {badge && (
             <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 to-transparent px-1 pt-3 pb-0.5 text-center font-mono text-xs whitespace-nowrap text-marquee tabular-nums">
               {badge}
@@ -197,15 +196,11 @@ export function WorkTile({
           {titleOf(work)}
           {watched && <span className="sr-only">{t.watchedSuffix}</span>}
         </span>
-        {/* The year, and across from it, clear of the picture, the watched
-            status. A line's height either way, so marking moves nothing. */}
+        {/* The year, and while marking several, across from it, the switch.
+            A line's height either way, so marking moves nothing. */}
         <span className="flex h-4 items-center justify-between gap-1 px-0.5 font-mono text-xs text-muted-foreground tabular-nums">
           {releaseYear(work)}
-          {check ? (
-            <WatchedStatus watched={check.checked} className="size-3" />
-          ) : (
-            watched && <WatchedMark className="size-3" />
-          )}
+          {check && <WatchedStatus watched={check.checked} className="size-3" />}
         </span>
       </button>
     </li>
