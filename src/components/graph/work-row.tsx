@@ -9,7 +9,7 @@ import { WatchedStatus } from "./card-buttons";
 import { Logo } from "./logo";
 import { EarthTag, FranchiseTag, MediumChip } from "./medium-badge";
 import { Poster } from "./poster";
-import { UNWATCHED_CLASS, useUnwatched } from "./watched-mark";
+import { UNWATCHED_CLASS, useUnwatched, WatchedMark } from "./watched-mark";
 
 // One work as a card-like row: poster, title, then kind, franchise, phase,
 // year and running time. Shared by
@@ -44,7 +44,6 @@ export function WorkRow({
   const home = earthsOf(work)[0];
   const runtime = runtimeOf(work);
   const watched = useWatched().has(work.id);
-  const unwatched = useUnwatched(work.id);
   const [art] = useNodeArt();
   return (
     <li id={id}>
@@ -52,6 +51,8 @@ export function WorkRow({
         type="button"
         onClick={(event) => onSelect(work.id, event)}
         aria-pressed={check ? check.checked : selected}
+        // Faded on purpose, out of the picked work's line (see the e2e axe check).
+        data-dimmed={dimmed || undefined}
         disabled={check?.disabled}
         className={cn(
           "flex w-full items-center gap-3 rounded-item border p-2 text-left transition-[opacity,background-color,border-color] duration-200 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none",
@@ -67,7 +68,6 @@ export function WorkRow({
         <span
           className={cn(
             "relative block shrink-0 overflow-hidden rounded-thumb bg-muted",
-            unwatched && UNWATCHED_CLASS,
             brief
               ? art === "logo"
                 ? "h-8 w-14"
@@ -120,10 +120,14 @@ export function WorkRow({
             )}
           </span>
         </span>
-        {/* Watched: a bar along the foot of its picture; while marking
-            several, the row's end holds the switch, an empty dashed circle
-            or the check. */}
-        {check && <WatchedStatus watched={check.checked} className="size-4" />}
+        {/* Watched: its mark at the row's end; while marking several, the
+            same place holds the switch, an empty dashed circle or the
+            check. */}
+        {check ? (
+          <WatchedStatus watched={check.checked} className="size-4" />
+        ) : (
+          watched && <WatchedMark />
+        )}
       </button>
     </li>
   );
@@ -151,12 +155,13 @@ export function WorkTile({
   id?: string;
   // Over the foot of its picture, such as when it comes out.
   badge?: string;
-  // Always its poster, whatever the view draws (home's rows).
+  // Always its poster, whatever the view draws, and never dimmed as not yet
+  // watched: home's rows, which are what's next and what's coming.
   poster?: boolean;
 }) {
   const { t, titleOf } = useI18n();
   const watched = useWatched().has(work.id);
-  const unwatched = useUnwatched(work.id);
+  const unwatched = useUnwatched(work.id) && !poster;
   const [chosenArt] = useNodeArt();
   const art = poster ? "poster" : chosenArt;
   return (
@@ -165,6 +170,8 @@ export function WorkTile({
         type="button"
         onClick={(event) => onSelect(work.id, event)}
         aria-pressed={check ? check.checked : selected}
+        // Faded on purpose, out of the picked work's line (see the e2e axe check).
+        data-dimmed={dimmed || undefined}
         disabled={check?.disabled}
         title={titleOf(work)}
         className={cn(

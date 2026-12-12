@@ -7,6 +7,7 @@ import { routeWorks } from "@/lib/graph/watch-order";
 import { useI18n } from "@/lib/i18n";
 import { comingSoon } from "@/lib/next-up";
 import { daysUntil, formatRelease } from "@/lib/release-date";
+import { totalRuntime } from "@/lib/runtime";
 import { cn } from "@/lib/utils";
 import { useWatched } from "@/lib/watched";
 
@@ -89,6 +90,7 @@ export function RouteRows({
     // Routes span every kind of work, whatever the map's filters.
     const works = routeWorks(route, WORK_GRAPHS.all).filter((w) => !isUpcoming(w));
     const seen = works.filter((w) => watched.has(w.id)).length;
+    const { minutes } = totalRuntime(works);
     const title = locale === "ja" ? route.titleJa : route.title;
     // Set against its goal, or else where it ends: the work it builds to.
     const face =
@@ -100,7 +102,7 @@ export function RouteRows({
         onClick={() => onPick(route.id)}
         className={cn(
           "group relative isolate flex w-full items-center gap-2 overflow-hidden rounded-item bg-tint/5 text-left ring-1 ring-tint/10 transition-shadow hover:ring-tint/25",
-          large ? "min-h-16 p-3" : "min-h-11 p-2",
+          "min-h-16 p-3",
           FOCUS,
         )}
       >
@@ -113,25 +115,25 @@ export function RouteRows({
               decoding="async"
               className="size-full scale-125 object-cover object-[50%_30%] opacity-70 blur-[1px] saturate-90 transition-opacity duration-300 group-hover:opacity-90 in-[.light]:opacity-30"
             />
-            <span className="absolute inset-0 bg-linear-to-r from-background/85 via-background/45 to-background/5" />
+            <span className="absolute inset-0 bg-linear-to-r from-background/85 via-background/35 to-background/80" />
           </span>
         )}
         {/* Named by what it shows; how far through it is, in words, for
             screen readers. */}
         <Ring share={works.length > 0 ? seen / works.length : 0} />
-        <span
-          className={cn(
-            "line-clamp-2 min-w-0 flex-1 [text-shadow:0_1px_6px_var(--background)]",
-            large ? "text-xs font-medium" : "text-xs/tight font-medium",
+        {/* Its name, and under it how long the whole route runs. */}
+        <span className="flex min-w-0 flex-1 flex-col gap-1 [text-shadow:0_1px_6px_var(--background)]">
+          <span className="line-clamp-2 text-xs/tight font-medium">
+            {title}
+            <span className="sr-only">({t.routeWatched(seen, works.length)})</span>
+          </span>
+          {minutes > 0 && (
+            <span className="text-xs text-foreground/70 tabular-nums">{t.duration(minutes)}</span>
           )}
-        >
-          {title}
-          <span className="sr-only">({t.routeWatched(seen, works.length)})</span>
         </span>
-        <span
-          aria-hidden
-          className="shrink-0 self-end font-mono text-xs text-muted-foreground tabular-nums"
-        >
+        {/* At the right end, darkened as the left is, so it reads over any
+            picture. */}
+        <span aria-hidden className="shrink-0 font-mono text-xs text-foreground/85 tabular-nums">
           {seen}/{works.length}
         </span>
       </button>
@@ -148,18 +150,12 @@ export function RouteRows({
       </ul>
     );
   }
-  // Two to a row, each row whole: on a computer, home's column shows only
-  // the rows that fit, the rest wrapping out of sight rather than cut off.
-  const rows = ROUTES.flatMap((route, i) => (i % 2 === 0 ? [ROUTES.slice(i, i + 2)] : []));
+  // One to a row, each named in full: home's column is narrow.
   return (
     <ul className={cn(ROWS, "gap-2")}>
-      {rows.map((row) => (
-        <li key={row[0].id} className="grid w-full shrink-0 grid-cols-2 gap-2">
-          {row.map((route) => (
-            <div key={route.id} className="min-w-0">
-              {item(route)}
-            </div>
-          ))}
+      {ROUTES.map((route) => (
+        <li key={route.id} className="w-full min-w-0">
+          {item(route)}
         </li>
       ))}
     </ul>

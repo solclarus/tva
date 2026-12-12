@@ -126,7 +126,6 @@ const en = {
   homeRailCount: (at: number, total: number) => `Recommended order ${at} / ${total}`,
   homeWatchedOut: "Watched / out",
   homeThen: "After that",
-  homeYears: "By release year",
   homeCast: "Who's in it next",
   // Home's map and globe are previews of those screens; each opens its own.
   homeOpenMap: "Open the connections map",
@@ -454,7 +453,6 @@ const ja: Messages = {
   homeRailCount: (at, total) => `おすすめ順 ${at} / ${total}`,
   homeWatchedOut: "観た / 公開済み",
   homeThen: "その次",
-  homeYears: "公開年ごと",
   homeCast: "次の作品の登場人物",
   homeOpenMap: "つながりマップを開く",
   connectionsMap: "つながりマップ",

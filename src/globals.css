@@ -78,8 +78,10 @@
      the dark to glow in. */
   color-scheme: dark;
   --marquee: #5cd6ff;
-  /* The one warm light left: the watch-first lines, after Miss Minutes. */
-  --ember: #f08a24;
+  /* The one warm light left: the watch-first lines, after Miss Minutes,
+     but a quiet amber, set apart from the cyan of the frames and the
+     selection without shouting over them. */
+  --ember: #e8b45e;
   /* The map's and the list's ground, under the cards and posters. */
   --canvas: oklch(0.16 0.025 240);
   /* Faint washes and hairlines over any surface, a pale cyan. Always used
@@ -88,7 +90,6 @@
   /* The stubs where lines meet a poster. */
   --nub: oklch(0.8 0.06 220);
   /* The instruments' grid over the grounds: barely there, felt more than seen. */
-  --grid: oklch(0.8 0.12 220 / 3%);
   /* MCU phase bands. */
   --phase-fill: rgba(92, 214, 255, 0.05);
   --phase-border: rgba(92, 214, 255, 0.42);
@@ -134,11 +135,10 @@
 :root.light {
   color-scheme: light;
   --marquee: #066790;
-  --ember: #e0700e;
+  --ember: #a8701b;
   --canvas: oklch(0.905 0.016 232);
   --tint: oklch(0.32 0.05 245);
   --nub: oklch(0.55 0.07 230);
-  --grid: oklch(0.45 0.09 230 / 5%);
   --phase-fill: rgba(10, 140, 192, 0.05);
   --phase-border: rgba(10, 140, 192, 0.45);
   --decade-border-l: 55%;
@@ -180,18 +180,10 @@
   border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
   box-shadow: 0 16px 40px -16px rgb(0 0 0 / var(--glass-shade, 0.35));
 }
-/* The grounds under the map, the list and the views: a fine grid, as on
-   the projector's table. No light of its own: the light is the globe's
-   and the map's. */
+/* The grounds under the map, the list and the views: the canvas's color,
+   plain. The posters, frames and lines on it are enough. */
 @utility hud-ground {
   background-color: var(--canvas);
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size:
-    64px 64px,
-    64px 64px;
-  background-attachment: fixed;
 }
 
 @layer base {
