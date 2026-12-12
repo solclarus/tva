@@ -86,16 +86,18 @@ export function computeTimelineLayout(
   let x = px.gutter;
   for (const year of yearsOf) {
     const columns = columnsIn(year);
-    years.push({ year, x, width: columns * px.column });
+    // Room inside the year on either side, clear of its lines.
+    const width = columns * px.column + 2 * px.yearPad;
+    years.push({ year, x, width });
     for (const lane of lanes) {
       lane.works
         .filter((w) => yearOf(w) === year)
         .forEach((w, i) => {
-          xs.set(w.id, x + ((i % columns) + 0.5) * px.column);
+          xs.set(w.id, x + px.yearPad + ((i % columns) + 0.5) * px.column);
           rowOf.set(w.id, Math.floor(i / columns));
         });
     }
-    x += columns * px.column;
+    x += width;
   }
   const width = x + px.end;
 

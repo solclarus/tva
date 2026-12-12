@@ -74,6 +74,8 @@ export interface Metrics {
     column: number;
     row: number;
     gap: number;
+    // Inside a year, on either side of its works, clear of its lines.
+    yearPad: number;
     laneGap: number;
     gutter: number;
     header: number;
@@ -107,6 +109,7 @@ function metricsFor(node: { width: number; height: number }): Metrics {
       column: node.width + 12,
       row: node.height + 32,
       gap: 8,
+      yearPad: 16,
       laneGap: 64,
       gutter: 160,
       header: 56,

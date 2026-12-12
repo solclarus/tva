@@ -19,7 +19,7 @@ const NODE_STATE_STYLE: Record<NodeState, { opacity: number; scale: number; gray
     selected: { opacity: 1, scale: 1, grayscale: false },
     ancestor: { opacity: 1, scale: 1, grayscale: false },
     neutral: { opacity: 1, scale: 1, grayscale: false },
-    dimmed: { opacity: 0.15, scale: 0.85, grayscale: true },
+    dimmed: { opacity: 0.15, scale: 1, grayscale: true },
   };
 
 // How posters move to a new layout position.
