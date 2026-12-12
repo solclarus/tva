@@ -399,16 +399,6 @@ export function EarthCircles({
                           </span>
                         )}
                       </span>
-                      {/* Far out, the line about the Earth is only read out. */}
-                      <span
-                        className={cn(
-                          "text-xs text-muted-foreground",
-                          inside ? "max-w-32 text-balance" : "whitespace-nowrap",
-                          far && "sr-only",
-                        )}
-                      >
-                        {t.earthHome[c.earth]}
-                      </span>
                     </div>
                   );
                 })}
