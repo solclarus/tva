@@ -24,7 +24,7 @@ Everything lives in `src/data/works.ts`: works, dependencies, Earths, release da
 
 ## When a work comes out
 
-What a work builds on is only certain once it's out, so a release is worth a pass over its entry (e.g. Avengers: Doomsday, 16 December 2026):
+What a work builds on is only certain once it's out, so a release is worth a pass over its entry (e.g. Avengers: Doomsday, 15 December 2026):
 
 1. **Its ties.** Fix `dependsOn` against the work itself: a `prerequisite` the story needs, a `reference` for a cameo or a mention. Ties that surprise often reach works outside the MCU; check `not-on-the-map.ts` for any this brings in.
 2. **What builds on it.** Works announced after it (the next Avengers film, a sequel) may now take it as a prerequisite.
