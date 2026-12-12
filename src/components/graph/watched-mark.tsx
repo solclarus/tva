@@ -1,20 +1,9 @@
-import { cn } from "@/lib/utils";
-
-// A watched work's mark, drawn as a status rather than a badge: a filled
-// circle with a check, set beside a title, a year or under a poster, never
-// over the picture.
-export function WatchedMark({ className }: { className?: string }) {
+// A watched work's mark: a bar along the foot of its picture, as a
+// streaming app marks what's been watched to the end. Drawn inside the
+// picture's frame (which clips it to its corners), the same everywhere a
+// work's picture shows.
+export function WatchedBar() {
   return (
-    <svg aria-hidden viewBox="0 0 14 14" className={cn("size-4 shrink-0 text-marquee", className)}>
-      <circle cx="7" cy="7" r="7" fill="currentColor" />
-      <path
-        d="M4.2 7.2 6.1 9 9.9 5"
-        fill="none"
-        stroke="var(--background)"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-marquee" />
   );
 }

@@ -10,7 +10,7 @@ import { useWatched } from "@/lib/watched";
 
 import { Logo } from "./logo";
 import { Poster } from "./poster";
-import { WatchedMark } from "./watched-mark";
+import { WatchedBar } from "./watched-mark";
 
 export type NodeState = "selected" | "ancestor" | "dimmed" | "neutral";
 
@@ -126,6 +126,7 @@ export function GraphNode({
         className={`relative size-full overflow-hidden rounded-thumb border border-border/70 shadow-[0_4px_10px_rgba(0,0,0,0.45)] ${style.grayscale ? "grayscale" : ""}`}
       >
         {art === "logo" ? <Logo work={work} /> : <Poster work={work} />}
+        {watched && <WatchedBar />}
       </div>
       {/* Selected: once the map has come to it, a ring of light spreads from the
           poster and fades, again every few seconds (see .select-ping). */}
@@ -134,13 +135,6 @@ export function GraphNode({
           key={`ping-${work.id}`}
           aria-hidden
           className="select-ping pointer-events-none absolute -inset-1 rounded-thumb text-marquee shadow-[0_0_14px_currentColor] ring-2 ring-marquee"
-        />
-      )}
-      {watched && (
-        // Under the poster's corner, clear of the picture (the franchise's
-        // bar is under its middle).
-        <WatchedMark
-          className={`absolute right-0 -bottom-4 size-3 ${style.grayscale ? "grayscale" : ""}`}
         />
       )}
       {hasOutgoing && <span aria-hidden className={nubClass.outgoing} />}
