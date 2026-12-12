@@ -45,9 +45,9 @@ const NAMES_FROM = 0.9;
 const FEW = 6;
 // Faces in pixels: a lead, a major figure, and Stan Lee; anyone else by
 // how many works they're in, between the two quiet sizes.
-const FACE = { lead: 70, major: 60, real: 80, quiet: [38, 55] as const };
+const FACE = { lead: 80, major: 68, real: 92, quiet: [44, 64] as const };
 const faceOf = (works: number) =>
-  Math.round(Math.min(FACE.quiet[1], FACE.quiet[0] + (works - 1) * 2.5));
+  Math.round(Math.min(FACE.quiet[1], FACE.quiet[0] + (works - 1) * 3));
 
 export function EarthCircles({
   room,
@@ -393,11 +393,6 @@ export function EarthCircles({
                             inside ? "text-xs" : "text-xs",
                           )}
                         />
-                        {count > 0 && (
-                          <span className="font-mono text-xs font-normal text-muted-foreground tabular-nums">
-                            {count}
-                          </span>
-                        )}
                       </span>
                     </div>
                   );
