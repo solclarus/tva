@@ -89,7 +89,7 @@ export function MapBackdrop({
         <div
           key={year.year}
           aria-hidden
-          className={`pointer-events-none absolute inset-y-0 -translate-x-1/2 ${year.decade ? "w-1 bg-tint/35" : "w-0.5 bg-tint/20"}`}
+          className={`pointer-events-none absolute inset-y-0 -translate-x-1/2 ${year.decade ? "w-0.5 bg-tint/20" : "w-px bg-tint/10"}`}
           style={{ left: `${year.x}%` }}
         />
       ))}
@@ -100,9 +100,13 @@ export function MapBackdrop({
         <div
           key={lane.key}
           aria-hidden
-          className={`pointer-events-none absolute inset-x-2 rounded-surface border-2 border-dashed bg-tint/3 ${lane.cardClass}`}
+          className={`pointer-events-none absolute inset-x-2 overflow-hidden rounded-surface border-2 border-dashed ${lane.cardClass}`}
           style={{ top: `${lane.top}%`, height: `${lane.bottom - lane.top}%` }}
-        />
+        >
+          <div
+            className={`absolute inset-0 opacity-[0.08] in-[.light]:opacity-[0.1] ${lane.colorClass}`}
+          />
+        </div>
       ))}
       {timeline?.today && (
         <div
