@@ -1,69 +1,17 @@
 import { useMemo } from "react";
 
 import { ROUTES } from "@/data/routes";
-import { isUpcoming, posterUrl, type WorkNode } from "@/data/works";
+import { isUpcoming, posterUrl } from "@/data/works";
 import { WORK_GRAPHS } from "@/lib/graph/relations";
 import { routeWorks } from "@/lib/graph/watch-order";
 import { useI18n } from "@/lib/i18n";
 import { comingSoon } from "@/lib/next-up";
-import { daysUntil } from "@/lib/release-date";
+import { daysUntil, formatRelease } from "@/lib/release-date";
 import { cn } from "@/lib/utils";
 import { useWatched } from "@/lib/watched";
 
-import { Poster } from "../poster";
+import { WorkTile } from "../work-row";
 import { FOCUS, POSTER_ROW, ROWS } from "./shared";
-
-// A work on home as it is in the works' tiles: one tile of poster, title
-// (two lines' room) and year, lighting up as a whole on hover, framed while
-// its card is open. What shows over the poster (a release) is part of its
-// name.
-export function HomeTile({
-  work,
-  selected,
-  badge,
-  dimmed = false,
-  onOpen,
-}: {
-  work: WorkNode;
-  selected: boolean;
-  badge?: string;
-  dimmed?: boolean;
-  onOpen: (id: string) => void;
-}) {
-  const { titleOf } = useI18n();
-  return (
-    <li className="min-w-0">
-      <button
-        type="button"
-        onClick={() => onOpen(work.id)}
-        aria-pressed={selected}
-        // Named by what it shows: its title, year and any release.
-        title={titleOf(work)}
-        className={cn(
-          "flex w-full flex-col gap-2 rounded-item p-1 text-left transition-[opacity,background-color] duration-200 hover:bg-tint/8",
-          selected && "bg-marquee/10 ring-1 ring-marquee/50",
-          dimmed && "opacity-50",
-          FOCUS,
-        )}
-      >
-        <span className="relative block aspect-2/3 w-full overflow-hidden rounded-thumb bg-muted ring-1 ring-tint/10">
-          <Poster work={work} compact />
-          {badge && (
-            <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 to-transparent px-1 pt-3 pb-0.5 text-center font-mono text-xs whitespace-nowrap text-marquee tabular-nums">
-              {badge}
-            </span>
-          )}
-        </span>
-        <span className="line-clamp-2 min-h-[2lh] px-0.5 text-xs/snug font-medium">
-          {titleOf(work)}
-        </span>
-        <span className="px-0.5 font-mono text-xs text-muted-foreground tabular-nums">
-          {work.releaseDate.slice(0, 4)}
-        </span>
-      </button>
-    </li>
-  );
-}
 
 export function Coming({
   selectedId,
@@ -72,24 +20,21 @@ export function Coming({
   selectedId: string | null;
   onOpen: (id: string) => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const works = useMemo(() => comingSoon(12), []);
   return (
     <ol className={POSTER_ROW}>
       {works.map((work) => {
         const days = daysUntil(work);
         return (
-          <HomeTile
+          <WorkTile
             key={work.id}
             work={work}
+            poster
             selected={work.id === selectedId}
-            onOpen={onOpen}
+            onSelect={onOpen}
             badge={
-              days === null
-                ? work.releaseDate.slice(0, 7).replace("-", ".")
-                : days === 0
-                  ? t.outToday
-                  : t.inDays(days)
+              days === null ? formatRelease(work, locale) : days === 0 ? t.outToday : t.inDays(days)
             }
           />
         );

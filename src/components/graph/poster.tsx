@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { FRANCHISE_META, mediumOf, posterUrl, type WorkNode } from "@/data/works";
+import { FRANCHISE_META, mediumOf, posterUrl, type WorkNode, releaseYear } from "@/data/works";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -46,7 +46,7 @@ function PosterArt({ work, compact = false }: { work: WorkNode; compact?: boolea
               )}
             </span>
             <span className="text-[clamp(6px,8cqw,11px)] font-medium text-white/60 tabular-nums">
-              {work.releaseDate.slice(0, 4)}
+              {releaseYear(work)}
             </span>
           </>
         )}

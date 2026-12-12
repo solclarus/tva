@@ -1,4 +1,4 @@
-import { earthsOf, mediumOf, type WorkNode } from "@/data/works";
+import { earthsOf, mediumOf, type WorkNode, releaseYear } from "@/data/works";
 import { useI18n } from "@/lib/i18n";
 import { useNodeArt } from "@/lib/node-art";
 import { runtimeOf } from "@/lib/runtime";
@@ -71,8 +71,8 @@ export function WorkRow({
                 ? "h-8 w-14"
                 : "h-12 w-8"
               : art === "logo"
-                ? "h-12 w-20"
-                : "h-18 w-12",
+                ? "h-10 w-16"
+                : "h-15 w-10",
           )}
         >
           {art === "logo" ? (
@@ -95,7 +95,7 @@ export function WorkRow({
               phones just the kind, the year and the running time, dotted
               apart; the franchise's name stays for screen readers, and the
               rest waits for wider screens. */}
-          <span className="mt-1 flex items-center gap-x-2 overflow-hidden text-xs whitespace-nowrap text-muted-foreground">
+          <span className="mt-1 flex items-center gap-x-1 overflow-hidden text-xs whitespace-nowrap text-muted-foreground">
             {note && (
               <span className="rounded-full border border-tint/15 px-2 text-xs/4">{note}</span>
             )}
@@ -112,7 +112,7 @@ export function WorkRow({
             {work.phase !== undefined && !brief && (
               <span className="hidden sm:inline">· {t.phase(work.phase)}</span>
             )}
-            <span className="tabular-nums">· {work.releaseDate.slice(0, 4)}</span>
+            <span className="tabular-nums">· {releaseYear(work)}</span>
             {runtime && !brief && (
               <span className="tabular-nums">· {t.duration(runtime.minutes)}</span>
             )}
@@ -140,6 +140,8 @@ export function WorkTile({
   check,
   onSelect,
   id,
+  badge,
+  poster = false,
 }: {
   work: WorkNode;
   selected?: boolean;
@@ -148,12 +150,17 @@ export function WorkTile({
   check?: { checked: boolean; changed?: boolean; disabled?: boolean };
   onSelect: (id: string, event: React.MouseEvent) => void;
   id?: string;
+  // Over the foot of its picture, such as when it comes out.
+  badge?: string;
+  // Always its poster, whatever the view draws (home's rows).
+  poster?: boolean;
 }) {
   const { t, titleOf } = useI18n();
   const watched = useWatched().has(work.id);
-  const [art] = useNodeArt();
+  const [chosenArt] = useNodeArt();
+  const art = poster ? "poster" : chosenArt;
   return (
-    <li id={id}>
+    <li id={id} className="min-w-0">
       <button
         type="button"
         onClick={(event) => onSelect(work.id, event)}
@@ -161,7 +168,7 @@ export function WorkTile({
         disabled={check?.disabled}
         title={titleOf(work)}
         className={cn(
-          "group flex w-full flex-col gap-2 rounded-item p-1 text-left transition-[opacity,background-color] duration-200 hover:bg-tint/8 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none",
+          "group flex w-full flex-col gap-1 rounded-item p-1 text-left transition-[opacity,background-color] duration-200 hover:bg-tint/8 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none",
           selected && "bg-marquee/10 ring-1 ring-marquee/50",
           check?.changed && "outline-2 outline-offset-2 outline-marquee/70 outline-dashed",
           (dimmed || check?.disabled) && "opacity-35",
@@ -178,6 +185,11 @@ export function WorkTile({
           ) : (
             <Poster key={work.id} work={work} />
           )}
+          {badge && (
+            <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 to-transparent px-1 pt-3 pb-0.5 text-center font-mono text-xs whitespace-nowrap text-marquee tabular-nums">
+              {badge}
+            </span>
+          )}
         </span>
         {/* Two lines' room whatever the title, cropped past it, so every
             tile in a row is one height. */}
@@ -188,7 +200,7 @@ export function WorkTile({
         {/* The year, and across from it, clear of the picture, the watched
             status. A line's height either way, so marking moves nothing. */}
         <span className="flex h-4 items-center justify-between gap-1 px-0.5 font-mono text-xs text-muted-foreground tabular-nums">
-          {work.releaseDate.slice(0, 4)}
+          {releaseYear(work)}
           {check ? (
             <WatchedStatus watched={check.checked} className="size-3" />
           ) : (

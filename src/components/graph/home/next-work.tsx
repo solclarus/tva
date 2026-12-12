@@ -8,16 +8,14 @@ import { watchFirst } from "@/lib/graph/watch-order";
 import { useI18n } from "@/lib/i18n";
 import { comingSoon, RECOMMENDED } from "@/lib/next-up";
 import { daysUntil } from "@/lib/release-date";
-import { runtimeOf } from "@/lib/runtime";
 import { cn } from "@/lib/utils";
 import { toggleWatched } from "@/lib/watched";
 
-import { WatchedStatus } from "../card-buttons";
-import { PosterWash, TAB, TAB_COUNT } from "../detail-panel";
+import { WatchedToggle } from "../card-buttons";
+import { PosterWash, TAB, TAB_COUNT, WorkMeta } from "../card-parts";
 import { toneOf } from "../icon-tones";
-import { FranchiseTag } from "../medium-badge";
 import { Poster } from "../poster";
-import { HomeTile } from "./lists";
+import { WorkTile } from "../work-row";
 import { FOCUS, POSTER_ROW } from "./shared";
 
 // The next work, as its card shows it (the brief card): the poster over
@@ -25,7 +23,6 @@ import { FOCUS, POSTER_ROW } from "./shared";
 // first, its cast, and the watched switch. A tab opens the card.
 export function NextWork({ work, onOpen }: { work: WorkNode; onOpen: (id: string) => void }) {
   const { t, titleOf } = useI18n();
-  const runtime = runtimeOf(work);
   const before = useMemo(() => watchFirst(work.id, WORK_GRAPHS.all).length, [work.id]);
   const castCount = useMemo(() => charactersIn(work.id).length, [work.id]);
   // The work just marked, for a moment, so a slip can be taken back: the
@@ -65,12 +62,7 @@ export function NextWork({ work, onOpen }: { work: WorkNode; onOpen: (id: string
           >
             {titleOf(work)}
           </button>
-          <span className="mt-1 flex items-center gap-x-2 overflow-hidden text-xs whitespace-nowrap text-muted-foreground">
-            <FranchiseTag franchise={work.franchise} small />
-            {work.phase !== undefined && <span>{t.phase(work.phase)}</span>}
-            <span className="tabular-nums">· {work.releaseDate.slice(0, 4)}</span>
-            {runtime && <span className="tabular-nums">· {t.duration(runtime.minutes)}</span>}
-          </span>
+          <WorkMeta work={work} className="mt-1" />
           <span className="mt-auto flex h-7 items-center justify-between gap-2 pt-2">
             {marked ? (
               <output className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
@@ -123,20 +115,7 @@ export function NextWork({ work, onOpen }: { work: WorkNode; onOpen: (id: string
               </span>
             )}
             {/* The card's own switch: marking it moves home on to the next. */}
-            <button
-              type="button"
-              onClick={() => {
-                toggleWatched(work.id);
-                setMarked(work);
-              }}
-              aria-pressed={false}
-              aria-label={t.markWatched(titleOf(work))}
-              title={t.watched}
-              className="inline-flex h-7 shrink-0 items-center justify-center gap-2 rounded-item border border-tint/12 pr-3 pl-2 text-xs text-muted-foreground transition-colors hover:border-tint/25 hover:bg-tint/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
-            >
-              <WatchedStatus watched={false} />
-              <span aria-hidden>{t.watched}</span>
-            </button>
+            <WatchedToggle work={work} labeled onToggled={(on) => on && setMarked(work)} />
           </span>
         </span>
       </div>
@@ -208,12 +187,13 @@ export function UpNext({
   return (
     <ol aria-label={lately ? t.homeWatchedLately : t.homeThen} className={POSTER_ROW}>
       {works.map((work) => (
-        <HomeTile
+        <WorkTile
           key={work.id}
           work={work}
+          poster
           selected={work.id === selectedId}
           dimmed={isUpcoming(work)}
-          onOpen={onOpen}
+          onSelect={onOpen}
         />
       ))}
     </ol>

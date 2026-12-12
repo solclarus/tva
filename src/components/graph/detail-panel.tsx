@@ -28,19 +28,18 @@ import { ROUTES } from "@/data/routes";
 import {
   EARTH_META,
   earthsOf,
-  FRANCHISE_META,
   isUpcoming,
   mediumOf,
-  posterUrl,
   type EarthId,
   type WorkNode,
+  todayIso,
 } from "@/data/works";
 import { useBulkMark } from "@/lib/bulk-mark";
 import { characterWorks, charactersIn, peopleOf } from "@/lib/characters";
 import { WORK_BY_ID, WORK_GRAPHS, type WorkGraph } from "@/lib/graph/relations";
 import { routeWorks, watchFirst } from "@/lib/graph/watch-order";
 import { useI18n } from "@/lib/i18n";
-import { daysUntil, formatRelease } from "@/lib/release-date";
+import { daysUntil, formatDate, formatRelease } from "@/lib/release-date";
 import { runtimeOf, totalRuntime } from "@/lib/runtime";
 import { usePhone } from "@/lib/use-wide";
 import { cn } from "@/lib/utils";
@@ -48,6 +47,7 @@ import { useRouteScope, useWatchFirstScope } from "@/lib/watch-first-scope";
 import { useWatched } from "@/lib/watched";
 
 import { ICON_BUTTON, WatchedToggle } from "./card-buttons";
+import { PosterWash, TAB, TAB_COUNT, WorkMeta } from "./card-parts";
 import { toneOf } from "./icon-tones";
 import { ICON } from "./icons";
 import { EarthTag, FranchiseTag, MediumChip } from "./medium-badge";
@@ -223,7 +223,7 @@ export function DetailPanel({
             }
             transition={FLOAT}
             data-compact={compact || undefined}
-            className="group/card pointer-events-auto relative flex max-h-[85dvh] w-full max-w-xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-6 data-compact:pt-[calc(env(safe-area-inset-top)+0.5rem)] data-compact:pb-5 sm:max-h-[calc(100dvh-10rem)] sm:py-3 sm:data-compact:py-2 lg:max-h-[calc(100dvh-3rem)] lg:px-5 lg:py-4 xl:max-h-[calc(100dvh-var(--top)-3.5rem)]"
+            className="group/card pointer-events-auto relative flex max-h-[85dvh] w-full max-w-xl flex-col px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-3 data-compact:pt-[calc(env(safe-area-inset-top)+0.5rem)] data-compact:pb-2 sm:max-h-[calc(100dvh-10rem)] sm:py-3 sm:data-compact:py-2 lg:max-h-[calc(100dvh-3rem)] lg:p-4 lg:data-compact:py-2 xl:max-h-[calc(100dvh-var(--top)-3.5rem)]"
           >
             <m.div
               aria-hidden
@@ -258,7 +258,7 @@ export function DetailPanel({
               // Everything in the card, scrolling as one only when even a
               // shortened list can't fit (a short screen); otherwise just
               // the list scrolls.
-              <div className="relative -mx-4 -my-3 flex min-h-0 flex-col overflow-y-auto overscroll-contain px-4 py-3 lg:-mx-5 lg:-my-4 lg:px-5 lg:py-4">
+              <div className="relative -m-3 flex min-h-0 flex-col overflow-y-auto overscroll-contain p-3 lg:-m-4 lg:p-4">
                 {/* The buttons sit in the card's corner. */}
                 <div className="relative flex shrink-0 items-start gap-3">
                   <div className="min-w-0 flex-1">
@@ -378,37 +378,6 @@ export function DetailPanel({
         )}
       </AnimatePresence>
     </div>
-  );
-}
-
-export function PosterWash({ work }: { work: WorkNode }) {
-  return (
-    <AnimatePresence initial={false}>
-      <m.div
-        key={work.id}
-        className="absolute inset-0"
-        initial={{ opacity: 0, scale: 1.08 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
-      >
-        {work.poster ? (
-          <img
-            src={posterUrl(work, "w154")}
-            alt=""
-            className="absolute inset-0 size-full scale-150 object-cover opacity-35 blur-3xl in-[.light]:opacity-20"
-          />
-        ) : (
-          <div
-            className={cn(
-              "absolute inset-0 opacity-30 blur-3xl",
-              FRANCHISE_META[work.franchise].colorClass,
-            )}
-          />
-        )}
-        <div className="absolute inset-0 bg-linear-to-b from-card/10 via-card/60 to-card/95" />
-      </m.div>
-    </AnimatePresence>
   );
 }
 
@@ -591,8 +560,7 @@ function WorkBrief({
   panel: WorkPanel | null;
   onTogglePanel: (panel: WorkPanel) => void;
 }) {
-  const { t, titleOf } = useI18n();
-  const runtime = runtimeOf(work);
+  const { titleOf } = useI18n();
   return (
     <m.div
       variants={CONTENTS}
@@ -611,14 +579,8 @@ function WorkBrief({
         >
           {titleOf(work)}
         </m.span>
-        <m.span
-          variants={ITEM}
-          className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground"
-        >
-          <FranchiseTag franchise={work.franchise} small />
-          {work.phase !== undefined && <span>{t.phase(work.phase)}</span>}
-          <span className="tabular-nums">· {work.releaseDate.slice(0, 4)}</span>
-          {runtime && <span className="tabular-nums">· {t.duration(runtime.minutes)}</span>}
+        <m.span variants={ITEM} className="mt-1">
+          <WorkMeta work={work} />
         </m.span>
         <m.span variants={ITEM} className="mt-auto flex items-center justify-between gap-2 pt-2">
           <WorkTabs work={work} before={before} panel={panel} onTogglePanel={onTogglePanel} />
@@ -762,7 +724,7 @@ interface CardItem {
 // is quieter.
 function EpisodeList({ episodes, label }: { episodes: Episode[]; label: string }) {
   const { t, locale } = useI18n();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIso();
   return (
     <ol
       aria-label={label}
@@ -783,8 +745,8 @@ function EpisodeList({ episodes, label }: { episodes: Episode[]; label: string }
               {e.n}
             </span>
             <span className="min-w-0 flex-1 truncate">{title}</span>
-            <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
-              {e.date?.replaceAll("-", ".")}
+            <span className="shrink-0 text-muted-foreground tabular-nums">
+              {e.date && formatDate(e.date, locale)}
               {e.minutes ? ` · ${t.duration(e.minutes)}` : ""}
             </span>
           </li>
@@ -794,10 +756,6 @@ function EpisodeList({ episodes, label }: { episodes: Episode[]; label: string }
   );
 }
 
-// A fold-out's tab: quiet text with its count in a small badge, lit only
-// while open.
-export const TAB =
-  "group inline-flex h-7 items-center gap-2 rounded-item px-2 text-xs whitespace-nowrap text-muted-foreground transition-colors hover:bg-tint/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-expanded:bg-tint/10 aria-expanded:text-foreground";
 // How much a list shows, as a small switch in its heading's row: on, the
 // list narrows to the nearest works (a work's) or widens to all before
 // them (a route's). A switch, not tabs, so it isn't taken for the card's.
@@ -829,9 +787,6 @@ function ScopeSwitch({
   );
 }
 
-export const TAB_COUNT =
-  "rounded-item bg-tint/10 px-1 font-mono text-xs/4 tabular-nums text-foreground/80";
-
 function CastList({
   cast,
   label,
@@ -862,7 +817,7 @@ function CastList({
                   <span className="line-clamp-1 text-xs/snug font-medium [word-break:auto-phrase]">
                     {locale === "ja" ? character.nameJa : character.name}
                   </span>
-                  <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+                  <span className="mt-0.5 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-xs text-muted-foreground">
                     {appearance === "cameo" && (
                       <span className="rounded-full border border-tint/15 px-2 text-xs/4">
                         {t.cameo}

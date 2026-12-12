@@ -1,4 +1,4 @@
-import type { WorkNode } from "@/data/works";
+import { releaseYear, type WorkNode } from "@/data/works";
 
 import { isWorkVisible, type Grouping } from "./groups";
 import { METRICS, type GraphLayout, type Metrics, type Point, type ViewMode } from "./metrics";
@@ -7,8 +7,8 @@ import type { WorkGraph } from "./relations";
 // The year a timeline places a work at: its release year, or for the
 // chronology its in-story year when known.
 export function timelineYear(work: WorkNode, mode: Exclude<ViewMode, "recommended">): number {
-  const releaseYear = Number(work.releaseDate.slice(0, 4));
-  return mode === "release" ? releaseYear : (work.setYear ?? releaseYear);
+  const released = Number(releaseYear(work));
+  return mode === "release" ? released : (work.setYear ?? released);
 }
 
 // A string that sorts works the way a timeline places them: release date,

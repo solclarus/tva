@@ -1,7 +1,7 @@
 import { Layers, Library } from "lucide-react";
 import { useMemo } from "react";
 
-import { FRANCHISE_META, isUpcoming, WORKS, type WorkNode } from "@/data/works";
+import { FRANCHISE_META, isUpcoming, WORKS, type WorkNode, releaseYear } from "@/data/works";
 import { useI18n } from "@/lib/i18n";
 import type { Progress, Tally } from "@/lib/progress";
 import { cn } from "@/lib/utils";
@@ -179,7 +179,7 @@ export function YearBars({ watched }: { watched: ReadonlySet<string> }) {
   const years = useMemo(() => {
     const byYear = new Map<number, WorkNode[]>();
     for (const work of WORKS) {
-      const year = Number(work.releaseDate.slice(0, 4));
+      const year = Number(releaseYear(work));
       byYear.set(year, [...(byYear.get(year) ?? []), work]);
     }
     const all = [...byYear.keys()];

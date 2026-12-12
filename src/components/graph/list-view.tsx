@@ -15,6 +15,7 @@ import { WORK_BY_ID, type WorkGraph } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
+import { CardShade } from "./card-parts";
 import { EarthTag, FranchiseTag } from "./medium-badge";
 import { SelectionBar } from "./selection-bar";
 import { WorkRow, WorkTile } from "./work-row";
@@ -280,12 +281,7 @@ export function ListView({
       </div>
       {/* With a card open, the list behind it steps back under a light
           shade, staying where it was. */}
-      {cardShown && (
-        <div
-          aria-hidden
-          className="pointer-events-none fixed inset-0 z-30 animate-in bg-shade duration-200 fade-in"
-        />
-      )}
+      {cardShown && <CardShade />}
       {/* Picking lights the screen's edges, so the mode can't be missed. */}
       {selecting && <div aria-hidden className="select-glow" />}
       {selecting && <SelectionBar count={bulk.changes} onDone={stopSelecting} />}
