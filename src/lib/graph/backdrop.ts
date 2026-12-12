@@ -1,23 +1,8 @@
-import { isUpcoming, WORKS } from "@/data/works";
+import { WORKS } from "@/data/works";
 
-import { groupKeyOf, PHASE_GROUP, visibleGroups, type Grouping } from "./groups";
+import { GROUPS, groupKeyOf, PHASE_GROUP, visibleGroups, type Grouping } from "./groups";
 import { canvasSize, type GraphLayout, type Point, type ViewMode } from "./metrics";
 import { sagaOf, WORK_BY_ID, type Saga } from "./relations";
-import { releaseMonth, timelineYear } from "./timeline-layout";
-
-// Decade bands step through the hologram's cool lights, teal (oldest)
-// through cyan and blue to magenta (newest), so the backdrop itself reads
-// as time moving down. Each band is one flat, soft color; `step` runs 0..1
-// across the decades on screen.
-function decadeTint(step: number) {
-  const hue = Math.round(165 + step * 165);
-  return {
-    // Enough color to tell decades apart without lifting the backdrop over
-    // the posters. The border's lightness is in globals.css.
-    color: `hsla(${hue}, 80%, 55%, 0.12)`,
-    borderColor: `hsl(${hue} 75% var(--decade-border-l) / 0.45)`,
-  };
-}
 
 // Phases stack without overlapping, so one tint serves them all; their
 // borders and labels tell them apart. The hologram's cyan, faint, in
@@ -150,45 +135,30 @@ export function computeSagaBands(
   });
 }
 
-// Behind a timeline: a band per decade, tinted through the rainbow so the
-// backdrop reads as time moving down; and, in release order, the months as
-// columns and where today falls, between the month's released works and
-// those still to come.
+// Behind a timeline: its lanes (every other one a shade lighter), a line
+// at each year's start (stronger at a decade), each series' run on screen,
+// and, in release order, where today falls.
 export function computeTimelineBackdrop(layout: GraphLayout, today = new Date()) {
   const grid = layout.timeline;
   if (!grid) return null;
-  const decades: Array<{ decade: number; top: number; bottom: number }> = [];
-  for (const row of grid.rows) {
-    const decade = Math.floor(row.year / 10) * 10;
-    const last = decades.at(-1);
-    if (last?.decade === decade) last.bottom = row.bottom;
-    else decades.push({ decade, top: row.top, bottom: row.bottom });
+  let todayMark: { x: number } | null = null;
+  if (grid.at) {
+    const start = Date.UTC(today.getFullYear(), 0, 1);
+    const end = Date.UTC(today.getFullYear() + 1, 0, 1);
+    const fraction =
+      today.getFullYear() +
+      (Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - start) / (end - start);
+    const x = grid.at.x0 + (fraction - grid.at.first) * grid.at.perYear;
+    if (x >= grid.at.x0 && x <= (grid.years.at(-1)?.x ?? 0)) todayMark = { x };
   }
-
-  let todayMark: { x: number; top: number; bottom: number } | null = null;
-  const row = grid.rows.find((r) => r.year === today.getFullYear());
-  const month = grid.months.find((m) => m.month === today.getMonth());
-  if (row && month) {
-    const column = (layout.metrics.timeline.column / canvasSize(layout).width) * 100;
-    const released = [...layout.positions.keys()]
-      .map((id) => WORK_BY_ID.get(id)!)
-      .filter(
-        (w) =>
-          timelineYear(w, "release") === row.year &&
-          releaseMonth(w) === month.month &&
-          !isUpcoming(w, today),
-      ).length;
-    todayMark = { x: month.left + released * column, top: row.top, bottom: row.bottom };
-  }
-
+  const colorOf = (key: string) => GROUPS[grid.by].find((g) => g.key === key)?.colorClass ?? "";
   return {
-    decades: decades.map((band, i) => ({
-      ...band,
-      key: String(band.decade),
-      ...decadeTint(decades.length > 1 ? i / (decades.length - 1) : 1),
+    lanes: grid.lanes.map((lane) => ({ ...lane, colorClass: colorOf(lane.key) })),
+    years: grid.years.map((y) => ({ ...y, decade: y.year % 10 === 0 })),
+    runs: grid.runs.map((run) => ({
+      ...run,
+      colorClass: colorOf(groupKeyOf(WORK_BY_ID.get(run.id)!, grid.by)),
     })),
-    months: grid.months,
-    rows: grid.rows,
     today: todayMark,
   };
 }

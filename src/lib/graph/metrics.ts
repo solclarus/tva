@@ -23,12 +23,15 @@ export interface GraphLayout {
   timeline?: TimelineGrid;
 }
 
-// A timeline's grid, in canvas percentages: one row per year that has
-// works, and (release order only) the months as columns, January first.
-// Month 12 holds works announced only to the year.
+// A timeline's grid, in canvas percentages: a lane per franchise (or
+// Earth) down the page, the years along it, each series' run on screen
+// (release order), and how to place a date (release order).
 export interface TimelineGrid {
-  rows: Array<{ year: number; top: number; bottom: number }>;
-  months: Array<{ month: number; left: number; right: number }>;
+  by: "franchise" | "earth";
+  lanes: Array<{ key: string; top: number; bottom: number }>;
+  years: Array<{ year: number; x: number }>;
+  runs: Array<{ id: string; left: number; right: number; y: number }>;
+  at: { first: number; x0: number; perYear: number } | null;
 }
 
 // What each work is drawn as on the map: its poster, or its title logo on a
@@ -63,9 +66,19 @@ export interface Metrics {
   // Extra lanes between a saga's last phased lane and the works beside it.
   unphasedClearance: number;
   // Timelines pack nodes closer than the recommended map: no lines run
-  // between them. The gutter and header keep the first column and row clear
-  // of the year and month labels.
-  timeline: { column: number; row: number; gutter: number; header: number; end: number };
+  // between them. A year of the calendar is `year` wide; the story's years
+  // a `column` per work in the busiest lane. The gutter and header keep the
+  // first work clear of the lanes' and years' labels.
+  timeline: {
+    column: number;
+    row: number;
+    year: number;
+    gap: number;
+    laneGap: number;
+    gutter: number;
+    header: number;
+    end: number;
+  };
 }
 
 const CARD_PAD_PX = 28;
@@ -90,7 +103,16 @@ function metricsFor(node: { width: number; height: number }): Metrics {
     sagaBreak: Math.max(0, 2 * sagaReach + CARD_PAD_PX - row),
     phaseCardDrop,
     unphasedClearance: Math.max(0, (node.width + 3 * CARD_PAD_PX - lane) / lane),
-    timeline: { column: node.width + 20, row: node.height + 44, gutter: 72, header: 44, end: 24 },
+    timeline: {
+      column: node.width + 16,
+      row: node.height + 32,
+      year: Math.round((node.width + 16) * 2.5),
+      gap: 12,
+      laneGap: 48,
+      gutter: 160,
+      header: 56,
+      end: 48,
+    },
   };
 }
 

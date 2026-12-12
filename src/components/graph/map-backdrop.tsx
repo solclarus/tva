@@ -84,49 +84,46 @@ export function MapBackdrop({
           </BorderLabel>
         </div>
       ))}
-      {timeline?.decades.map((band, i) => (
+      {/* A lane per franchise or Earth, washed faintly in its color, its
+          color down its left edge, a hairline between lanes. */}
+      {timeline?.lanes.map((lane, i) => (
         <div
-          key={band.key}
-          className={`absolute inset-x-0 border-dashed ${i > 0 ? "border-t" : ""}`}
-          style={{
-            top: `${band.top}%`,
-            height: `${band.bottom - band.top}%`,
-            backgroundColor: band.color,
-            borderColor: band.borderColor,
-          }}
+          key={lane.key}
+          aria-hidden
+          className={`pointer-events-none absolute inset-x-0 ${i > 0 ? "border-t border-tint/8" : ""}`}
+          style={{ top: `${lane.top}%`, height: `${lane.bottom - lane.top}%` }}
+        >
+          <div
+            className={`absolute inset-0 opacity-[0.07] in-[.light]:opacity-[0.1] ${lane.colorClass}`}
+          />
+          <div className={`absolute inset-y-0 left-0 w-1 opacity-60 ${lane.colorClass}`} />
+        </div>
+      ))}
+      {/* Each year's start, a decade's a little stronger. */}
+      {timeline?.years.map((year) => (
+        <div
+          key={year.year}
+          aria-hidden
+          className={`pointer-events-none absolute inset-y-0 w-px ${year.decade ? "bg-tint/16" : "bg-tint/6"}`}
+          style={{ left: `${year.x}%` }}
         />
       ))}
-      {/* Every other month a shade lighter, like a wall calendar's columns. */}
-      {timeline?.months.map(
-        (month, i) =>
-          i % 2 === 1 && (
-            <div
-              key={month.month}
-              aria-hidden
-              className="pointer-events-none absolute inset-y-0 bg-tint/4"
-              style={{ left: `${month.left}%`, width: `${month.right - month.left}%` }}
-            />
-          ),
-      )}
-      {timeline?.rows.slice(1).map((row) => (
+      {/* A series' run on screen, first episode to last, in its lane's color. */}
+      {timeline?.runs.map((run) => (
         <div
-          key={row.year}
+          key={run.id}
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 h-px bg-tint/8"
-          style={{ top: `${row.top}%` }}
+          className={`pointer-events-none absolute h-1 -translate-y-1/2 rounded-full opacity-70 ${run.colorClass}`}
+          style={{ left: `${run.left}%`, width: `${run.right - run.left}%`, top: `${run.y}%` }}
         />
       ))}
       {timeline?.today && (
         <div
           aria-hidden
-          className="pointer-events-none absolute w-0.5 -translate-x-1/2 rounded-full bg-marquee shadow-[0_0_10px_var(--marquee)]"
-          style={{
-            left: `${timeline.today.x}%`,
-            top: `${timeline.today.top}%`,
-            height: `${timeline.today.bottom - timeline.today.top}%`,
-          }}
+          className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 rounded-full bg-marquee"
+          style={{ left: `${timeline.today.x}%` }}
         >
-          <span className="absolute top-1 left-2 rounded-full bg-marquee px-2 font-mono text-xs font-medium text-background">
+          <span className="absolute top-2 left-2 rounded-full bg-marquee px-2 font-mono text-xs font-medium text-background">
             {t.today}
           </span>
         </div>

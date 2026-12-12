@@ -12,7 +12,6 @@ import {
   computePhaseBands,
   computeSagaBands,
   computeTimelineBackdrop,
-  releaseMonth,
   timelineYear,
   type ViewMode,
 } from "./layout";
@@ -618,86 +617,85 @@ describe("edgesToDraw", () => {
   });
 });
 
-describe("release calendar", () => {
+describe("release timeline", () => {
   const grouping: Grouping = {
     by: "franchise",
     visible: new Set(GROUPS.franchise.map((g) => g.key)),
   };
   const layout = computeLayout("release", grouping);
   const grid = layout.timeline!;
-  const rowOf = (id: string) => {
-    const { y } = layout.positions.get(id)!;
-    return grid.rows.find((row) => y > row.top && y < row.bottom)!;
+  const box = (id: string) => {
+    const { x, y } = layout.positions.get(id)!;
+    const { width, height } = layout.size!;
+    const { node } = layout.metrics;
+    return {
+      left: (x / 100) * width - node.width / 2,
+      right: (x / 100) * width + node.width / 2,
+      top: (y / 100) * height - node.height / 2,
+      bottom: (y / 100) * height + node.height / 2,
+    };
   };
-  const monthOf = (id: string) => {
-    const { x } = layout.positions.get(id)!;
-    return grid.months.find((month) => x > month.left && x < month.right)!;
-  };
 
-  it("puts each work in its release year's row and month's column", () => {
-    for (const work of WORKS) {
-      expect(rowOf(work.id).year).toBe(timelineYear(work, "release"));
-      expect(monthOf(work.id).month).toBe(releaseMonth(work));
-    }
-  });
-
-  it("keeps every month, in order, side by side, and rows only for years with works", () => {
-    expect(grid.months.slice(0, 12).map((m) => m.month)).toEqual([...Array(12).keys()]);
-    for (let i = 1; i < grid.months.length; i++) {
-      expect(grid.months[i].left).toBeCloseTo(grid.months[i - 1].right);
-    }
-    const years = [...new Set(WORKS.map((w) => timelineYear(w, "release")))].sort((a, b) => a - b);
-    expect(grid.rows.map((row) => row.year)).toEqual(years);
-  });
-
-  it("orders a month's works by date and never overlaps two", () => {
-    const seen = new Set<string>();
-    for (const work of WORKS) {
-      const { x, y } = layout.positions.get(work.id)!;
-      const key = `${x.toFixed(4)}|${y.toFixed(4)}`;
-      expect(seen.has(key)).toBe(false);
-      seen.add(key);
-    }
-    const outOfOrder = WORKS.flatMap((a) =>
-      WORKS.filter(
-        (b) =>
-          rowOf(a.id) === rowOf(b.id) &&
-          monthOf(a.id) === monthOf(b.id) &&
-          a.releaseDate < b.releaseDate &&
-          layout.positions.get(a.id)!.x >= layout.positions.get(b.id)!.x,
-      ).map((b) => `${a.id} → ${b.id}`),
+  it("puts each work in its franchise's lane, lanes in the franchises' order", () => {
+    expect(grid.lanes.map((lane) => lane.key)).toEqual(
+      GROUPS.franchise.map((g) => g.key).filter((key) => WORKS.some((w) => w.franchise === key)),
     );
-    expect(outOfOrder).toEqual([]);
+    for (const work of WORKS) {
+      const { y } = layout.positions.get(work.id)!;
+      const lane = grid.lanes.find((l) => y > l.top && y < l.bottom)!;
+      expect(lane.key).toBe(work.franchise);
+    }
   });
 
-  it("colors decade bands through the cool lights, oldest to newest", () => {
-    const hues = computeTimelineBackdrop(layout)!.decades.map((band) =>
-      Number(band.color.match(/^hsla\((\d+),/)![1]),
+  it("runs time left to right, at scale", () => {
+    const byDate = [...WORKS].sort((a, b) => a.releaseDate.localeCompare(b.releaseDate));
+    const backwards = byDate
+      .slice(1)
+      .filter(
+        (b, i) =>
+          byDate[i].releaseDate < b.releaseDate &&
+          layout.positions.get(byDate[i].id)!.x >= layout.positions.get(b.id)!.x,
+      )
+      .map((b) => b.id);
+    expect(backwards).toEqual([]);
+    const years = grid.years.map((y) => y.year);
+    expect(years).toEqual([...years].sort((a, b) => a - b));
+  });
+
+  it("never overlaps two works", () => {
+    const boxes = WORKS.map((w) => ({ id: w.id, ...box(w.id) }));
+    const touching = boxes.flatMap((a, i) =>
+      boxes
+        .slice(i + 1)
+        .filter((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)
+        .map((b) => `${a.id} × ${b.id}`),
     );
-    expect(hues[0]).toBe(165);
-    expect(hues.at(-1)).toBe(330);
-    expect(hues).toEqual([...hues].sort((a, b) => a - b));
+    expect(touching).toEqual([]);
   });
 
-  it("marks today between a month's released works and those to come", () => {
-    const work = WORKS.find((w) => !w.releasePrecision && w.releaseDate.slice(8) > "05")!;
+  it("draws a series' run from its first episode to its last", () => {
+    const run = grid.runs.find((r) => r.id === "wandavision")!;
+    expect(run.right).toBeGreaterThan(layout.positions.get("wandavision")!.x);
+  });
+
+  it("marks today where today falls, and nowhere outside the calendar", () => {
+    const work = WORKS.find((w) => !w.releasePrecision)!;
     const [year, month, day] = work.releaseDate.split("-").map(Number);
-    const before = computeTimelineBackdrop(layout, new Date(year, month - 1, day - 1))!.today!;
-    const after = computeTimelineBackdrop(layout, new Date(year, month - 1, day))!.today!;
+    const before = computeTimelineBackdrop(layout, new Date(year, month - 1, day - 3))!.today!;
+    const after = computeTimelineBackdrop(layout, new Date(year, month - 1, day + 3))!.today!;
     const { x } = layout.positions.get(work.id)!;
     expect(before.x).toBeLessThan(x);
     expect(after.x).toBeGreaterThan(x);
-    expect(before.top).toBeCloseTo(rowOf(work.id).top);
+    expect(computeTimelineBackdrop(layout, new Date(1900, 0, 1))!.today).toBeNull();
   });
 });
 
-describe("chronology rows", () => {
+describe("chronology timeline", () => {
   const grouping: Grouping = { by: "franchise", visible: new Set(["mcu"]) };
   const layout = computeLayout("chronology", grouping);
   const mcu = WORKS.filter((w) => w.franchise === "mcu");
 
-  it("runs years top to bottom and story order left to right, with no months", () => {
-    expect(layout.timeline!.months).toEqual([]);
+  it("runs the story's years left to right, a lane's works in story order", () => {
     const outOfOrder = mcu.flatMap((a) =>
       mcu
         .filter((b) => {
@@ -705,7 +703,7 @@ describe("chronology rows", () => {
           const pb = layout.positions.get(b.id)!;
           const [ya, yb] = [timelineYear(a, "chronology"), timelineYear(b, "chronology")];
           return (
-            (ya < yb && pa.y >= pb.y) ||
+            (ya < yb && pa.x >= pb.x) ||
             (ya === yb && a.chronologyOrder < b.chronologyOrder && pa.x >= pb.x)
           );
         })
@@ -714,8 +712,9 @@ describe("chronology rows", () => {
     expect(outOfOrder).toEqual([]);
   });
 
-  it("has no today mark", () => {
+  it("has no today mark and no runs", () => {
     expect(computeTimelineBackdrop(layout)!.today).toBeNull();
+    expect(layout.timeline!.runs).toEqual([]);
   });
 });
 

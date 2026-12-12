@@ -18,7 +18,7 @@ export {
   type TimelineGrid,
   type ViewMode,
 } from "./metrics";
-export { releaseMonth, timelineSortKey, timelineYear } from "./timeline-layout";
+export { timelineSortKey, timelineYear } from "./timeline-layout";
 
 export function computeLayout(
   mode: ViewMode,
