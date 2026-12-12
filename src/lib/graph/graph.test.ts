@@ -292,6 +292,18 @@ describe("clampPan", () => {
       scale: 0.5,
     });
   });
+
+  it("keeps a timeline's edges near the viewport's, and centers one smaller than it", () => {
+    // Left/top edge at most 96 in; right edge at most 96 in from the right.
+    expect(clampPan({ x: 5000, y: 0, scale: 1 }, content, viewport, 96).x).toBe(96);
+    expect(clampPan({ x: -5000, y: 0, scale: 1 }, content, viewport, 96).x).toBe(800 - 96 - 2000);
+    // At a fifth the content is 400 × 200: in the middle.
+    expect(clampPan({ x: 0, y: 0, scale: 0.2 }, content, viewport, 96)).toEqual({
+      x: 200,
+      y: 200,
+      scale: 0.2,
+    });
+  });
 });
 
 describe("computeEdgeVisibility", () => {
@@ -695,16 +707,18 @@ describe("chronology timeline", () => {
   const layout = computeLayout("chronology", grouping);
   const mcu = WORKS.filter((w) => w.franchise === "mcu");
 
-  it("runs the story's years left to right, a lane's works in story order", () => {
+  it("runs the story's years left to right, a lane's works in story order (reading on to a second row)", () => {
     const outOfOrder = mcu.flatMap((a) =>
       mcu
         .filter((b) => {
           const pa = layout.positions.get(a.id)!;
           const pb = layout.positions.get(b.id)!;
           const [ya, yb] = [timelineYear(a, "chronology"), timelineYear(b, "chronology")];
+          // Read as text is: down a row, or along the same one.
+          const readBefore = pa.y < pb.y || (pa.y === pb.y && pa.x < pb.x);
           return (
             (ya < yb && pa.x >= pb.x) ||
-            (ya === yb && a.chronologyOrder < b.chronologyOrder && pa.x >= pb.x)
+            (ya === yb && a.chronologyOrder < b.chronologyOrder && !readBefore)
           );
         })
         .map((b) => `${a.id} → ${b.id}`),

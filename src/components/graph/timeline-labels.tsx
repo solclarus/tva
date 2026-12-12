@@ -49,8 +49,12 @@ export function TimelineLabels({
       style={{ "--tx": "0px", "--ty": "0px", "--s": "1" } as React.CSSProperties}
     >
       {grid.years.map((year, i) => {
-        // Named at its start, just right of its line.
-        const next = grid.years[i + 1]?.x ?? year.x + (grid.at?.perYear ?? 0);
+        // Named at its start, just right of its line, where its label fits
+        // on screen: in its own year, clear of the year before's. A decade
+        // is always named.
+        const wide = (percent: number) =>
+          `clamp(0, calc((${x(percent)}px * var(--s) - 52px) / 8px), 1)`;
+        const before = grid.years[i - 1];
         return (
           <span
             key={year.year}
@@ -63,7 +67,9 @@ export function TimelineLabels({
               opacity:
                 year.year % 10 === 0
                   ? 1
-                  : `clamp(0, calc((${x(next) - x(year.x)}px * var(--s) - 44px) / 12px), 1)`,
+                  : `calc(${wide(year.width)} * ${
+                      before?.year !== undefined && before.year % 10 === 0 ? wide(before.width) : 1
+                    })`,
             }}
           >
             {year.year}

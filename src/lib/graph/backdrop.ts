@@ -142,14 +142,16 @@ export function computeTimelineBackdrop(layout: GraphLayout, today = new Date())
   const grid = layout.timeline;
   if (!grid) return null;
   let todayMark: { x: number } | null = null;
-  if (grid.at) {
-    const start = Date.UTC(today.getFullYear(), 0, 1);
-    const end = Date.UTC(today.getFullYear() + 1, 0, 1);
+  const year = grid.dated ? grid.years.find((y) => y.year === today.getFullYear()) : undefined;
+  if (year) {
+    const start = Date.UTC(year.year, 0, 1);
+    const end = Date.UTC(year.year + 1, 0, 1);
     const fraction =
-      today.getFullYear() +
-      (Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - start) / (end - start);
-    const x = grid.at.x0 + (fraction - grid.at.first) * grid.at.perYear;
-    if (x >= grid.at.x0 && x <= (grid.years.at(-1)?.x ?? 0)) todayMark = { x };
+      (Date.UTC(year.year, today.getMonth(), today.getDate()) - start) / (end - start);
+    // Within the year as its works are placed: between its first and last
+    // node centers.
+    const half = (layout.metrics.node.width / 2 / canvasSize(layout).width) * 100;
+    todayMark = { x: year.x + half + fraction * (year.width - 2 * half) };
   }
   const colorOf = (key: string) => GROUPS[grid.by].find((g) => g.key === key)?.colorClass ?? "";
   return {

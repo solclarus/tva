@@ -71,10 +71,22 @@ export interface Size {
 // Keeps the content covering at least half the viewport on each axis, so
 // the map can't be scrolled out of sight: an edge may come in no further
 // than the viewport's center.
-export function clampPan(state: TransformState, content: Size, viewport: Size): TransformState {
+export function clampPan(
+  state: TransformState,
+  content: Size,
+  viewport: Size,
+  // How far an edge may come in from the viewport's: by default to its
+  // middle (so a selection can be brought clear of the panels); a timeline
+  // keeps its edges near the viewport's, and sits in the middle when it's
+  // smaller.
+  slack?: number,
+): TransformState {
   const clampAxis = (pos: number, contentSpan: number, viewportSpan: number) => {
-    const center = viewportSpan / 2;
-    return Math.min(center, Math.max(center - contentSpan * state.scale, pos));
+    const span = contentSpan * state.scale;
+    const reach = slack ?? viewportSpan / 2;
+    const least = viewportSpan - reach - span;
+    if (least > reach) return (viewportSpan - span) / 2;
+    return Math.min(reach, Math.max(least, pos));
   };
   return {
     x: clampAxis(state.x, content.width, viewport.width),

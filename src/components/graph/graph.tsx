@@ -410,6 +410,7 @@ export function Graph() {
               className="relative"
               style={{ width: canvas.width, height: canvas.height }}
               role="presentation"
+              data-pan={layout.timeline ? "tight" : undefined}
               onClick={() => {
                 card.select(null);
                 focus.clearPinned();

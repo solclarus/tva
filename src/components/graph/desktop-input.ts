@@ -9,15 +9,22 @@ import {
   type TransformState,
 } from "@/lib/graph/wheel-zoom";
 
+// Room a timeline may pan past its edges, for the labels and bars over it.
+const TIGHT_SLACK = 96;
+
 // Clamps a transform so the map can't leave the viewport; content sizes are
 // unscaled layout pixels. See `clampPan`.
 export function keepInView(ref: ReactZoomPanPinchRef, next: TransformState): TransformState {
   const { wrapperComponent: wrapper, contentComponent: content } = ref.instance;
   if (!wrapper || !content) return next;
+  // A timeline's canvas says so (data-pan="tight"): its edges stay near the
+  // viewport's.
+  const tight = content.querySelector<HTMLElement>("[data-pan=tight]") !== null;
   return clampPan(
     next,
     { width: content.offsetWidth, height: content.offsetHeight },
     { width: wrapper.clientWidth, height: wrapper.clientHeight },
+    tight ? TIGHT_SLACK : undefined,
   );
 }
 
