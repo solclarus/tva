@@ -406,8 +406,7 @@ export function Graph() {
         <div>
           <TransformComponent
             // `!`: the library's fit-content wrapper sizing breaks its viewport math.
-            // A timeline's own lines are its grid: the ground's is left off.
-            wrapperClass={`!block !h-screen !w-full ${layout.timeline ? "bg-canvas" : "hud-ground"}`}
+            wrapperClass="!block !h-screen !w-full hud-ground"
             contentClass="!items-start"
           >
             <div

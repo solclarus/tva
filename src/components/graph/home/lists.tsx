@@ -113,7 +113,7 @@ export function RouteRows({
               decoding="async"
               className="size-full scale-125 object-cover object-[50%_30%] opacity-70 blur-[1px] saturate-90 transition-opacity duration-300 group-hover:opacity-90 in-[.light]:opacity-30"
             />
-            <span className="absolute inset-0 bg-linear-to-r from-background/85 via-background/45 to-background/5" />
+            <span className="absolute inset-0 bg-linear-to-r from-background/85 via-background/35 to-background/80" />
           </span>
         )}
         {/* Named by what it shows; how far through it is, in words, for
@@ -128,11 +128,9 @@ export function RouteRows({
           {title}
           <span className="sr-only">({t.routeWatched(seen, works.length)})</span>
         </span>
-        {/* On a pad of the ground's color, readable over any picture. */}
-        <span
-          aria-hidden
-          className="shrink-0 rounded-item bg-background/80 px-1 font-mono text-xs text-foreground/85 tabular-nums backdrop-blur-sm"
-        >
+        {/* At the right end, darkened as the left is, so it reads over any
+            picture. */}
+        <span aria-hidden className="shrink-0 font-mono text-xs text-foreground/85 tabular-nums">
           {seen}/{works.length}
         </span>
       </button>
