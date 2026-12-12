@@ -140,7 +140,10 @@ test("the places view goes up to space, where Earth is one world, and back", asy
   const strip = page.getByRole("navigation", { name: "Every place, most works first" });
   await expect(strip.getByRole("button", { name: /^Berhert/, pressed: true })).toBeAttached();
   await expect(strip.getByRole("button", { name: /^Asgard/ })).toBeAttached();
-  // Earth, picked in space, comes down to the globe.
+  // Earth, picked in space, comes down to the globe (the work's card put
+  // away first: on a small screen it covers the middle of space).
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-slot=detail-title]")).toHaveCount(0);
   await view.getByRole("button", { name: "Earth", exact: true }).first().click();
   await expect(
     view.getByRole("button", { name: "Missouri (1980), United States", exact: true }),

@@ -65,7 +65,7 @@ export function SettingsMenu({ current, onOpen, side, tip, row = false }: Props)
           side={side}
           align={side === "left" ? "start" : "end"}
           sideOffset={14}
-          className="w-56 p-1.5"
+          className="w-56 p-2"
         >
           <nav aria-label={t.menu} className="flex flex-col gap-0.5">
             {items}

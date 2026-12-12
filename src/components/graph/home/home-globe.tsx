@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 
-import { PLACES, placeLabel, SPOTS } from "@/data/locations";
+import { PLACES, placeLabel, placeParts, SPOTS } from "@/data/locations";
 import { useI18n } from "@/lib/i18n";
 
 import { Globe, middleOf, type GlobeView } from "../globe";
@@ -53,6 +53,9 @@ export default function HomeGlobe({
     lat: s.lat,
     lon: s.lon,
     label: placeLabel(s, locale === "ja"),
+    // On home's small globe only what's shown is named.
+    name:
+      ownKeys.has(s.key) || s.key === shown?.key ? placeParts(s, locale === "ja").name : undefined,
     fictional: s.fictional,
     emphasis: ownKeys.has(s.key) || s.key === shown?.key,
     dim: ownKeys.size > 0 && !ownKeys.has(s.key),

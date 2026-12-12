@@ -19,10 +19,7 @@ const store = storedState<ReadonlySet<string>>(
 );
 
 export function toggleWatched(id: string) {
-  const next = new Set(store.get());
-  if (next.has(id)) next.delete(id);
-  else next.add(id);
-  store.set(next);
+  setWatched([id], !store.get().has(id));
 }
 
 // Marks every one of `ids` as watched, or none of them.

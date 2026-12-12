@@ -2,17 +2,17 @@ import { Globe2, Users } from "lucide-react";
 import { useMemo } from "react";
 
 import type { Character } from "@/data/characters";
-import { EARTH_META, type EarthId } from "@/data/works";
+import type { EarthId } from "@/data/works";
 import { CIRCLES, placeCharacters, standouts } from "@/lib/character-venn";
-import { metCharacters, worksCount } from "@/lib/characters";
+import { worksCount } from "@/lib/characters";
 import { useI18n } from "@/lib/i18n";
 import { useWide, useWider } from "@/lib/use-wide";
 import { cn } from "@/lib/utils";
-import { useWatched } from "@/lib/watched";
 
 import { EarthCircles } from "./earth-circles";
 import { Hint } from "./hint";
 import { toneOf } from "./icon-tones";
+import { EarthTag } from "./medium-badge";
 import { Portrait } from "./portrait";
 import { rightRoom, SIDE_ROW, SideCount, SideList } from "./side-list";
 
@@ -52,8 +52,6 @@ export function CharacterMap({
   const wide = useWide();
   // The view controls line the top from `xl`.
   const wider = useWider();
-  const watched = useWatched();
-  const met = useMemo(() => (watched.size > 0 ? metCharacters(watched) : null), [watched]);
   const placed = useMemo(() => placeCharacters(), []);
   const standing = useMemo(() => standouts(), []);
   const counts = useMemo(() => {
@@ -96,7 +94,6 @@ export function CharacterMap({
         placed={placed}
         standing={standing}
         counts={counts}
-        met={met}
         currentId={currentId}
         pickedEarth={pickedEarth}
         onPick={onPick}
@@ -125,19 +122,16 @@ export function CharacterMap({
                 type="button"
                 aria-pressed={earth === pickedEarth}
                 onClick={() => onPickEarth(earth === pickedEarth ? null : earth)}
-                className="flex w-52 shrink-0 snap-start flex-col gap-1.5 rounded-item hud-glass p-2 text-left focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-pressed:ring-1 aria-pressed:ring-marquee/60"
+                className="flex w-52 shrink-0 snap-start flex-col gap-2 rounded-item hud-glass p-2 text-left focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-pressed:ring-1 aria-pressed:ring-marquee/60"
               >
-                <span className="flex items-center gap-1.5 text-xs">
-                  <span
-                    aria-hidden
-                    className={cn("size-2 shrink-0 rounded-full", EARTH_META[earth].colorClass)}
-                  />
-                  <span className="min-w-0 flex-1 truncate font-medium">{earthLabel(earth)}</span>
-                  <span className="shrink-0 font-mono text-[0.625rem] text-muted-foreground tabular-nums">
+                <span className="flex items-center gap-2 text-xs">
+                  <EarthTag earth={earth} small className="min-w-0" />
+                  <span className="flex-1" />
+                  <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
                     {people.length}
                   </span>
                 </span>
-                <span aria-hidden className="flex -space-x-1.5">
+                <span aria-hidden className="flex -space-x-2">
                   {people.slice(0, 6).map((character) => (
                     <Portrait
                       key={character.id}
@@ -156,21 +150,20 @@ export function CharacterMap({
           side="right"
           wider={wider}
           label={t.charactersEarths}
-          icon={<Globe2 className="size-3.5" style={toneOf(Globe2)} aria-hidden />}
+          icon={<Globe2 className="size-4" style={toneOf(Globe2)} aria-hidden />}
           // Clear of the zoom controls in the corner below it.
         >
           {earths.map(({ earth, people }) => {
             const on = earth === pickedEarth;
             const label = earthLabel(earth);
             const about = t.earthHome[earth];
-            const metHere = met ? people.filter((c) => met.has(c.id)).length : null;
             return (
               <li
                 key={earth}
                 // The whole tile picks the Earth: its name's button reaches
                 // over it; only a face, above that, opens that person instead.
                 className={cn(
-                  "relative flex flex-col gap-1.5 border-t border-tint/8 py-2 first:border-t-0 has-[>button:hover]:bg-tint/8",
+                  "relative flex flex-col gap-2 border-t border-tint/8 py-2 first:border-t-0 has-[>button:hover]:bg-tint/8",
                   on && "rounded-item border-transparent bg-marquee/10 ring-1 ring-marquee/40",
                 )}
               >
@@ -187,29 +180,21 @@ export function CharacterMap({
                   {/* The Earth by number, in its color, then what it is, and
                       how many live there; the rest is the card's. */}
                   <span className="flex items-center gap-2">
-                    <span
-                      aria-hidden
-                      className={cn("size-2 shrink-0 rounded-full", EARTH_META[earth].colorClass)}
-                    />
-                    <span className="shrink-0 text-[0.8125rem] font-medium">{label}</span>
+                    <EarthTag earth={earth} />
                     {about && (
                       <span className="min-w-0 flex-1 truncate text-muted-foreground">{about}</span>
                     )}
                     <SideCount
                       icon={Users}
                       className="ml-auto"
-                      n={metHere === null ? people.length : `${metHere}/${people.length}`}
-                      label={
-                        metHere === null
-                          ? t.peopleCount(people.length)
-                          : t.metOf(metHere, people.length)
-                      }
+                      n={people.length}
+                      label={t.peopleCount(people.length)}
                     />
                   </span>
                 </button>
                 <ul
                   aria-label={t.peopleOn(label)}
-                  className="relative z-10 flex items-center -space-x-1 self-start px-1.5"
+                  className="relative z-10 flex items-center -space-x-1 self-start px-2"
                 >
                   {people.slice(0, FACES_PER_EARTH).map((character) => {
                     const name = locale === "ja" ? character.nameJa : character.name;
@@ -224,17 +209,14 @@ export function CharacterMap({
                         >
                           <Portrait
                             character={character}
-                            className={cn(
-                              "size-7 border-2 border-card",
-                              met && !met.has(character.id) && "opacity-40 grayscale",
-                            )}
+                            className={cn("size-7 border-2 border-card")}
                           />
                         </button>
                       </li>
                     );
                   })}
                   {people.length > FACES_PER_EARTH && (
-                    <li className="pl-2.5 font-mono text-[0.6875rem] text-muted-foreground tabular-nums">
+                    <li className="pl-3 font-mono text-xs text-muted-foreground tabular-nums">
                       +{people.length - FACES_PER_EARTH}
                     </li>
                   )}

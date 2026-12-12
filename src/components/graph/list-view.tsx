@@ -1,14 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { FRANCHISE_META, isUpcoming, type Franchise, type WorkNode } from "@/data/works";
-import { GROUPS, type Grouping } from "@/lib/graph/groups";
+import {
+  type EarthId,
+  FRANCHISE_META,
+  isUpcoming,
+  type Franchise,
+  type WorkNode,
+} from "@/data/works";
+import { useBulkMark } from "@/lib/bulk-mark";
+import type { Grouping } from "@/lib/graph/groups";
 import { timelineYear, type ViewMode } from "@/lib/graph/layout";
 import { listPhaseOf, listSections, runKey, type ListSection } from "@/lib/graph/list";
 import { WORK_BY_ID, type WorkGraph } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { setWatched, useWatched } from "@/lib/watched";
 
+import { EarthTag, FranchiseTag } from "./medium-badge";
 import { SelectionBar } from "./selection-bar";
 import { WorkRow, WorkTile } from "./work-row";
 
@@ -41,7 +48,7 @@ export function ListView({
   onSelectingChange,
   tiles = false,
 }: Props) {
-  const { t, franchiseLabel, groupLabel } = useI18n();
+  const { t, groupLabel } = useI18n();
   const sectionLabel = (section: ListSection) =>
     section.kind === "group" ? groupLabel(section.by, section.key) : t.decade(section.decade);
   // The sections and their runs depend only on the order, filters and
@@ -56,37 +63,35 @@ export function ListView({
   );
   const ordered = useMemo(() => sections.flatMap((section) => section.works), [sections]);
 
-  // Picking several works to mark at once. While on, a tap checks a row
-  // instead of opening it, and shift-click checks the run since the last.
-  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  // Marking several works at once (see bulk-mark.ts). While on, a tap
+  // flips a row between watched and not instead of opening it (kept at
+  // once), and shift-click sets the run since the last to the same.
+  const bulk = useBulkMark();
   const [anchor, setAnchor] = useState<string | null>(null);
   const setSelecting = onSelectingChange;
   const stopSelecting = () => setSelecting(false);
-  // Leaving, however it's left, forgets what was picked.
+  // Leaving keeps every change; the next round counts afresh.
   const [wasSelecting, setWasSelecting] = useState(selecting);
   if (wasSelecting !== selecting) {
     setWasSelecting(selecting);
     if (!selecting) {
-      setPicked(new Set());
+      bulk.reset();
       setAnchor(null);
     }
   }
   const pick = (id: string, event: React.MouseEvent) => {
-    const next = new Set(picked);
-    const on = !picked.has(id);
+    const on = !bulk.isOn(id);
     const from = anchor && event.shiftKey ? ordered.findIndex((w) => w.id === anchor) : -1;
     const to = ordered.findIndex((w) => w.id === id);
     const run = from >= 0 ? ordered.slice(Math.min(from, to), Math.max(from, to) + 1) : [];
-    for (const work of run.length > 0 ? run : [ordered[to]]) {
-      if (isUpcoming(work)) continue;
-      if (on) next.add(work.id);
-      else next.delete(work.id);
-    }
-    setPicked(next);
+    bulk.setMany(
+      (run.length > 0 ? run : [ordered[to]]).filter((w) => !isUpcoming(w)).map((w) => w.id),
+      on,
+    );
     setAnchor(id);
   };
-  // A long press on a work starts picking with it checked (or, already
-  // picking, checks it as a tap would); the click its release makes is
+  // A long press on a work starts marking with it flipped (or, already
+  // marking, flips it as a tap would); the click its release makes is
   // swallowed so it doesn't undo that.
   const press = useRef<{ timer: number; x: number; y: number } | null>(null);
   const pressed = useRef(false);
@@ -105,15 +110,8 @@ export function ListView({
         press.current = null;
         pressed.current = true;
         navigator.vibrate?.(10);
-        if (!selecting) {
-          setSelecting(true);
-          setPicked(new Set([work.id]));
-        } else {
-          const next = new Set(picked);
-          if (next.has(work.id)) next.delete(work.id);
-          else next.add(work.id);
-          setPicked(next);
-        }
+        if (!selecting) setSelecting(true);
+        bulk.flip(work.id);
         setAnchor(work.id);
       }, 450);
       press.current = { timer, x: event.clientX, y: event.clientY };
@@ -136,15 +134,6 @@ export function ListView({
     },
   };
   useEffect(() => endPress, []);
-
-  const markPicked = (on: boolean) => {
-    // The picked stay picked, so the bar's mark, now flipped, undoes it.
-    setWatched([...picked], on);
-  };
-  // The bar's one mark undoes what the picked already are: all watched,
-  // it unmarks them; otherwise it marks them.
-  const watched = useWatched();
-  const allWatched = picked.size > 0 && [...picked].every((id) => watched.has(id));
 
   // Escape leaves selecting before anything else hears it.
   useEffect(() => {
@@ -175,12 +164,14 @@ export function ListView({
         // The same on both sides: clear of the controls' column on the right
         // where there is one (lg), and of nothing once they line the top (xl).
         "h-dvh overflow-y-auto overscroll-contain hud-ground px-3 transition-[padding] duration-200 sm:px-6 lg:px-28 xl:pr-6",
-        selecting ? "pb-44 lg:pb-24" : "pb-28 lg:pb-8",
+        // Room for the marking bar at the foot always, so starting to mark
+        // never moves the list.
+        "pb-44 lg:pb-24",
         // The list stays put under the card, which floats over it.
         "pt-4 lg:pt-20 xl:pt-[calc(var(--top)+2rem)] xl:pl-6",
       )}
     >
-      <div className="@container mx-auto flex w-full max-w-7xl flex-col gap-6">
+      <div className="@container mx-auto flex w-full max-w-7xl flex-col gap-section">
         {sections.map((section) => (
           <section
             key={section.kind === "group" ? section.key : section.decade}
@@ -191,33 +182,37 @@ export function ListView({
               selecting &&
                 "has-[[data-select-all]:hover]:outline-2 has-[[data-select-all]:hover]:outline-marquee/50 has-[[data-select-all]:hover]:outline-dashed",
               selecting &&
-                wholePicked(section.works, picked) &&
+                wholeOn(section.works, bulk.isOn) &&
                 "bg-marquee/5 outline-2 outline-marquee/70 outline-solid",
             )}
           >
-            <div className="mb-2 flex items-center justify-between gap-2 px-2">
-              <h2 className="flex items-baseline gap-2 text-xs font-medium text-muted-foreground">
-                {section.kind === "group" && (
-                  <span
-                    className={cn("size-2 self-center rounded-full", groupDot(section))}
-                    aria-hidden
-                  />
+            <div className="mb-head flex items-center justify-between gap-2 px-2">
+              <h2 className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                {section.kind !== "group" ? (
+                  sectionLabel(section)
+                ) : section.by === "franchise" ? (
+                  <FranchiseTag franchise={section.key as Franchise} />
+                ) : (
+                  <EarthTag earth={section.key as EarthId} />
                 )}
-                {sectionLabel(section)}
                 <span className="font-normal tabular-nums">
                   {t.workCount(section.works.length)}
                 </span>
               </h2>
-              {selecting && (
+              {/* Its room kept while not marking (hidden), so the
+                  heading doesn't grow, and the list doesn't move, as marking
+                  starts. */}
+              <span className={cn(!selecting && "invisible")} aria-hidden={!selecting || undefined}>
                 <SelectAll
                   works={section.works}
-                  picked={picked}
-                  onChange={setPicked}
+                  isOn={bulk.isOn}
+                  onChange={bulk.setMany}
                   label={sectionLabel(section)}
+                  disabled={!selecting}
                 />
-              )}
+              </span>
             </div>
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-block">
               {section.runs.map((run) => (
                 <div key={run.works[0].id}>
                   {/* A franchise's own run under its own section needs no
@@ -227,22 +222,28 @@ export function ListView({
                     section.by === "franchise" &&
                     run.kind === "franchise"
                   ) && (
-                    <h3 className="mb-1 flex items-center gap-1.5 px-2 text-[0.6875rem] font-medium text-muted-foreground">
-                      {run.dot && (
-                        <span className={`size-1.5 rounded-full ${run.dot}`} aria-hidden />
+                    <h3 className="mb-2 flex items-center gap-2 px-2 text-xs font-medium text-muted-foreground">
+                      {run.kind === "phase" ? (
+                        // Named with its franchise's tag where nothing above names it.
+                        <>
+                          {/* Under its franchise's own section, the phase
+                              alone: the tag above already names it. */}
+                          {!(section.kind === "group" && section.by === "franchise") && (
+                            <FranchiseTag franchise={run.works[0].franchise} small />
+                          )}
+                          {t.phase(run.phase)}
+                        </>
+                      ) : run.kind === "franchise" ? (
+                        <FranchiseTag franchise={run.franchise} small />
+                      ) : (
+                        run.year
                       )}
-                      {run.kind === "phase"
-                        ? // Named with its franchise, as on the card: "MCU · Phase 1".
-                          `${franchiseLabel(run.works[0].franchise)} · ${t.phase(run.phase)}`
-                        : run.kind === "franchise"
-                          ? franchiseLabel(run.franchise)
-                          : run.year}
                     </h3>
                   )}
                   <ol
-                    // No text selection or phone menu under a long press.
+                    // No text selection or phone menu under a long press:
+                    // the app's own rule (globals.css).
                     className={cn(
-                      "select-none [-webkit-touch-callout:none]",
                       tiles
                         ? "grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2 @3xl:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))]"
                         : "grid grid-cols-1 gap-1 @3xl:grid-cols-2 @6xl:grid-cols-3",
@@ -259,7 +260,11 @@ export function ListView({
                           dimmed={activeSet !== null && !activeSet.has(work.id)}
                           check={
                             selecting
-                              ? { checked: picked.has(work.id), disabled: isUpcoming(work) }
+                              ? {
+                                  checked: bulk.isOn(work.id),
+                                  changed: bulk.changed(work.id),
+                                  disabled: isUpcoming(work),
+                                }
                               : undefined
                           }
                           onSelect={selecting ? pick : onSelect}
@@ -283,51 +288,42 @@ export function ListView({
       )}
       {/* Picking lights the screen's edges, so the mode can't be missed. */}
       {selecting && <div aria-hidden className="select-glow" />}
-      {selecting && (
-        <SelectionBar
-          count={picked.size}
-          allWatched={allWatched}
-          onToggle={() => markPicked(!allWatched)}
-          onDone={stopSelecting}
-        />
-      )}
+      {selecting && <SelectionBar count={bulk.changes} onDone={stopSelecting} />}
     </main>
   );
 }
 
-// Whether every work that can be picked in a section is.
-function wholePicked(works: WorkNode[], picked: ReadonlySet<string>): boolean {
+// Whether every work that can be marked in a section stands watched.
+function wholeOn(works: WorkNode[], isOn: (id: string) => boolean): boolean {
   const ids = works.filter((w) => !isUpcoming(w)).map((w) => w.id);
-  return ids.length > 0 && ids.every((id) => picked.has(id));
+  return ids.length > 0 && ids.every(isOn);
 }
 
+// A section's every work, watched in one tap, or (all watched) unwatched.
 function SelectAll({
   works,
-  picked,
+  isOn,
   onChange,
   label,
+  disabled = false,
 }: {
   works: WorkNode[];
-  picked: ReadonlySet<string>;
-  onChange: (picked: ReadonlySet<string>) => void;
+  isOn: (id: string) => boolean;
+  onChange: (ids: readonly string[], on: boolean) => void;
   label: string;
+  disabled?: boolean;
 }) {
   const { t } = useI18n();
   const ids = works.filter((w) => !isUpcoming(w)).map((w) => w.id);
   if (ids.length === 0) return null;
-  const all = wholePicked(works, picked);
+  const all = wholeOn(works, isOn);
   const text = all ? t.deselectAll : t.selectAll;
   return (
     <button
       type="button"
-      onClick={() => {
-        const next = new Set(picked);
-        for (const id of ids) {
-          if (all) next.delete(id);
-          else next.add(id);
-        }
-        onChange(next);
-      }}
+      onClick={() => onChange(ids, !all)}
+      disabled={disabled}
+      tabIndex={disabled ? -1 : undefined}
       aria-label={`${text}: ${label}`}
       data-select-all
       className="shrink-0 rounded-full px-2 py-0.5 text-xs whitespace-nowrap text-muted-foreground transition-colors hover:bg-tint/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
@@ -375,9 +371,4 @@ function runsOf(works: WorkNode[], mode: ViewMode): Run[] {
     .filter((r) => r.kind === "phase")
     .sort((a, b) => (a.kind === "phase" && b.kind === "phase" ? a.phase - b.phase : 0));
   return [...phases, ...runs.filter((r) => r.kind !== "phase")];
-}
-
-// A franchise's or an Earth's color, for its section's dot.
-function groupDot(section: Extract<ListSection, { kind: "group" }>): string | undefined {
-  return GROUPS[section.by].find((g) => g.key === section.key)?.colorClass;
 }

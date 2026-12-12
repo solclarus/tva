@@ -1,6 +1,5 @@
 import {
   CalendarDays,
-  ChartColumnBig,
   Earth,
   Gauge,
   GitFork,
@@ -31,7 +30,6 @@ export type View =
   | "works"
   | "characters"
   | "places"
-  | "records"
   // The app's own pages, from the menu.
   | "help"
   | "about"
@@ -49,14 +47,17 @@ export const VIEWS: Choice<View>[] = [
   { value: "works", label: "displayWorks", icon: LayoutGrid },
   { value: "characters", label: "displayCharacters", icon: Users },
   { value: "places", label: "displayPlaces", icon: Earth },
-  { value: "records", label: "displayRecords", icon: ChartColumnBig },
 ];
 
 // The characters' layouts: their Earths' diagram, or tiles.
-export type CharactersDisplay = Extract<Display, "characters" | "character-tiles">;
+export type CharactersDisplay = Extract<
+  Display,
+  "characters" | "character-tiles" | "character-list"
+>;
 export const CHARACTER_LAYOUTS: Choice<CharactersDisplay>[] = [
   { value: "characters", label: "displayMap", icon: Map },
   { value: "character-tiles", label: "displayTiles", icon: Grid2x2 },
+  { value: "character-list", label: "displayList", icon: List },
 ];
 
 // The layouts a view offers (none, for one laid out a single way).
@@ -106,7 +107,11 @@ export const isWorksDisplay = (display: Display): display is WorksDisplay =>
   display === "map" || display === "list" || display === "tiles";
 
 export const viewOf = (display: Display): View =>
-  isWorksDisplay(display) ? "works" : display === "character-tiles" ? "characters" : display;
+  isWorksDisplay(display)
+    ? "works"
+    : display === "character-tiles" || display === "character-list"
+      ? "characters"
+      : display;
 
 // Where a switch of view goes: "works" is resolved by the screen to the
 // layout last used for them.

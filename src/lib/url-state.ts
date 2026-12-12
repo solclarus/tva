@@ -43,8 +43,8 @@ export type Display =
   | "tiles"
   | "characters"
   | "character-tiles"
+  | "character-list"
   | "places"
-  | "records"
   | "help"
   | "about"
   | "settings";
@@ -55,8 +55,8 @@ const DISPLAYS: readonly Display[] = [
   "tiles",
   "characters",
   "character-tiles",
+  "character-list",
   "places",
-  "records",
   "help",
   "about",
   "settings",
@@ -118,8 +118,8 @@ export const PAGE_OF: Record<Display, Page> = {
   tiles: "works",
   characters: "characters",
   "character-tiles": "characters",
+  "character-list": "characters",
   places: "places",
-  records: "watching",
   help: "help",
   about: "about",
   settings: "settings",
@@ -160,24 +160,26 @@ export function parseUrlState(search: string, pathname = "/"): UrlState {
     media,
     // The path names the screen; the works' page takes its layout from
     // `layout` (or the device's, without one). Links from before paths name
-    // it in `view`; `list=progress`, from when the progress was a card,
-    // opens its page.
+    // it in `view`. Your watching is home's now: its old path and
+    // `list=progress`, from when it was a card, open home.
     display:
       page === "works"
         ? ["map", "list", "tiles"].includes(params.get("layout") ?? "")
           ? (params.get("layout") as Display)
           : null
         : page === "watching"
-          ? "records"
+          ? "home"
           : page === "characters" && params.get("layout") === "tiles"
             ? "character-tiles"
-            : page
-              ? page
-              : params.get("list") === "progress"
-                ? "records"
-                : (DISPLAYS as readonly string[]).includes(params.get("view") ?? "")
-                  ? (params.get("view") as Display)
-                  : null,
+            : page === "characters" && params.get("layout") === "list"
+              ? "character-list"
+              : page
+                ? page
+                : params.get("list") === "progress"
+                  ? "home"
+                  : (DISPLAYS as readonly string[]).includes(params.get("view") ?? "")
+                    ? (params.get("view") as Display)
+                    : null,
     listFocus,
   };
 }

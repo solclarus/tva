@@ -140,7 +140,7 @@ export function GraphNode({
         // Under the poster's corner, clear of the picture (the franchise's
         // bar is under its middle).
         <WatchedMark
-          className={`absolute right-0 -bottom-4.5 size-3 ${style.grayscale ? "grayscale" : ""}`}
+          className={`absolute right-0 -bottom-4 size-3 ${style.grayscale ? "grayscale" : ""}`}
         />
       )}
       {hasOutgoing && <span aria-hidden className={nubClass.outgoing} />}
@@ -210,7 +210,7 @@ export function PosterTooltip() {
       data-slot="tooltip-content"
       role="tooltip"
       style={{ left: tip.x, top: tip.y }}
-      className="pointer-events-none fixed z-50 max-w-xs -translate-x-1/2 -translate-y-[calc(100%+6px)] animate-in rounded-item hud-glass px-3 py-1.5 text-xs text-card-foreground duration-150 fade-in-0 zoom-in-95"
+      className="pointer-events-none fixed z-50 max-w-xs -translate-x-1/2 -translate-y-[calc(100%+6px)] animate-in rounded-item hud-glass px-3 py-2 text-xs text-card-foreground duration-150 fade-in-0 zoom-in-95"
     >
       {tip.title}
     </div>,

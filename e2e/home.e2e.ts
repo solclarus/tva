@@ -4,9 +4,10 @@ test("the bare address opens home, and a work opens its card right there", async
   await page.goto("./");
   const home = page.getByRole("main", { name: "Home" });
   await expect(home).toContainText("Up next");
-  await home.getByRole("button", { name: "Open", exact: true }).first().click();
-  await expect(page).toHaveURL(/work=iron-man(&|$)/);
-  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText("Iron Man");
+  // The next work is the first out, of every franchise: its title opens it.
+  await home.getByRole("button", { name: "Blade", exact: true }).first().click();
+  await expect(page).toHaveURL(/work=blade(&|$)/);
+  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText("Blade");
   // Still home: going elsewhere is the bar's.
   await expect(home).toBeVisible();
   await expect(page).toHaveURL(/view=home/);
@@ -66,8 +67,8 @@ test("on a computer, home fits the screen without scrolling", async ({ page }) =
 test("marking the next work watched moves on to the one after", async ({ page }) => {
   await page.goto("./");
   const home = page.getByRole("main", { name: "Home" });
-  await home.getByRole("button", { name: "Mark Iron Man as watched" }).click();
-  await expect(home.getByRole("heading", { name: "The Incredible Hulk" })).toBeVisible();
+  await home.getByRole("button", { name: "Mark Blade as watched" }).click();
+  await expect(home.getByRole("button", { name: "X-Men", exact: true }).first()).toBeVisible();
   await expect(home).toContainText("1 of");
 });
 
@@ -93,10 +94,10 @@ test("search opens from its button or /, and a pick from home opens its card the
 test("a slip marking the next work watched can be undone", async ({ page }) => {
   await page.goto("./");
   const home = page.getByRole("main", { name: "Home" });
-  await home.getByRole("button", { name: "Mark Iron Man as watched" }).click();
-  await expect(home).toContainText("Marked Iron Man as watched");
+  await home.getByRole("button", { name: "Mark Blade as watched" }).click();
+  await expect(home).toContainText("Marked Blade as watched");
   await home.getByRole("button", { name: "Undo" }).click();
-  await expect(home.getByRole("heading", { name: "Iron Man", exact: true })).toBeVisible();
+  await expect(home.getByRole("button", { name: "Mark Blade as watched" })).toBeVisible();
   await expect(home).toContainText("0 of");
 });
 
@@ -116,8 +117,8 @@ test("home leads into the views: the story calendar, and the list to mark severa
   await page.getByRole("button", { name: "TVA: home" }).click();
   await home.getByRole("button", { name: "Mark several" }).click();
   await expect(page).toHaveURL(/\/works\?.*layout=list/);
-  // Already picking: the selection bar is up.
-  await expect(page.getByRole("toolbar", { name: /selected/ })).toBeVisible();
+  // Already marking: its bar is up.
+  await expect(page.getByRole("toolbar", { name: /Tap works/ })).toBeVisible();
 });
 
 test("a route shows how far through it the viewer is", async ({ page }) => {
@@ -155,7 +156,7 @@ test("only the works' screens carry the works' order and filters in the address"
 }) => {
   await page.goto("./?view=map&mode=release&media=movie");
   await expect(page).toHaveURL(/mode=release/);
-  for (const view of ["Characters", "Places", "Watching"]) {
+  for (const view of ["Characters", "Places"]) {
     await page.getByRole("group", { name: "Show" }).getByRole("button", { name: view }).click();
     await expect(page).not.toHaveURL(/mode=|media=/);
   }

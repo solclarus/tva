@@ -1,8 +1,7 @@
-import { Check } from "lucide-react";
 import { useMemo } from "react";
 
 import { ROUTES } from "@/data/routes";
-import { isUpcoming, type WorkNode } from "@/data/works";
+import { isUpcoming, posterUrl, type WorkNode } from "@/data/works";
 import { WORK_GRAPHS } from "@/lib/graph/relations";
 import { routeWorks } from "@/lib/graph/watch-order";
 import { useI18n } from "@/lib/i18n";
@@ -12,74 +11,87 @@ import { cn } from "@/lib/utils";
 import { useWatched } from "@/lib/watched";
 
 import { Poster } from "../poster";
-import { FOCUS, ROWS } from "./shared";
+import { FOCUS, POSTER_ROW, ROWS } from "./shared";
 
-export function PosterTile({
+// A work on home as it is in the works' tiles: one tile of poster, title
+// (two lines' room) and year, lighting up as a whole on hover, framed while
+// its card is open. What shows over the poster (a release) is part of its
+// name.
+export function HomeTile({
   work,
-  seen = false,
+  selected,
   badge,
-  className,
+  dimmed = false,
   onOpen,
 }: {
   work: WorkNode;
-  seen?: boolean;
+  selected: boolean;
   badge?: string;
-  className?: string;
+  dimmed?: boolean;
   onOpen: (id: string) => void;
 }) {
-  const { t, titleOf } = useI18n();
+  const { titleOf } = useI18n();
   return (
-    <button
-      type="button"
-      onClick={() => onOpen(work.id)}
-      // Whatever shows over it is part of its name.
-      aria-label={[titleOf(work), seen && `(${t.watched})`, badge].filter(Boolean).join(" ")}
-      title={titleOf(work)}
-      className={cn(
-        "relative aspect-2/3 shrink-0 overflow-hidden rounded-thumb ring-1 ring-tint/15 transition hover:shadow-[0_0_14px_-3px_var(--marquee)] hover:ring-marquee/60",
-        FOCUS,
-        className,
-      )}
-    >
-      <Poster work={work} compact />
-      {seen && (
-        <span className="absolute top-0.5 right-0.5 flex size-3.5 items-center justify-center rounded-full bg-marquee text-background">
-          <Check className="size-2.5" strokeWidth={3} aria-hidden />
+    <li className="min-w-0">
+      <button
+        type="button"
+        onClick={() => onOpen(work.id)}
+        aria-pressed={selected}
+        // Named by what it shows: its title, year and any release.
+        title={titleOf(work)}
+        className={cn(
+          "flex w-full flex-col gap-2 rounded-item p-1 text-left transition-[opacity,background-color] duration-200 hover:bg-tint/8",
+          selected && "bg-marquee/10 ring-1 ring-marquee/50",
+          dimmed && "opacity-50",
+          FOCUS,
+        )}
+      >
+        <span className="relative block aspect-2/3 w-full overflow-hidden rounded-thumb bg-muted ring-1 ring-tint/10">
+          <Poster work={work} compact />
+          {badge && (
+            <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 to-transparent px-1 pt-3 pb-0.5 text-center font-mono text-xs whitespace-nowrap text-marquee tabular-nums">
+              {badge}
+            </span>
+          )}
         </span>
-      )}
-      {badge && (
-        <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 to-transparent px-1 pt-3 pb-0.5 text-center font-mono text-[0.6875rem] whitespace-nowrap text-marquee tabular-nums">
-          {badge}
+        <span className="line-clamp-2 min-h-[2lh] px-0.5 text-xs/snug font-medium">
+          {titleOf(work)}
         </span>
-      )}
-    </button>
+        <span className="px-0.5 font-mono text-xs text-muted-foreground tabular-nums">
+          {work.releaseDate.slice(0, 4)}
+        </span>
+      </button>
+    </li>
   );
 }
 
-export function Coming({ onOpen }: { onOpen: (id: string) => void }) {
+export function Coming({
+  selectedId,
+  onOpen,
+}: {
+  selectedId: string | null;
+  onOpen: (id: string) => void;
+}) {
   const { t } = useI18n();
-  const works = useMemo(() => comingSoon(4), []);
+  const works = useMemo(() => comingSoon(12), []);
   return (
-    // Below a computer's columns, as wide as a phone's at most, so a tablet's
-    // width doesn't blow the posters up.
-    <ol className="grid max-w-md grid-cols-4 gap-2 lg:max-w-none">
+    <ol className={POSTER_ROW}>
       {works.map((work) => {
         const days = daysUntil(work);
         return (
-          <li key={work.id}>
-            <PosterTile
-              work={work}
-              onOpen={onOpen}
-              className="w-full"
-              badge={
-                days === null
-                  ? work.releaseDate.slice(0, 7).replace("-", ".")
-                  : days === 0
-                    ? t.outToday
-                    : t.inDays(days)
-              }
-            />
-          </li>
+          <HomeTile
+            key={work.id}
+            work={work}
+            selected={work.id === selectedId}
+            onOpen={onOpen}
+            badge={
+              days === null
+                ? work.releaseDate.slice(0, 7).replace("-", ".")
+                : days === 0
+                  ? t.outToday
+                  : t.inDays(days)
+            }
+          />
         );
       })}
     </ol>
@@ -109,7 +121,7 @@ export function Ring({ share, size = 28 }: { share: number; size?: number }) {
         strokeWidth={3}
         strokeLinecap="round"
         strokeDasharray={`${length * share} ${length}`}
-        className="drop-shadow-[0_0_4px_currentColor] transition-[stroke-dasharray] duration-700"
+        className="transition-[stroke-dasharray] duration-700"
       />
     </svg>
   );
@@ -128,70 +140,54 @@ export function RouteRows({
   const { t, locale } = useI18n();
   const watched = useWatched();
   const large = size === "large";
-  const shown = large ? 10 : 5;
   const item = (route: (typeof ROUTES)[number]) => {
     // Routes span every kind of work, whatever the map's filters.
     const works = routeWorks(route, WORK_GRAPHS.all).filter((w) => !isUpcoming(w));
     const seen = works.filter((w) => watched.has(w.id)).length;
     const title = locale === "ja" ? route.titleJa : route.title;
+    // Set against its goal, or else where it ends: the work it builds to.
+    const face =
+      routeWorks(route, WORK_GRAPHS.all).find((w) => w.id === route.goal) ??
+      [...works].reverse().find((w) => w.poster);
     return (
       <button
         type="button"
         onClick={() => onPick(route.id)}
         className={cn(
-          "flex w-full flex-col gap-1.5 rounded-item bg-tint/5 text-left transition-colors hover:bg-tint/9",
-          large ? "p-3" : "p-1.5",
+          "group relative isolate flex w-full items-center gap-2 overflow-hidden rounded-item bg-tint/5 text-left ring-1 ring-tint/10 transition-shadow hover:ring-tint/25",
+          large ? "min-h-16 p-3" : "min-h-11 p-2",
           FOCUS,
         )}
       >
-        {/* Named by what it shows; how far through it is, in words, for
-                  screen readers. */}
-        <span className="flex w-full items-center gap-2">
-          <Ring share={works.length > 0 ? seen / works.length : 0} />
-          <span
-            className={cn(
-              "line-clamp-2 min-w-0 flex-1",
-              large ? "text-sm font-medium" : "text-[0.6875rem]/tight",
-            )}
-          >
-            {title}
-            <span className="sr-only">({t.routeWatched(seen, works.length)})</span>
+        {face?.poster && (
+          <span aria-hidden className="absolute inset-0 -z-10">
+            <img
+              src={posterUrl(face, "w185")}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="size-full scale-125 object-cover object-[50%_30%] opacity-70 blur-[1px] saturate-90 transition-opacity duration-300 group-hover:opacity-90 in-[.light]:opacity-30"
+            />
+            <span className="absolute inset-0 bg-linear-to-r from-background/85 via-background/45 to-background/5" />
           </span>
-          {large && (
-            <span
-              aria-hidden
-              className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums"
-            >
-              {seen}/{works.length}
-            </span>
+        )}
+        {/* Named by what it shows; how far through it is, in words, for
+            screen readers. */}
+        <Ring share={works.length > 0 ? seen / works.length : 0} />
+        <span
+          className={cn(
+            "line-clamp-2 min-w-0 flex-1 [text-shadow:0_1px_6px_var(--background)]",
+            large ? "text-xs font-medium" : "text-xs/tight font-medium",
           )}
+        >
+          {title}
+          <span className="sr-only">({t.routeWatched(seen, works.length)})</span>
         </span>
         <span
           aria-hidden
-          className={cn(
-            "flex items-center gap-1",
-            // Home fits a computer's screen without scrolling: there
-            // the posters wait for a tall one.
-            !large && "lg:hidden lg:[@media(min-height:1000px)]:flex",
-          )}
+          className="shrink-0 self-end font-mono text-xs text-muted-foreground tabular-nums"
         >
-          {works.slice(0, shown).map((work) => (
-            <span
-              key={work.id}
-              className={cn(
-                "relative shrink-0 overflow-hidden rounded-thumb ring-1",
-                large ? "h-12 w-8" : "h-7 w-4.5",
-                watched.has(work.id) ? "ring-marquee/70" : "opacity-40 ring-tint/15 grayscale",
-              )}
-            >
-              <Poster work={work} compact />
-            </span>
-          ))}
-          {works.length > shown && (
-            <span className="pl-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
-              +{works.length - shown}
-            </span>
-          )}
+          {seen}/{works.length}
         </span>
       </button>
     );
@@ -211,9 +207,9 @@ export function RouteRows({
   // the rows that fit, the rest wrapping out of sight rather than cut off.
   const rows = ROUTES.flatMap((route, i) => (i % 2 === 0 ? [ROUTES.slice(i, i + 2)] : []));
   return (
-    <ul className={cn(ROWS, "gap-1.5")}>
+    <ul className={cn(ROWS, "gap-2")}>
       {rows.map((row) => (
-        <li key={row[0].id} className="grid w-full shrink-0 grid-cols-2 gap-1.5">
+        <li key={row[0].id} className="grid w-full shrink-0 grid-cols-2 gap-2">
           {row.map((route) => (
             <div key={route.id} className="min-w-0">
               {item(route)}

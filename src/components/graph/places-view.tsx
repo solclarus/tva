@@ -1,17 +1,17 @@
-import { Earth, Film, MapPin, Orbit, X } from "lucide-react";
+import { Film, MapPin, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { EARTH, PLACES, placeLabel, SPACE, spaceOf, SPOTS } from "@/data/locations";
+import { EARTH, PLACES, placeLabel, placeParts, SPACE, spaceOf, SPOTS } from "@/data/locations";
 import type { WorkNode } from "@/data/works";
 import { WORK_BY_ID } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
 import { motionMs } from "@/lib/motion";
 import { useNodeArt } from "@/lib/node-art";
+import { usePlacesScale } from "@/lib/places-scale";
 import { useWide, useWider } from "@/lib/use-wide";
 import { cn } from "@/lib/utils";
 
 import { ICON_BUTTON } from "./card-buttons";
-import { Segmented } from "./filter-controls";
 import { Globe, middleOf, type GlobeView } from "./globe";
 import { Hint } from "./hint";
 import { toneOf } from "./icon-tones";
@@ -21,7 +21,7 @@ import { rightRoom, SIDE_ROW, SideCount, SideList } from "./side-list";
 import { SpaceMap } from "./space-map";
 import { useOutsideClose } from "./use-outside-close";
 import { useTapAway } from "./use-tap-away";
-import { WorkRow } from "./work-row";
+import { WorkTile } from "./work-row";
 
 interface Props {
   selectedId: string | null;
@@ -51,7 +51,13 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
   // work set mostly off Earth opens on space, one mostly on it on the globe;
   // picking Earth in space, or switching, changes it.
   const mostlyOff = !!focusId && spaceOf(focusId).length > (PLACES[focusId]?.length ?? 0);
-  const [scale, setScale] = useState<"earth" | "space">(mostlyOff ? "space" : "earth");
+  const [scale, setScale] = usePlacesScale();
+  // A work set mostly off Earth opens on space, one mostly on it on Earth.
+  useEffect(() => {
+    if (focusId) setScale(mostlyOff ? "space" : "earth");
+    // Once, as the screen opens; later changes of focus are handled below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [lastFocus, setLastFocus] = useState(focusId);
   if (focusId !== lastFocus) {
     setLastFocus(focusId);
@@ -112,10 +118,11 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
   const room = {
     left: 16,
     right: wide && !wider ? rightRoom(false) : 16,
-    // On the widest screens, under the bar and the strip of places.
-    top: wider ? 170 : cardShown || placeCardShown ? 160 : 24,
-    // On a phone the strip of places stands over the bar.
-    bottom: wide ? 24 : 212,
+    // On the widest screens, under the bar and the strip of places. A card
+    // opening over it leaves it be: the globe keeps its size, so picking a
+    // place never resizes (and redraws) it.
+    top: wider ? 170 : 24,
+    bottom: wide ? 24 : 96,
   };
   const size = Math.max(
     200,
@@ -129,27 +136,25 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
     emphasis: ownKeys.has(key) || key === picked,
     dim: ownKeys.size > 0 && !ownKeys.has(key) && key !== picked,
   });
-  const pins = [
-    ...SPOTS.map((s) => ({
-      key: s.key,
-      lat: s.lat,
-      lon: s.lon,
-      label: placeLabel(s, locale === "ja"),
-      fictional: s.fictional,
-      picked: s.key === picked,
-      ...marked(s.key),
-    })),
-  ];
-
-  // How many works' pictures a place's card on a phone's strip holds.
-  const [art] = useNodeArt();
-  // Posters: five, or four and the count; titles, wider: three, or two
-  // and the count.
-  const shownOf = (count: number) =>
-    art === "logo" ? (count > 3 ? 2 : count) : count > 5 ? 4 : count;
+  // In order of how readily each is named where names crowd: the quietest
+  // first, the busiest and what's selected last (named first; see Globe).
+  const pins = SPOTS.map((s) => ({
+    key: s.key,
+    lat: s.lat,
+    lon: s.lon,
+    label: placeLabel(s, locale === "ja"),
+    name: placeParts(s, locale === "ja").name,
+    fictional: s.fictional,
+    picked: s.key === picked,
+    ...marked(s.key),
+    busy: s.works.length,
+  })).sort((a, b) => Number(a.emphasis) - Number(b.emphasis) || a.busy - b.busy);
 
   return (
-    <main aria-label={t.displayPlaces} className="relative h-dvh overflow-hidden hud-ground">
+    <main
+      aria-label={t.displayPlaces}
+      className="relative isolate h-dvh overflow-hidden hud-ground"
+    >
       <div
         {...tapAway}
         className="absolute flex items-center justify-center"
@@ -187,28 +192,9 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
         )}
       </div>
 
-      <div className="absolute top-4 left-1/2 z-20 -translate-x-1/2 lg:top-auto lg:bottom-6">
-        <Segmented
-          inline
-          label={t.placesScale}
-          value={scale}
-          onChange={(next) => {
-            setPicked(null);
-            setScale(next);
-          }}
-          options={[
-            { value: "earth", label: t.scaleEarth, icon: Earth },
-            { value: "space", label: t.scaleSpace, icon: Orbit },
-          ]}
-        />
-      </div>
-
-      {!shown &&
-        !focusId &&
-        scale === "earth" && (
-          // On a phone, above the strip of places along the foot.
-          <Hint className="bottom-56 lg:bottom-20">{t.placesHint}</Hint>
-        )}
+      {!shown && !focusId && scale === "earth" && (
+        <Hint className="bottom-24 lg:bottom-6">{t.placesHint}</Hint>
+      )}
 
       {wider && (
         <PlaceStrip
@@ -226,7 +212,7 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
           side="right"
           wider={wider}
           label={t.placesIndex}
-          icon={<MapPin className="size-3.5" style={toneOf(MapPin)} aria-hidden />}
+          icon={<MapPin className="size-4" style={toneOf(MapPin)} aria-hidden />}
           listLabel={t.placesIndex}
           listRef={placesList}
         >
@@ -248,7 +234,7 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
                 key={place.key}
                 data-place={place.key}
                 className={cn(
-                  "relative flex flex-col gap-1.5 rounded-item py-1.5 transition-colors has-[>button:hover]:bg-tint/8",
+                  "relative flex flex-col gap-2 rounded-item py-2 transition-colors has-[>button:hover]:bg-tint/8",
                   on && "bg-marquee/10 ring-1 ring-marquee/40 hover:bg-marquee/10",
                 )}
               >
@@ -277,7 +263,7 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
                 </button>
                 <ul
                   aria-label={t.worksHere(name)}
-                  className="relative z-10 flex items-center gap-1 self-start px-1.5"
+                  className="relative z-10 flex items-center gap-1 self-start px-2"
                 >
                   {place.works.slice(0, POSTERS_PER_PLACE).map((id) => {
                     const work = WORK_BY_ID.get(id)!;
@@ -297,7 +283,7 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
                     );
                   })}
                   {place.works.length > POSTERS_PER_PLACE && (
-                    <li className="pl-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+                    <li className="pl-0.5 font-mono text-xs text-muted-foreground tabular-nums">
                       +{place.works.length - POSTERS_PER_PLACE}
                     </li>
                   )}
@@ -308,82 +294,29 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
         </SideList>
       )}
 
-      {!wide &&
-        !shown && (
-          // A phone has no side lists: the places run along the foot instead,
-          // the busiest first, each with its works' pictures; one turns the
-          // globe there and lists its works.
-          <nav
-            aria-label={t.placesIndex}
-            className="absolute inset-x-0 bottom-24 z-20 flex snap-x snap-mandatory scrollbar-none gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1"
-          >
-            {(scale === "earth" ? EARTH_INDEX : SPACE_INDEX).map((place) => {
-              const name =
-                "lat" in place
-                  ? placeLabel(place, locale === "ja")
-                  : locale === "ja"
-                    ? place.nameJa
-                    : place.name;
-              return (
-                <button
-                  key={place.key}
-                  type="button"
-                  onClick={() => setPicked(place.key)}
-                  className="flex w-52 shrink-0 snap-start flex-col gap-1.5 rounded-item hud-glass p-2 text-left focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
-                >
-                  <span className="flex items-center gap-1.5 text-xs">
-                    <MapPin className="size-3 shrink-0 text-marquee" aria-hidden />
-                    <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
-                    <span className="shrink-0 font-mono text-[0.625rem] text-muted-foreground tabular-nums">
-                      {place.works.length}
-                    </span>
-                  </span>
-                  {/* As many pictures as the card holds (fewer titles than
-                      posters, which are narrower); past that, one gives way
-                      to a count, so none spill onto the next card. */}
-                  <span aria-hidden className="flex items-center gap-1 overflow-hidden">
-                    {place.works.slice(0, shownOf(place.works.length)).map((id) => (
-                      <Thumb
-                        key={id}
-                        work={WORK_BY_ID.get(id)!}
-                        poster="h-12 w-8"
-                        logo="h-8 w-14"
-                      />
-                    ))}
-                    {place.works.length > shownOf(place.works.length) && (
-                      <span className="shrink-0 pl-0.5 font-mono text-[0.625rem] text-muted-foreground tabular-nums">
-                        +{place.works.length - shownOf(place.works.length)}
-                      </span>
-                    )}
-                  </span>
-                </button>
-              );
-            })}
-          </nav>
-        )}
-
       {placeCardShown && (
         <section
           ref={placeCard}
           aria-label={
             spot ? placeLabel(spot, locale === "ja") : locale === "ja" ? shown.nameJa : shown.name
           }
-          className="fixed inset-x-0 top-0 z-45 mx-auto flex max-h-[50dvh] w-full flex-col gap-2 rounded-b-surface border-x-0 border-t-0 hud-glass p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] sm:top-6 sm:w-[min(36rem,calc(100vw-2rem))] sm:rounded-surface sm:border-x sm:border-t sm:pt-3 xl:top-[calc(var(--top)+1rem)]"
+          className="fixed inset-x-0 top-0 z-45 mx-auto flex w-full flex-col gap-2 rounded-b-surface border-x-0 border-t-0 hud-glass p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] sm:top-6 sm:w-[min(36rem,calc(100vw-2rem))] sm:rounded-surface sm:border-x sm:border-t sm:pt-3 xl:top-[calc(var(--top)+1rem)]"
         >
           <header className="flex items-center gap-2">
-            <MapPin
-              className="size-4 shrink-0 text-marquee drop-shadow-[0_0_4px_currentColor]"
-              aria-hidden
-            />
-            <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">
-              {spot
-                ? placeLabel(spot, locale === "ja")
-                : locale === "ja"
-                  ? shown.nameJa
-                  : shown.name}
+            <MapPin className="size-4 shrink-0 text-marquee" aria-hidden />
+            {/* The city, its detail and country under it: no brackets. */}
+            <h2 className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-xs font-semibold">
+                {placeParts(spot ?? shown, locale === "ja").name}
+              </span>
+              {placeParts(spot ?? shown, locale === "ja").sub && (
+                <span className="truncate text-xs font-normal text-muted-foreground">
+                  {placeParts(spot ?? shown, locale === "ja").sub}
+                </span>
+              )}
             </h2>
             {spot?.fictional && (
-              <span className="shrink-0 rounded-full border border-tint/15 px-1.5 text-[0.6875rem]/4 text-muted-foreground">
+              <span className="shrink-0 rounded-full border border-tint/15 px-2 text-xs/4 text-muted-foreground">
                 {t.fictionalPlace}
               </span>
             )}
@@ -398,12 +331,13 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
           </header>
           <ol
             aria-label={t.worksHere(locale === "ja" ? shown.nameJa : shown.name)}
-            className="flex min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain"
+            // Side by side, as tiles: its poster, title and year.
+            className="-mx-1 flex snap-x scrollbar-none gap-1 overflow-x-auto overscroll-x-contain px-1 pb-1 [&>li]:w-24 [&>li]:shrink-0 [&>li]:snap-start"
           >
             {shown.works.map((id) => {
               const work = WORK_BY_ID.get(id)!;
               return (
-                <WorkRow
+                <WorkTile
                   key={id}
                   work={work}
                   selected={id === selectedId}
@@ -460,18 +394,10 @@ function PlaceStrip({
   ja: boolean;
 }) {
   const chip = (place: (typeof places)[number], copy: boolean) => {
-    // The main name alone, its detail ("Greenwich Village", "Sanctum")
-    // moved under it beside the country.
-    const full = ja ? place.nameJa : place.name;
-    const [, main = full, detail] = /^(.+?)\s*[（(](.+)[）)]$/.exec(full) ?? [];
-    const name = main;
-    const country = "country" in place ? place.country?.[ja ? 1 : 0] : undefined;
-    const sub = [
-      detail,
-      country && !main.includes(country) && country !== detail ? country : undefined,
-    ]
-      .filter(Boolean)
-      .join(" · ");
+    const { name, sub } = placeParts(
+      { ...place, country: "country" in place ? place.country : undefined },
+      ja,
+    );
     const on = place.key === picked;
     return (
       <li key={`${copy ? "copy-" : ""}${place.key}`} aria-hidden={copy || undefined}>
@@ -481,19 +407,17 @@ function PlaceStrip({
           onClick={() => onPick(place.key)}
           aria-pressed={on}
           className={cn(
-            "flex h-12 shrink-0 items-center gap-3 rounded-item border border-tint/12 bg-card/90 py-1.5 pr-3 pl-3.5 text-left transition-colors hover:bg-card focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none",
+            "flex h-12 shrink-0 items-center gap-3 rounded-item border border-tint/12 bg-card/90 py-2 pr-3 pl-4 text-left transition-colors hover:bg-card focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none",
             on && "ring-1 ring-marquee",
           )}
         >
           <span className="flex min-w-0 flex-col">
-            <span className="text-[0.8125rem]/tight font-medium whitespace-nowrap">{name}</span>
+            <span className="text-xs/tight font-medium whitespace-nowrap">{name}</span>
             {sub && (
-              <span className="text-[0.6875rem]/tight whitespace-nowrap text-muted-foreground">
-                {sub}
-              </span>
+              <span className="text-xs/tight whitespace-nowrap text-muted-foreground">{sub}</span>
             )}
           </span>
-          <span className="rounded-item bg-tint/10 px-1.5 font-mono text-[0.6875rem]/5 text-muted-foreground tabular-nums">
+          <span className="rounded-item bg-tint/10 px-2 font-mono text-xs/5 text-muted-foreground tabular-nums">
             {place.works.length}
           </span>
         </button>

@@ -11,7 +11,7 @@ export function ScreenLoader({ className, fill = true }: { className?: string; f
   return (
     <output
       className={cn(
-        "tva-loader pointer-events-none flex flex-col items-center justify-center gap-4.5 font-mono text-xs text-marquee",
+        "tva-loader pointer-events-none flex flex-col items-center justify-center gap-4 font-mono text-xs text-marquee",
         fill && "absolute inset-0 hud-ground",
         className,
       )}

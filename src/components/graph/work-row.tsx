@@ -1,14 +1,13 @@
-import { Check } from "lucide-react";
-
-import { EARTH_META, earthsOf, FRANCHISE_META, mediumOf, type WorkNode } from "@/data/works";
+import { earthsOf, mediumOf, type WorkNode } from "@/data/works";
 import { useI18n } from "@/lib/i18n";
 import { useNodeArt } from "@/lib/node-art";
 import { runtimeOf } from "@/lib/runtime";
 import { cn } from "@/lib/utils";
 import { useWatched } from "@/lib/watched";
 
+import { WatchedStatus } from "./card-buttons";
 import { Logo } from "./logo";
-import { MEDIUM_META } from "./medium-badge";
+import { EarthTag, FranchiseTag, MediumChip } from "./medium-badge";
 import { Poster } from "./poster";
 import { WatchedMark } from "./watched-mark";
 
@@ -29,7 +28,8 @@ export function WorkRow({
   work: WorkNode;
   selected?: boolean;
   dimmed?: boolean;
-  check?: { checked: boolean; disabled?: boolean };
+  // `changed`: flipped in a draft not yet saved.
+  check?: { checked: boolean; changed?: boolean; disabled?: boolean };
   // The click comes along, for shift-click ranges.
   onSelect: (id: string, event: React.MouseEvent) => void;
   id?: string;
@@ -40,11 +40,10 @@ export function WorkRow({
   // franchise's names read out only.
   brief?: boolean;
 }) {
-  const { t, titleOf, franchiseLabel, earthLabel } = useI18n();
+  const { t, titleOf, franchiseLabel } = useI18n();
   const home = earthsOf(work)[0];
   const runtime = runtimeOf(work);
   const watched = useWatched().has(work.id);
-  const MediumIcon = MEDIUM_META[mediumOf(work)].icon;
   const [art] = useNodeArt();
   return (
     <li id={id}>
@@ -59,26 +58,11 @@ export function WorkRow({
             ? "border-marquee/45 bg-marquee/8"
             : "border-transparent bg-tint/5 hover:bg-tint/9",
           // In a card, a quiet row: no ground of its own, only on hover.
-          brief && !selected && "gap-2.5 bg-transparent px-1.5 py-1 hover:bg-tint/7",
-          // Picking: what's unpicked steps back, what's picked lights up.
-          check && !check.checked && "opacity-60",
-          check?.checked && "border-marquee bg-marquee/15",
+          brief && !selected && "gap-3 bg-transparent px-2 py-1 hover:bg-tint/7",
+          check?.changed && "outline-2 outline-offset-1 outline-marquee/70 outline-dashed",
           (dimmed || check?.disabled) && "opacity-35",
         )}
       >
-        {check && (
-          <span
-            aria-hidden
-            className={cn(
-              "flex size-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
-              check.checked
-                ? "border-marquee bg-marquee text-background shadow-[0_0_10px_var(--marquee)]"
-                : "border-tint/50 bg-transparent text-transparent",
-            )}
-          >
-            <Check className="size-3.5" strokeWidth={3} />
-          </span>
-        )}
         <span
           className={cn(
             "relative block shrink-0 overflow-hidden rounded-thumb bg-muted",
@@ -102,43 +86,29 @@ export function WorkRow({
             title on hover). */}
         <span className="min-w-0 flex-1" title={titleOf(work)}>
           <span
-            className={cn(
-              "block truncate font-medium",
-              brief ? "text-[0.8125rem]/snug" : "text-sm/snug",
-            )}
+            className={cn("block truncate font-medium", brief ? "text-xs/snug" : "text-xs/snug")}
           >
             {titleOf(work)}
             {watched && <span className="sr-only">{t.watchedSuffix}</span>}
           </span>
-          {/* Kind, franchise, phase, year, running time. On
-              phones just the kind's icon, the year and the running time, dotted apart; the
-              kind and franchise names stay for screen readers, and the rest
-              waits for wider screens. */}
-          <span className="mt-1 flex items-center gap-x-1.5 overflow-hidden text-xs whitespace-nowrap text-muted-foreground">
+          {/* Kind (its chip), franchise, phase, year, running time. On
+              phones just the kind, the year and the running time, dotted
+              apart; the franchise's name stays for screen readers, and the
+              rest waits for wider screens. */}
+          <span className="mt-1 flex items-center gap-x-2 overflow-hidden text-xs whitespace-nowrap text-muted-foreground">
             {note && (
-              <span className="rounded-full border border-tint/15 px-1.5 text-[0.6875rem]/4">
-                {note}
-              </span>
+              <span className="rounded-full border border-tint/15 px-2 text-xs/4">{note}</span>
             )}
-            <span className="flex items-center gap-1.5" title={franchiseLabel(work.franchise)}>
-              <MediumIcon className="size-3.5 shrink-0" aria-hidden />
-              <span className={cn("sr-only", !brief && "sm:not-sr-only")}>
-                {t[MEDIUM_META[mediumOf(work)].label]}
-              </span>
-              <span
-                aria-hidden
-                className={cn(
-                  "size-1.5 shrink-0 rounded-full",
-                  brief
-                    ? `block ${EARTH_META[home].colorClass}`
-                    : `hidden sm:block ${FRANCHISE_META[work.franchise].colorClass}`,
-                )}
-              />
-              <span className={cn("sr-only", !brief && "sm:not-sr-only")}>
-                {franchiseLabel(work.franchise)}
-              </span>
-              {brief && <span>{earthLabel(home)}</span>}
-            </span>
+            <MediumChip medium={mediumOf(work)} small />
+            {brief ? (
+              <EarthTag earth={home} small />
+            ) : (
+              <>
+                {/* On a phone only its name, for screen readers. */}
+                <span className="sr-only">{franchiseLabel(work.franchise)}</span>
+                <FranchiseTag franchise={work.franchise} small className="hidden sm:inline-flex" />
+              </>
+            )}
             {work.phase !== undefined && !brief && (
               <span className="hidden sm:inline">· {t.phase(work.phase)}</span>
             )}
@@ -148,8 +118,13 @@ export function WorkRow({
             )}
           </span>
         </span>
-        {/* Watched: a check at the row's end, clear of the poster. */}
-        {watched && <WatchedMark className="size-4" />}
+        {/* Watched: its mark at the row's end; while marking several, the
+            same place is the switch, an empty dashed circle or the check. */}
+        {check ? (
+          <WatchedStatus watched={check.checked} className="size-4" />
+        ) : (
+          watched && <WatchedMark className="size-4" />
+        )}
       </button>
     </li>
   );
@@ -169,7 +144,8 @@ export function WorkTile({
   work: WorkNode;
   selected?: boolean;
   dimmed?: boolean;
-  check?: { checked: boolean; disabled?: boolean };
+  // `changed`: flipped in a draft not yet saved.
+  check?: { checked: boolean; changed?: boolean; disabled?: boolean };
   onSelect: (id: string, event: React.MouseEvent) => void;
   id?: string;
 }) {
@@ -185,12 +161,9 @@ export function WorkTile({
         disabled={check?.disabled}
         title={titleOf(work)}
         className={cn(
-          "group flex w-full flex-col gap-1.5 rounded-item p-1 text-left transition-[opacity,background-color] duration-200 hover:bg-tint/8 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none",
+          "group flex w-full flex-col gap-2 rounded-item p-1 text-left transition-[opacity,background-color] duration-200 hover:bg-tint/8 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none",
           selected && "bg-marquee/10 ring-1 ring-marquee/50",
-          // Picking: what's unpicked steps back, what's picked lights up.
-          check && !check.checked && "opacity-55",
-          check?.checked &&
-            "bg-marquee/15 ring-2 ring-marquee shadow-[0_0_16px_-4px_var(--marquee)]",
+          check?.changed && "outline-2 outline-offset-2 outline-marquee/70 outline-dashed",
           (dimmed || check?.disabled) && "opacity-35",
         )}
       >
@@ -205,19 +178,6 @@ export function WorkTile({
           ) : (
             <Poster key={work.id} work={work} />
           )}
-          {check && (
-            <span
-              aria-hidden
-              className={cn(
-                "absolute top-2 left-2 flex size-7 items-center justify-center rounded-full border-2 transition-colors",
-                check.checked
-                  ? "border-marquee bg-marquee text-background shadow-[0_0_10px_var(--marquee)]"
-                  : "border-white/80 bg-black/50 text-transparent",
-              )}
-            >
-              <Check className="size-4" strokeWidth={3} />
-            </span>
-          )}
         </span>
         {/* Two lines' room whatever the title, cropped past it, so every
             tile in a row is one height. */}
@@ -225,10 +185,15 @@ export function WorkTile({
           {titleOf(work)}
           {watched && <span className="sr-only">{t.watchedSuffix}</span>}
         </span>
-        {/* Watched: a status beside the year, clear of the picture. */}
-        <span className="flex items-center gap-1 px-0.5 font-mono text-[0.625rem] text-muted-foreground tabular-nums">
-          {watched && <WatchedMark className="size-3" />}
+        {/* The year, and across from it, clear of the picture, the watched
+            status. A line's height either way, so marking moves nothing. */}
+        <span className="flex h-4 items-center justify-between gap-1 px-0.5 font-mono text-xs text-muted-foreground tabular-nums">
           {work.releaseDate.slice(0, 4)}
+          {check ? (
+            <WatchedStatus watched={check.checked} className="size-3" />
+          ) : (
+            watched && <WatchedMark className="size-3" />
+          )}
         </span>
       </button>
     </li>

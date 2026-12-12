@@ -1,20 +1,19 @@
-import { Check, Copy, Download, Image as ImageIcon, Link, Share } from "lucide-react";
+import { Check, Copy, Download, Image as ImageIcon, Share } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { useEffect, useState } from "react";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { isUpcoming, type WorkNode } from "@/data/works";
-import { metCharacters } from "@/lib/characters";
+import type { WorkNode } from "@/data/works";
 import { WORK_BY_ID } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
 import { RECOMMENDED } from "@/lib/next-up";
 import { useOverlay } from "@/lib/overlay";
-import { visitedPlaces, type Progress } from "@/lib/progress";
+import type { Progress } from "@/lib/progress";
 import { progressImage } from "@/lib/progress-image";
+import { shareName } from "@/lib/share-name";
 import { cn } from "@/lib/utils";
-import { setWatched, toggleWatched, useWatched } from "@/lib/watched";
+import { toggleWatched, useWatched } from "@/lib/watched";
 
 // A post on X with the text, the link and the hashtags filled in.
 export function xPostUrl(text: string, url: string, hashtags: string): string {
@@ -32,7 +31,7 @@ function XMark({ className }: { className?: string }) {
 }
 
 const SHARE_ACTION =
-  "inline-flex h-9 items-center gap-1.5 rounded-full border border-tint/10 bg-tint/5 px-3.5 text-sm transition-colors hover:bg-tint/10 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none";
+  "inline-flex h-9 items-center gap-2 rounded-full border border-tint/10 bg-tint/5 px-4 text-xs transition-colors hover:bg-tint/10 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none";
 
 export const ICON_BUTTON =
   "rounded-full p-1 text-muted-foreground transition-colors hover:bg-tint/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none";
@@ -86,17 +85,7 @@ export function ShareProgress({
         .sort((a, b) => a.releaseDate.localeCompare(b.releaseDate)),
     ];
     const next = RECOMMENDED.filter((w) => !watchedIds.has(w.id));
-    const visited = visitedPlaces(watchedIds);
-    const blob = await progressImage(
-      progress,
-      t,
-      site,
-      { watched, next },
-      {
-        characters: metCharacters(watchedIds).size,
-        places: visited.earth.length + visited.space,
-      },
-    );
+    const blob = await progressImage(progress, t, site, { watched, next }, shareName());
     const file = new File([blob], "tva-progress.png", { type: "image/png" });
     if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
       // Dismissing the sheet rejects; nothing to do then.
@@ -125,7 +114,7 @@ export function ShareProgress({
           type="button"
           onClick={share}
           aria-label={t.shareProgress}
-          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-marquee px-5 text-sm font-semibold text-background shadow-[0_0_24px_rgb(92_214_255/0.35)] transition-colors hover:bg-marquee/90 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-marquee px-5 text-xs font-semibold text-background transition-colors hover:bg-marquee/90 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
         >
           <Share className="size-4" aria-hidden />
           {t.share}
@@ -145,7 +134,7 @@ export function ShareProgress({
               className="mt-4 aspect-1200/630 w-full rounded-item ring-1 ring-tint/10"
             />
           )}
-          <p className="mt-3 text-sm text-muted-foreground">{text}</p>
+          <p className="mt-3 text-xs text-muted-foreground">{text}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {/* X takes no picture from a link: save or copy it to attach. */}
             <a
@@ -154,7 +143,7 @@ export function ShareProgress({
               rel="noopener noreferrer"
               className={action}
             >
-              <XMark className="size-3.5" />
+              <XMark className="size-4" />
               {t.postOnX}
             </a>
             <a href={image?.url} download="tva-progress.png" className={action}>
@@ -185,81 +174,6 @@ export function ShareProgress({
   );
 }
 
-// Shares a work: the watch-first list it opens on, with a line saying how
-// many come before. Phones hand it to the share sheet; elsewhere a small
-// panel offers X or the link.
-export function ShareWork({ work, before }: { work: WorkNode; before: number }) {
-  const { t, titleOf, locale } = useI18n();
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(timer);
-  }, [copied]);
-  const params = new URLSearchParams({ work: work.id });
-  if (before > 0) params.set("list", `before:${work.id}`);
-  const url = `${location.origin}/${locale}/works?${params}`;
-  const text = t.workShareText(titleOf(work), before);
-  const tags = t.shareHashtags;
-
-  const icon = <Share className="size-4" />;
-  if (matchMedia("(pointer: coarse)").matches && "share" in navigator) {
-    return (
-      <button
-        type="button"
-        onClick={() => navigator.share({ text, url }).catch(() => {})}
-        className={ICON_BUTTON}
-        aria-label={t.shareWork(titleOf(work))}
-        title={t.share}
-      >
-        {icon}
-      </button>
-    );
-  }
-  return (
-    <Popover>
-      <PopoverTrigger
-        className={ICON_BUTTON}
-        aria-label={t.shareWork(titleOf(work))}
-        title={t.share}
-      >
-        {icon}
-      </PopoverTrigger>
-      <PopoverContent
-        side="bottom"
-        align="end"
-        sideOffset={8}
-        className="flex w-auto flex-col gap-2"
-      >
-        <a
-          href={xPostUrl(text, url, tags)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={SHARE_ACTION}
-        >
-          <XMark className="size-3.5" />
-          {t.postOnX}
-        </a>
-        <button
-          type="button"
-          onClick={async () => {
-            await navigator.clipboard.writeText(url);
-            setCopied(true);
-          }}
-          className={SHARE_ACTION}
-        >
-          {copied ? (
-            <Check className="size-4 text-marquee" aria-hidden />
-          ) : (
-            <Link className="size-4" aria-hidden />
-          )}
-          {copied ? t.copied : t.copyLink}
-        </button>
-      </PopoverContent>
-    </Popover>
-  );
-}
-
 // Marks the card's work as watched, or not: an eye, lit when on, named
 // where the card has room (see below).
 export function WatchedToggle({ work, labeled = false }: { work: WorkNode; labeled?: boolean }) {
@@ -275,8 +189,8 @@ export function WatchedToggle({ work, labeled = false }: { work: WorkNode; label
       // A status, as in an issue tracker: an empty dashed circle, or the
       // watched check, named beside it where there's room.
       className={cn(
-        "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-item border border-tint/12 text-[0.8125rem] text-muted-foreground transition-colors hover:border-tint/25 hover:bg-tint/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-pressed:text-foreground",
-        labeled ? "pr-2.5 pl-2" : "w-7",
+        "inline-flex h-7 shrink-0 items-center justify-center gap-2 rounded-item border border-tint/12 text-xs text-muted-foreground transition-colors hover:border-tint/25 hover:bg-tint/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-pressed:text-foreground",
+        labeled ? "pr-3 pl-2" : "w-7",
       )}
     >
       <WatchedStatus watched={watched} />
@@ -289,16 +203,23 @@ export function WatchedToggle({ work, labeled = false }: { work: WorkNode; label
 // fills from its middle, the check draws itself and a ring of light spreads
 // and fades; unmarked, the dashed circle turns back in. Nothing moves on
 // first showing, nor with reduced motion.
-function WatchedStatus({ watched }: { watched: boolean }) {
+export function WatchedStatus({
+  watched,
+  className = "size-4",
+}: {
+  watched: boolean;
+  /** Size, to match the WatchedMark it stands in for. */
+  className?: string;
+}) {
   return (
-    <span className="relative grid size-3.5 shrink-0 place-items-center">
+    <span className={cn("relative grid shrink-0 place-items-center", className)}>
       <AnimatePresence initial={false} mode="popLayout">
         {watched ? (
           <m.svg
             key="on"
             aria-hidden
             viewBox="0 0 14 14"
-            className="col-start-1 row-start-1 size-3.5 overflow-visible text-marquee"
+            className="col-start-1 row-start-1 size-full overflow-visible text-marquee"
             exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.12 } }}
           >
             <m.circle
@@ -340,7 +261,7 @@ function WatchedStatus({ watched }: { watched: boolean }) {
             key="off"
             aria-hidden
             viewBox="0 0 14 14"
-            className="col-start-1 row-start-1 size-3.5"
+            className="col-start-1 row-start-1 size-full"
             initial={{ opacity: 0, rotate: -90, scale: 0.7 }}
             animate={{ opacity: 1, rotate: 0, scale: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.1 } }}
@@ -359,25 +280,5 @@ function WatchedStatus({ watched }: { watched: boolean }) {
         )}
       </AnimatePresence>
     </span>
-  );
-}
-
-// Marks a whole list watched, or (once it all is) unmarks it. Only what's
-// out counts: a work still to come can't have been watched.
-export function BulkWatched({ works }: { works: WorkNode[] }) {
-  const { t } = useI18n();
-  const watched = useWatched();
-  const ids = works.filter((w) => !isUpcoming(w)).map((w) => w.id);
-  if (ids.length === 0) return null;
-  const all = ids.every((id) => watched.has(id));
-  const text = all ? t.unmarkAll : t.markAll;
-  return (
-    <button
-      type="button"
-      onClick={() => setWatched(ids, !all)}
-      className="shrink-0 rounded-full px-2 py-0.5 text-xs font-normal whitespace-nowrap text-muted-foreground transition-colors hover:bg-tint/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
-    >
-      {text}
-    </button>
   );
 }

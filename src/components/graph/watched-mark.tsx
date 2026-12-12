@@ -5,11 +5,7 @@ import { cn } from "@/lib/utils";
 // over the picture.
 export function WatchedMark({ className }: { className?: string }) {
   return (
-    <svg
-      aria-hidden
-      viewBox="0 0 14 14"
-      className={cn("size-3.5 shrink-0 text-marquee", className)}
-    >
+    <svg aria-hidden viewBox="0 0 14 14" className={cn("size-4 shrink-0 text-marquee", className)}>
       <circle cx="7" cy="7" r="7" fill="currentColor" />
       <path
         d="M4.2 7.2 6.1 9 9.9 5"

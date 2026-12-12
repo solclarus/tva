@@ -68,7 +68,6 @@ import { HomeView } from "./home/home-view";
 import { ListView } from "./list-view";
 import { MapBackdrop } from "./map-backdrop";
 import { MapLegend } from "./map-legend";
-import { RecordsView } from "./records-view";
 import { ScreenLoader } from "./screen-loader";
 import { TimelineLabels } from "./timeline-labels";
 import { useCard } from "./use-card";
@@ -432,6 +431,7 @@ export function Graph() {
                 edges={edges}
                 positions={layout.positions}
                 activeSet={mapActiveSet}
+                centerId={focusId}
                 distances={distances}
                 visibleIds={visibleIds}
                 axis={axis}
@@ -518,10 +518,9 @@ export function Graph() {
         {display === "home" ? (
           <HomeView
             selectedId={selectedId}
+            cardShown={card.current !== null}
             onOpenWork={(id) => handleSearchSelect(id)}
-            onOpenProgress={() => showDisplay("records")}
             onOpenRoute={(id) => card.openRoute(id)}
-            onOpenCharacter={(id) => card.openCharacter(id, "search")}
             onExplore={(target, order) => {
               if (order) setMode(order);
               showDisplay(target);
@@ -547,17 +546,6 @@ export function Graph() {
           <AboutPage />
         ) : display === "settings" ? (
           <SettingsPage />
-        ) : display === "records" ? (
-          <RecordsView
-            onOpenWork={(id) => handleSearchSelect(id)}
-            onOpenRoute={(id) => card.openRoute(id)}
-            onOpenCharacter={(id) => card.openCharacter(id, "search")}
-            onOpenPlaces={() => showDisplay("places")}
-            onMarkInList={() => {
-              showDisplay("list");
-              setListSelecting(true);
-            }}
-          />
         ) : display === "places" ? (
           <Suspense fallback={<ScreenLoader />}>
             <PlacesView
@@ -567,9 +555,10 @@ export function Graph() {
               cardShown={card.current !== null}
             />
           </Suspense>
-        ) : display === "character-tiles" ? (
+        ) : display === "character-tiles" || display === "character-list" ? (
           <CharacterTiles
             currentId={current?.kind === "character" ? current.id : null}
+            rows={display === "character-list"}
             onPick={(id) => card.openCharacter(id, "search")}
           />
         ) : display === "characters" ? (
@@ -618,7 +607,7 @@ export function Graph() {
         selectedId={selectedId}
         display={display}
         onDisplayChange={showDisplay}
-        onProgressOpen={() => showDisplay("records")}
+        onProgressOpen={() => showDisplay("home")}
         onRouteOpen={(id) => card.openRoute(id)}
         onCharacterOpen={(id) => card.openCharacter(id, "search")}
         onSearchSelect={(id) => handleSearchSelect(id)}

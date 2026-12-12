@@ -54,7 +54,7 @@ export function BarTip({
       <span
         aria-hidden
         className={cn(
-          "pointer-events-none absolute z-50 rounded-full hud-glass px-2.5 py-1 text-xs whitespace-nowrap text-foreground opacity-0 transition-opacity",
+          "pointer-events-none absolute z-50 rounded-full hud-glass px-3 py-1 text-xs whitespace-nowrap text-foreground opacity-0 transition-opacity",
           "group-hover/tip:opacity-100 group-hover/tip:delay-150 group-has-focus-visible/tip:opacity-100",
           "group-has-data-popup-open/tip:hidden",
           TIP_SIDE[side],
@@ -68,4 +68,4 @@ export function BarTip({
 
 // A row down the sidebar on the widest screens: an icon and its name.
 export const SIDEBAR_ROW =
-  "flex h-8 w-full items-center gap-2.5 rounded-item px-2.5 text-[0.8125rem] text-muted-foreground transition-colors hover:bg-tint/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-[current=page]:bg-tint/10 aria-[current=page]:text-foreground data-pressed:bg-tint/10 data-pressed:text-foreground";
+  "flex h-8 w-full items-center gap-3 rounded-item px-3 text-xs text-muted-foreground transition-colors hover:bg-tint/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-[current=page]:bg-tint/10 aria-[current=page]:text-foreground data-pressed:bg-tint/10 data-pressed:text-foreground";

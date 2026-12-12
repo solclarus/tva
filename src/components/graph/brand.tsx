@@ -6,12 +6,22 @@ import { cn } from "@/lib/utils";
 export function Brand({ tagline = false, className }: { tagline?: boolean; className?: string }) {
   const { t } = useI18n();
   return (
-    <span className={cn("flex items-center gap-2.5", className)}>
-      <img src="/mark.svg" alt="" width={28} height={28} className="size-7" />
+    <span className={cn("flex items-center gap-3", className)}>
+      <Mark className="size-7" />
       <span className="flex flex-col leading-tight">
-        <span className="font-mono text-sm font-semibold tracking-wider text-foreground">TVA</span>
+        <span className="font-mono text-xs font-semibold tracking-wider text-foreground">TVA</span>
         {tagline && <span className="text-xs text-muted-foreground">{t.brandTagline}</span>}
       </span>
     </span>
+  );
+}
+
+// The mark, its small arc in the page's ink: light on dark, dark on light.
+export function Mark({ className }: { className?: string }) {
+  return (
+    <>
+      <img src="/mark.svg" alt="" className={cn("in-[.light]:hidden", className)} />
+      <img src="/mark-light.svg" alt="" className={cn("hidden in-[.light]:block", className)} />
+    </>
   );
 }

@@ -17,14 +17,14 @@ function MeterRow({ name, tally, dot }: { name: string; tally: Tally; dot?: stri
   const { t } = useI18n();
   return (
     <li className="grid grid-cols-[minmax(0,8.5rem)_1fr_auto] items-center gap-x-3 text-xs sm:grid-cols-[minmax(0,10rem)_1fr_auto]">
-      <span className="flex min-w-0 items-center gap-1.5">
+      <span className="flex min-w-0 items-center gap-2">
         {dot && <span className={`size-2 shrink-0 rounded-full ${dot}`} aria-hidden />}
         <span className="truncate">{name}</span>
       </span>
       {/* The figure beside it says the same for screen readers. */}
-      <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-marquee/15">
+      <span aria-hidden className="h-2 overflow-hidden rounded-full bg-marquee/15">
         <span
-          className="block h-full rounded-full bg-marquee shadow-[0_0_8px_var(--marquee)] transition-[width] duration-500"
+          className="block h-full rounded-full bg-marquee transition-[width] duration-500"
           style={{ width: `${percent(tally)}%` }}
         />
       </span>
@@ -76,7 +76,7 @@ export function RouteList({ onPick }: { onPick: (id: string) => void }) {
   return (
     <div className="flex flex-col gap-2">
       <p className="px-1 text-xs text-muted-foreground">{t.routesIntro}</p>
-      <ul className="flex flex-col gap-1.5">
+      <ul className="flex flex-col gap-2">
         {ROUTES.map((route) => {
           // Routes span every kind of work, whatever the map's filters.
           const works = routeWorks(route, WORK_GRAPHS.all);
@@ -86,10 +86,10 @@ export function RouteList({ onPick }: { onPick: (id: string) => void }) {
               <button
                 type="button"
                 onClick={() => onPick(route.id)}
-                className="flex size-full items-center gap-2 rounded-item bg-tint/5 p-2.5 text-left transition-colors hover:bg-tint/9 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+                className="flex size-full items-center gap-2 rounded-item bg-tint/5 p-3 text-left transition-colors hover:bg-tint/9 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium">
+                  <span className="block text-xs font-medium">
                     {ja ? route.titleJa : route.title}
                   </span>
                   <span className="mt-0.5 block text-xs text-muted-foreground tabular-nums">

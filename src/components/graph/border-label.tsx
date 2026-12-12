@@ -20,7 +20,7 @@ export function BorderLabel({
   const content = (
     <>
       <span
-        className={`size-2.5 rounded-full ${dot.className ?? ""}`}
+        className={`size-3 rounded-full ${dot.className ?? ""}`}
         style={{ backgroundColor: dot.color }}
       />
       {children}

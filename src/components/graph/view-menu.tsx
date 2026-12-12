@@ -1,12 +1,13 @@
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
-import { CheckCheck, ListFilter } from "lucide-react";
+import { CheckCheck, Earth, ListFilter, Orbit, SlidersHorizontal } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useI18n } from "@/lib/i18n";
 import { useNodeArt } from "@/lib/node-art";
 import { useOverlay } from "@/lib/overlay";
+import { usePlacesScale } from "@/lib/places-scale";
 import { cn } from "@/lib/utils";
 
 import { BarTip, SIDEBAR_ROW, type TipSide } from "./fab";
@@ -95,7 +96,13 @@ export function ViewMenu({
               : `${t.viewLabel(t[shown.label])}${filtered ? ` (${t.filtered})` : ""}`
           }
         >
-          <shown.icon className="size-4" />
+          {/* The screens' button shows the screen; the view's is one tool,
+              the same on every screen, whatever it lays out there. */}
+          {part === "pages" ? (
+            <shown.icon className="size-4" style={toneOf(shown.icon)} />
+          ) : (
+            <SlidersHorizontal className="size-4" />
+          )}
           {part === "format" && filtered && <FilterDot />}
         </PopoverTrigger>
         <PopoverContent
@@ -105,7 +112,7 @@ export function ViewMenu({
           className={cn(
             "flex max-h-[min(80dvh,42rem)] flex-col gap-3 overflow-y-auto overscroll-contain",
             // The pages stand in a column of their own, a narrow panel.
-            part === "pages" ? "w-48 p-1.5" : "w-[min(24rem,calc(100vw-2rem))]",
+            part === "pages" ? "w-48 p-2" : "w-[min(24rem,calc(100vw-2rem))]",
           )}
         >
           {part === "pages" ? (
@@ -150,7 +157,7 @@ export function PageList({
           className={
             rows
               ? SIDEBAR_ROW
-              : cn(PILL_CLASS, "min-h-10 justify-start gap-2.5 rounded-item px-3 text-sm")
+              : cn(PILL_CLASS, "min-h-10 justify-start gap-3 rounded-item px-3 text-xs")
           }
         >
           <Icon className="size-4" style={toneOf(Icon)} />
@@ -183,6 +190,7 @@ export function FormatControls({
   const view = viewOf(display);
   const layouts = layoutsFor(view);
   const [art, setArt] = useNodeArt();
+  const [scale, setScale] = usePlacesScale();
   return (
     <>
       {layouts.length > 0 && (
@@ -191,6 +199,17 @@ export function FormatControls({
           value={display}
           onChange={onDisplayChange}
           options={layouts.map((l) => ({ ...l, label: t[l.label] }))}
+        />
+      )}
+      {view === "places" && (
+        <Segmented
+          label={t.placesScale}
+          value={scale}
+          onChange={setScale}
+          options={[
+            { value: "earth", label: t.scaleEarth, icon: Earth },
+            { value: "space", label: t.scaleSpace, icon: Orbit },
+          ]}
         />
       )}
       {showsArt(view) && (
@@ -231,7 +250,7 @@ export function FormatControls({
           aria-pressed={selecting}
           className={cn(PILL_CLASS, "justify-start rounded-item bg-tint/5 hover:bg-tint/10")}
         >
-          <CheckCheck className="size-3.5" aria-hidden />
+          <CheckCheck className="size-4" aria-hidden />
           {selecting ? t.selectStop : t.selectWorks}
         </button>
       )}
@@ -260,14 +279,17 @@ export function ViewBar({
   const view = viewOf(display);
   const layouts = layoutsFor(view);
   const [art, setArt] = useNodeArt();
+  const [scale, setScale] = usePlacesScale();
   const filtered = isFiltered(media, grouping);
   const rule = <span aria-hidden className="h-5 w-px shrink-0 bg-border/60" />;
   return (
     <div
       role="toolbar"
       aria-label={t.viewButton}
-      className="flex items-center gap-2 rounded-full hud-glass p-1.5"
+      className="flex items-center gap-1 rounded-full hud-glass p-1"
     >
+      {/* The same tool as View's button on narrower screens. */}
+      <SlidersHorizontal className="ml-2 size-4 shrink-0 text-muted-foreground" aria-hidden />
       {layouts.length > 0 && (
         <Segmented
           inline
@@ -277,6 +299,22 @@ export function ViewBar({
           onChange={onDisplayChange}
           options={layouts.map((l) => ({ ...l, label: t[l.label] }))}
         />
+      )}
+      {view === "places" && (
+        <>
+          <Segmented
+            inline
+            labeled
+            label={t.placesScale}
+            value={scale}
+            onChange={setScale}
+            options={[
+              { value: "earth", label: t.scaleEarth, icon: Earth },
+              { value: "space", label: t.scaleSpace, icon: Orbit },
+            ]}
+          />
+          {rule}
+        </>
       )}
       {showsArt(view) && (
         <>
@@ -308,7 +346,7 @@ export function ViewBar({
               aria-label={filtered ? `${t.filterSection} (${t.filtered})` : t.filterSection}
               className={cn(PILL_CLASS, "relative bg-well")}
             >
-              <ListFilter className="size-3.5" aria-hidden />
+              <ListFilter className="size-4" aria-hidden />
               {t.filterSection}
               {filtered && <FilterDot />}
             </PopoverTrigger>
@@ -337,7 +375,7 @@ export function ViewBar({
           aria-pressed={selecting}
           className={cn(PILL_CLASS, "bg-well")}
         >
-          <CheckCheck className="size-3.5" aria-hidden />
+          <CheckCheck className="size-4" aria-hidden />
           {selecting ? t.selectStop : t.selectWorks}
         </button>
       )}

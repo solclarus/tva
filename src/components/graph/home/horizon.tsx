@@ -1,4 +1,4 @@
-// The places' globe at the foot of home.
+// The places' globe on home.
 
 import { Earth, MapPin } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef } from "react";
@@ -22,8 +22,7 @@ const HomeGlobe = lazy(() => import("./home-globe"));
 const SHOWN = [...SPOTS].sort((a, b) => b.works.length - a.works.length).slice(0, 6);
 const SHOW_MS = 4200;
 
-// The places' globe rising at the foot of the middle like a horizon, only
-// most of it above the edge; a computer's alone. A picture, not a control:
+// The places' globe, whole, in its block; a computer's alone. A picture, not a control:
 // it turns to the places of the work the map above is showing, so the two
 // show one work together; to the open card's work while there is one; and,
 // for a work with no places, to one busy place after another. The label
@@ -40,11 +39,12 @@ export function Horizon({
 }) {
   const { t, locale, titleOf } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
-  const { width } = useSize(ref);
+  const { width, height } = useSize(ref);
   // The globe's libraries are the heaviest on home: they load only once
   // it's on screen (never on a phone, where it's hidden).
   const near = useNear(ref);
-  const size = Math.round(Math.min(width * 0.62, 480));
+  // Whole, as large as its block holds.
+  const size = Math.round(Math.min(width, height, 480));
   // Showing from the start (on a computer), it holds the boot screen until
   // it's painted, so it doesn't arrive a beat after everything else.
   const shown = size > 0 && near;
@@ -63,10 +63,13 @@ export function Horizon({
     <div
       ref={ref}
       // A computer's alone, like the map above it.
-      className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-[42%] justify-center overflow-hidden lg:flex"
+      className="pointer-events-none relative min-h-0 w-full flex-1"
     >
       {shown && (
-        <div className="absolute bottom-0 translate-y-[22%]" style={{ width: size, height: size }}>
+        <div
+          className="absolute top-1/2 left-1/2 -translate-1/2"
+          style={{ width: size, height: size }}
+        >
           <Suspense fallback={null}>
             <HomeGlobe
               size={size}
@@ -82,9 +85,9 @@ export function Horizon({
         // fades in as the globe turns.
         <p
           key={followed.id}
-          className="absolute top-2 left-1/2 z-10 flex max-w-[90%] -translate-x-1/2 animate-in items-center gap-1.5 rounded-full bg-background/60 px-3 py-1 text-xs whitespace-nowrap text-muted-foreground backdrop-blur fade-in"
+          className="absolute top-2 left-1/2 z-10 flex max-w-[90%] -translate-x-1/2 animate-in items-center gap-2 rounded-full bg-background/60 px-3 py-1 text-xs whitespace-nowrap text-muted-foreground backdrop-blur fade-in"
         >
-          <MapPin className="size-3.5 shrink-0 text-marquee" aria-hidden />
+          <MapPin className="size-4 shrink-0 text-marquee" aria-hidden />
           <span className="truncate">
             {t.homeGlobeFollows(titleOf(followed), PLACES[followed.id]!.length)}
           </span>
@@ -94,9 +97,9 @@ export function Horizon({
         // Keyed, so each place fades in as the globe turns to it.
         <p
           key={spot.key}
-          className="absolute top-2 left-1/2 z-10 flex -translate-x-1/2 animate-in items-center gap-1.5 rounded-full bg-background/60 px-3 py-1 text-xs whitespace-nowrap text-muted-foreground backdrop-blur fade-in"
+          className="absolute top-2 left-1/2 z-10 flex -translate-x-1/2 animate-in items-center gap-2 rounded-full bg-background/60 px-3 py-1 text-xs whitespace-nowrap text-muted-foreground backdrop-blur fade-in"
         >
-          <MapPin className="size-3.5 text-marquee" aria-hidden />
+          <MapPin className="size-4 text-marquee" aria-hidden />
           {t.homeGlobeShows(placeLabel(spot, locale === "ja"), spot.works.length)}
         </p>
       )}
@@ -106,10 +109,10 @@ export function Horizon({
         onClick={onOpenPlaces}
         aria-label={t.homeOpenPlaces}
         className={cn(
-          "group pointer-events-auto absolute bottom-0 flex cursor-pointer items-end justify-center rounded-t-full pb-4",
+          "group pointer-events-auto absolute top-1/2 left-1/2 flex -translate-1/2 cursor-pointer items-end justify-center rounded-full pb-3",
           FOCUS,
         )}
-        style={{ width: size, height: size * 0.78 }}
+        style={{ width: size, height: size }}
       >
         <OpenCue icon={Earth}>{t.homeOpenPlaces}</OpenCue>
       </button>

@@ -396,7 +396,7 @@ export function SpaceMap({
               aria-label={name}
               aria-pressed={world.key === picked}
               className={cn(
-                "group pointer-events-auto absolute top-0 left-0 -mt-3.5 -ml-3.5 flex size-7 items-center justify-center rounded-full opacity-(--depth) focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none",
+                "group pointer-events-auto absolute top-0 left-0 -mt-4 -ml-4 flex size-7 items-center justify-center rounded-full opacity-(--depth) focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none",
                 dim && "opacity-[calc(var(--depth)*0.5)]",
               )}
             >
@@ -408,7 +408,7 @@ export function SpaceMap({
               )}
               <span
                 className={cn(
-                  "absolute top-full mt-0.5 rounded-full bg-background/50 px-1.5 text-[11px] tracking-wide whitespace-nowrap backdrop-blur-sm transition-opacity",
+                  "absolute top-full mt-0.5 rounded-full bg-background/50 px-2 text-xs tracking-wide whitespace-nowrap backdrop-blur-sm transition-opacity",
                   on ? "font-medium text-foreground" : "text-foreground/70",
                   !named && "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100",
                 )}
