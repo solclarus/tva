@@ -141,51 +141,57 @@ export function CharacterMap({
 
       {wide && (
         // On a computer the Earths run in a row of chips across the top,
-        // the most crowded first, the map taking the whole screen under it;
-        // one picks its Earth, as on Places.
+        // drifting slowly as Places' places do (still while pointed at or
+        // focused, scrolled instead with reduced motion), the most crowded
+        // first, the map taking the whole screen under it; one picks its
+        // Earth.
         <nav
           aria-label={t.charactersEarths}
           className={cn(
-            "absolute inset-x-0 z-20 overflow-x-auto overscroll-x-contain scrollbar-none mask-x-from-95% mask-x-to-100%",
+            "group/strip absolute inset-x-0 z-20 overflow-hidden mask-x-from-95% mask-x-to-100% motion-reduce:overflow-x-auto",
             wider ? "top-19" : "top-4 pr-28",
           )}
         >
-          <ul className="flex w-max gap-2 px-4 py-1">
-            {earths.map(({ earth, people }) => {
-              const on = earth === pickedEarth;
-              const about = t.earthHome[earth];
-              return (
-                <li key={earth}>
-                  <button
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => onPickEarth(on ? null : earth)}
-                    title={about}
-                    className={cn(
-                      "flex h-12 shrink-0 items-center gap-3 rounded-item border border-tint/12 bg-card/90 py-2 pr-3 pl-2 text-left transition-colors hover:bg-card focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none",
-                      on && "ring-1 ring-marquee",
-                    )}
-                  >
-                    {/* Its lead's face, the Earth's tag over what it is, and
-                        how many live there. */}
-                    {people[0] && (
-                      <Portrait character={people[0]} className="size-8 border-2 border-card" />
-                    )}
-                    <span className="flex min-w-0 flex-col gap-0.5">
-                      <EarthTag earth={earth} small className="self-start" />
-                      {about && (
-                        <span className="max-w-48 truncate text-xs/tight text-muted-foreground">
-                          {about}
-                        </span>
+          {/* Twice over, so the drift runs on without a seam; the copy is
+              hidden from screen readers and the keyboard. */}
+          <ul className="flex w-max animate-[place-drift_60s_linear_infinite] gap-2 px-4 py-1 will-change-transform group-focus-within/strip:paused group-hover/strip:paused motion-reduce:animate-none">
+            {[false, true].flatMap((copy) =>
+              earths.map(({ earth, people }) => {
+                const on = earth === pickedEarth;
+                return (
+                  <li key={`${copy ? "copy-" : ""}${earth}`} aria-hidden={copy || undefined}>
+                    <button
+                      type="button"
+                      tabIndex={copy ? -1 : undefined}
+                      aria-pressed={on}
+                      onClick={() => onPickEarth(on ? null : earth)}
+                      title={t.earthHome[earth]}
+                      className={cn(
+                        "flex h-12 shrink-0 items-center gap-3 rounded-item border border-tint/12 bg-card/90 py-2 pr-3 pl-2 text-left transition-colors hover:bg-card focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none",
+                        on && "ring-1 ring-marquee",
                       )}
-                    </span>
-                    <span className="rounded-item bg-tint/10 px-2 font-mono text-xs/5 text-muted-foreground tabular-nums">
-                      {people.length}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
+                    >
+                      {/* Its lead's face, the Earth's tag over what it is, and
+                          how many live there. */}
+                      {people[0] && (
+                        <Portrait character={people[0]} className="size-8 border-2 border-card" />
+                      )}
+                      <span className="flex min-w-0 flex-col gap-0.5">
+                        <EarthTag earth={earth} small className="self-start" />
+                        {t.earthHome[earth] && (
+                          <span className="max-w-48 truncate text-xs/tight text-muted-foreground">
+                            {t.earthHome[earth]}
+                          </span>
+                        )}
+                      </span>
+                      <span className="rounded-item bg-tint/10 px-2 font-mono text-xs/5 text-muted-foreground tabular-nums">
+                        {people.length}
+                      </span>
+                    </button>
+                  </li>
+                );
+              }),
+            )}
           </ul>
         </nav>
       )}

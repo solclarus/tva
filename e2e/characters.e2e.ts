@@ -51,52 +51,50 @@ test("a shared link opens a character's card", async ({ page }) => {
 test("the characters view shows who lives on which Earth, and opens their cards", async ({
   page,
 }) => {
+  // The row of Earths drifts; still, with reduced motion.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("./?view=characters");
   const view = page.getByRole("main", { name: "Characters" });
-  await expect(view).toContainText("Sam Raimi's Spider-Man");
-  // Picking an Earth in the list brings it to the middle, clear of the lists.
+  // Picking an Earth in the row brings it to the middle.
   await page
-    .getByRole("region", { name: "Every Earth, most people first" })
+    .getByRole("navigation", { name: "Every Earth, most people first" })
     .getByRole("button", { name: /Earth-96283/ })
     .click();
-  // Each Earth's Peter Parker is a character of their own.
-  const raimi = view.getByRole("button", { name: "Peter Parker / Spider-Man, Earth-96283" });
-  await raimi.click();
+  // Its people are listed in its card; each Earth's Peter Parker is a
+  // character of their own, picked there and lit on the map.
+  await page
+    .getByRole("list", { name: "Earth-96283" })
+    .getByRole("button", { name: /^Peter Parker \/ Spider-Man/ })
+    .click();
   await expect(page.locator("[data-slot=detail-title]")).toHaveText("Peter Parker / Spider-Man");
+  const raimi = view.getByRole("button", { name: "Peter Parker / Spider-Man, Earth-96283" });
   await expect(raimi).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(/\/characters(\?|$)/);
 });
 
-test("on a computer the characters view lists every Earth beside it", async ({ page }) => {
+test("on a computer the characters view runs every Earth along the top", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("./?view=characters");
-  const earths = page.getByRole("region", { name: "Every Earth, most people first" });
+  const earths = page.getByRole("navigation", { name: "Every Earth, most people first" });
   const fox = earths.getByRole("button", { name: /Earth-10005/ });
   await fox.click();
   await expect(fox).toHaveAttribute("aria-pressed", "true");
   // Picking an Earth focuses it and lists its people in the card, its lead
-  // first; one of them opens their card, and ‹ leads back to the Earth.
+  // first, the card named by the Earth with what it is under it; one of
+  // them opens their card, and ‹ leads back to the Earth.
   await expect(page).toHaveURL(/list=earth%3A10005/);
   const title = page.locator("[data-slot=detail-title]");
-  await expect(title).toHaveText("Fox's X-Men universe");
-  await page
-    .getByRole("list", { name: "Fox's X-Men universe" })
-    .getByRole("button")
-    .first()
-    .click();
+  await expect(title).toHaveText("Earth-10005");
+  await expect(
+    page.locator("[data-slot=detail-card]").getByText(/Fox's X-Men universe/),
+  ).toBeVisible();
+  await page.getByRole("list", { name: "Earth-10005" }).getByRole("button").first().click();
   await expect(title).toHaveText(/Wolverine/);
-  await page.getByRole("button", { name: "Back to Fox's X-Men universe" }).click();
-  await expect(title).toHaveText("Fox's X-Men universe");
+  await page.getByRole("button", { name: "Back to Earth-10005" }).click();
+  await expect(title).toHaveText("Earth-10005");
   // Picking it again lets go of it.
   await fox.click();
   await expect(title).toHaveCount(0);
-  await fox.click();
-  // A face in an Earth's row opens that card.
-  await earths
-    .getByRole("list", { name: "The people of Earth-10005" })
-    .getByRole("button")
-    .first()
-    .click();
-  await expect(page.locator("[data-slot=detail-title]")).toBeVisible();
 });
 
 test("the characters view opens on the MCU's Earth, zooms, and fits the whole", async ({

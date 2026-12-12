@@ -106,7 +106,7 @@ export function DetailPanel({
   const earth = view?.kind === "earth" ? view.id : undefined;
   const labelOf = (card: CardView) => {
     if (card.kind === "work") return titleOf(WORK_BY_ID.get(card.id)!);
-    if (card.kind === "earth") return t.earthHome[card.id] ?? earthLabel(card.id);
+    if (card.kind === "earth") return earthLabel(card.id);
     if (card.kind === "character") {
       const { name, nameJa } = CHARACTER_BY_ID.get(card.id)!;
       return ja ? nameJa : name;
@@ -664,10 +664,10 @@ function EarthHeader({ earth, count }: { earth: EarthId; count: number }) {
           data-slot="detail-title"
           className="block text-base/snug font-semibold tracking-tight text-balance sm:text-xl/snug"
         >
-          {about ?? earthLabel(earth)}
+          {earthLabel(earth)}
         </m.span>
         <m.span variants={ITEM} className="text-xs text-muted-foreground tabular-nums">
-          {about && `${earthLabel(earth)} · `}
+          {about && `${about} · `}
           {t.peopleCount(count)}
         </m.span>
       </span>
