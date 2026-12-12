@@ -889,11 +889,18 @@ function CharacterHeader({ character, count }: { character: Character; count: nu
           <m.span
             key={crossing.to}
             variants={ITEM}
-            className="flex items-center gap-2 text-xs text-marquee"
+            className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground"
           >
+            {/* Where they went and in what, in a line: the Earth's tag, then
+                the work's title (the sentence, for screen readers). */}
             <MoveRight className="size-4 shrink-0" aria-hidden />
             <EarthTag earth={crossing.to} small />
-            {t.crossedTo(earthLabel(crossing.to), titleOf(WORK_BY_ID.get(crossing.work)!))}
+            <span aria-hidden className="truncate">
+              {titleOf(WORK_BY_ID.get(crossing.work)!)}
+            </span>
+            <span className="sr-only">
+              {t.crossedTo(earthLabel(crossing.to), titleOf(WORK_BY_ID.get(crossing.work)!))}
+            </span>
           </m.span>
         ))}
       </span>
