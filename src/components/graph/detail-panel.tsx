@@ -223,7 +223,7 @@ export function DetailPanel({
             }
             transition={FLOAT}
             data-compact={compact || undefined}
-            className="group/card pointer-events-auto relative flex max-h-[85dvh] w-full max-w-xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-6 data-compact:pt-[calc(env(safe-area-inset-top)+0.5rem)] data-compact:pb-5 sm:max-h-[calc(100dvh-10rem)] sm:py-3 sm:data-compact:py-2 lg:max-h-[calc(100dvh-3rem)] lg:px-5 lg:py-4 xl:max-h-[calc(100dvh-var(--top)-3.5rem)]"
+            className="group/card pointer-events-auto relative flex max-h-[85dvh] w-full max-w-xl flex-col px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-3 data-compact:pt-[calc(env(safe-area-inset-top)+0.5rem)] data-compact:pb-2 sm:max-h-[calc(100dvh-10rem)] sm:py-3 sm:data-compact:py-2 lg:max-h-[calc(100dvh-3rem)] lg:p-4 lg:data-compact:py-2 xl:max-h-[calc(100dvh-var(--top)-3.5rem)]"
           >
             <m.div
               aria-hidden
@@ -258,7 +258,7 @@ export function DetailPanel({
               // Everything in the card, scrolling as one only when even a
               // shortened list can't fit (a short screen); otherwise just
               // the list scrolls.
-              <div className="relative -mx-4 -my-3 flex min-h-0 flex-col overflow-y-auto overscroll-contain px-4 py-3 lg:-mx-5 lg:-my-4 lg:px-5 lg:py-4">
+              <div className="relative -m-3 flex min-h-0 flex-col overflow-y-auto overscroll-contain p-3 lg:-m-4 lg:p-4">
                 {/* The buttons sit in the card's corner. */}
                 <div className="relative flex shrink-0 items-start gap-3">
                   <div className="min-w-0 flex-1">
