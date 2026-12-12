@@ -71,8 +71,8 @@ export function WorkRow({
                 ? "h-8 w-14"
                 : "h-12 w-8"
               : art === "logo"
-                ? "h-12 w-20"
-                : "h-18 w-12",
+                ? "h-10 w-16"
+                : "h-15 w-10",
           )}
         >
           {art === "logo" ? (
@@ -95,7 +95,7 @@ export function WorkRow({
               phones just the kind, the year and the running time, dotted
               apart; the franchise's name stays for screen readers, and the
               rest waits for wider screens. */}
-          <span className="mt-1 flex items-center gap-x-2 overflow-hidden text-xs whitespace-nowrap text-muted-foreground">
+          <span className="mt-1 flex items-center gap-x-1 overflow-hidden text-xs whitespace-nowrap text-muted-foreground">
             {note && (
               <span className="rounded-full border border-tint/15 px-2 text-xs/4">{note}</span>
             )}
@@ -161,7 +161,7 @@ export function WorkTile({
         disabled={check?.disabled}
         title={titleOf(work)}
         className={cn(
-          "group flex w-full flex-col gap-2 rounded-item p-1 text-left transition-[opacity,background-color] duration-200 hover:bg-tint/8 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none",
+          "group flex w-full flex-col gap-1 rounded-item p-1 text-left transition-[opacity,background-color] duration-200 hover:bg-tint/8 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none",
           selected && "bg-marquee/10 ring-1 ring-marquee/50",
           check?.changed && "outline-2 outline-offset-2 outline-marquee/70 outline-dashed",
           (dimmed || check?.disabled) && "opacity-35",

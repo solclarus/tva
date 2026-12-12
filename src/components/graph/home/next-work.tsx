@@ -65,7 +65,7 @@ export function NextWork({ work, onOpen }: { work: WorkNode; onOpen: (id: string
           >
             {titleOf(work)}
           </button>
-          <span className="mt-1 flex items-center gap-x-2 overflow-hidden text-xs whitespace-nowrap text-muted-foreground">
+          <span className="mt-1 flex items-center gap-x-1 overflow-hidden text-xs whitespace-nowrap text-muted-foreground">
             <FranchiseTag franchise={work.franchise} small />
             {work.phase !== undefined && <span>{t.phase(work.phase)}</span>}
             <span className="tabular-nums">· {work.releaseDate.slice(0, 4)}</span>

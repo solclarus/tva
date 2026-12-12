@@ -613,7 +613,7 @@ function WorkBrief({
         </m.span>
         <m.span
           variants={ITEM}
-          className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground"
+          className="mt-1 flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground"
         >
           <FranchiseTag franchise={work.franchise} small />
           {work.phase !== undefined && <span>{t.phase(work.phase)}</span>}
@@ -862,7 +862,7 @@ function CastList({
                   <span className="line-clamp-1 text-xs/snug font-medium [word-break:auto-phrase]">
                     {locale === "ja" ? character.nameJa : character.name}
                   </span>
-                  <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+                  <span className="mt-0.5 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-xs text-muted-foreground">
                     {appearance === "cameo" && (
                       <span className="rounded-full border border-tint/15 px-2 text-xs/4">
                         {t.cameo}

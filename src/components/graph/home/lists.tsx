@@ -40,7 +40,7 @@ export function HomeTile({
         // Named by what it shows: its title, year and any release.
         title={titleOf(work)}
         className={cn(
-          "flex w-full flex-col gap-2 rounded-item p-1 text-left transition-[opacity,background-color] duration-200 hover:bg-tint/8",
+          "flex w-full flex-col gap-1 rounded-item p-1 text-left transition-[opacity,background-color] duration-200 hover:bg-tint/8",
           selected && "bg-marquee/10 ring-1 ring-marquee/50",
           dimmed && "opacity-50",
           FOCUS,
