@@ -349,7 +349,7 @@ export function DetailPanel({
                               route
                                 ? routeOwn.length < routeAll.length && (
                                     <ScopeSwitch
-                                      label={t.routeWithAll}
+                                      label={t.allBefore}
                                       on={routeScope === "all"}
                                       onChange={(on) => setRouteScope(on ? "all" : "direct")}
                                     />
@@ -358,9 +358,9 @@ export function DetailPanel({
                                   view.panel === "before" &&
                                   directCount < allSteps.length && (
                                     <ScopeSwitch
-                                      label={t.watchFirstDirect}
-                                      on={scope === "direct"}
-                                      onChange={(on) => setScope(on ? "direct" : "all")}
+                                      label={t.allBefore}
+                                      on={scope === "all"}
+                                      onChange={(on) => setScope(on ? "all" : "direct")}
                                     />
                                   )
                             }
@@ -756,9 +756,10 @@ function EpisodeList({ episodes, label }: { episodes: Episode[]; label: string }
   );
 }
 
-// How much a list shows, as a small switch in its heading's row: on, the
-// list narrows to the nearest works (a work's) or widens to all before
-// them (a route's). A switch, not tabs, so it isn't taken for the card's.
+// How much a list shows, as a small switch in its heading's row, the same
+// on a work's card and a route's: on, everything before, however far back;
+// off, only the nearest (what a work builds on directly, a route's own
+// works). A switch, not tabs, so it isn't taken for the card's.
 function ScopeSwitch({
   label,
   on,
