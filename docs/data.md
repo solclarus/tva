@@ -4,7 +4,7 @@ Everything lives in `src/data/works.ts`: works, dependencies, Earths, release da
 
 - **What goes on the map** answers what to watch before what, not everything Marvel made:
   1. MCU canon (Marvel Studios and Marvel Television) always, even a work that stands alone.
-  2. Anything else only when a line reaches the MCU: a sequel, prequel, crossover or reference (Deadpool & Wolverine's Blade films and Elektra, No Way Home's earlier Spider-Men). Two steps away doesn't count. `pnpm test` checks this.
+  2. Anything else when its Earth is tied to the MCU: once a line reaches the MCU from any work set there (a sequel, prequel, crossover or reference: Deadpool & Wolverine's Blade films and Elektra, No Way Home's earlier Spider-Men), every work on that Earth is on, with or without a line of its own (Madame Web and Kraven the Hunter, on Venom's Earth-688). A line is drawn only for a tie the works themselves make. `pnpm test` checks this.
   3. A series that's on keeps its main line (the Fox X-Men films), not spin-offs in another medium.
   4. Announced works once they have an official title and at least a year.
   5. No shorts or extras (web series), unless a work on the map builds on one.
@@ -31,7 +31,7 @@ What a work builds on is only certain once it's out, so a release is worth a pas
 3. **Story placement.** `setYear` and `chronologyOrder` for the chronology, `recommendedOrder` for the map, `earths` for any Earth it visits.
 4. **TMDB.** `pnpm check:tmdb` for the final date and poster, then `pnpm fetch:runtimes` once TMDB has its running time, and `pnpm fetch:characters` once it has the cast.
 5. **Routes.** A route whose goal it is (`doomsday-direct`) picks up new ties on its own; a listed route may want it added or a goal moved on to the next work.
-6. `pnpm test`: every work outside the MCU must still tie into it.
+6. `pnpm test`: every work outside the MCU must still tie into it, itself or through its Earth.
 
 ## Scripts
 

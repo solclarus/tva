@@ -46,9 +46,10 @@ describe("works data", () => {
     expect(outside.map((w) => w.id)).toEqual([]);
   });
 
-  it("ties every work outside the MCU to it", () => {
+  it("ties every work outside the MCU to it, itself or through its Earth", () => {
     // MCU canon (Marvel Studios and Marvel Television) is on the map as is;
-    // anything else must reach it through lines, references included.
+    // anything else must reach it through lines, references included, or
+    // share its home Earth with a work that does (Madame Web, on Venom's).
     const canon = (w: (typeof WORKS)[number]) =>
       w.franchise === "mcu" || w.franchise === "marvel-tv";
     const neighbors = new Map(WORKS.map((w) => [w.id, [] as string[]]));
@@ -65,7 +66,8 @@ describe("works data", () => {
         queue.push(next);
       }
     }
-    expect(WORKS.filter((w) => !reached.has(w.id)).map((w) => w.id)).toEqual([]);
+    const tied = new Set(WORKS.filter((w) => reached.has(w.id)).map((w) => earthsOf(w)[0]));
+    expect(WORKS.filter((w) => !tied.has(earthsOf(w)[0])).map((w) => w.id)).toEqual([]);
   });
 
   it("has unique ids", () => {

@@ -40,9 +40,9 @@ export type EarthId =
   | "86445"
   | "89521"
   | "multiverse"
-  // The Spider-Verse's spider-people's homes. No work is set on them; they
-  // live in the characters view. 928 and 50101 are named on screen; the
-  // rest follow the Marvel Database.
+  // The Spider-Verse's spider-people's homes, listed on the films each of
+  // them is in. 928 and 50101 are named on screen; the rest follow the
+  // Marvel Database.
   | "616B"
   | "8311"
   | "14512"
@@ -1521,7 +1521,6 @@ export const WORKS: WorkNode[] = [
     title: "Madame Web",
     titleJa: "マダム・ウェブ",
     franchise: "ssu",
-    dependsOn: [{ id: "venom", kind: "reference" }],
     chronologyOrder: 70,
     recommendedOrder: null,
     tmdb: { type: "movie", id: 634492 },
@@ -1573,7 +1572,6 @@ export const WORKS: WorkNode[] = [
     title: "Kraven the Hunter",
     titleJa: "クレイヴン・ザ・ハンター",
     franchise: "ssu",
-    dependsOn: [{ id: "venom", kind: "reference" }],
     chronologyOrder: 74,
     recommendedOrder: null,
     tmdb: { type: "movie", id: 539972 },
@@ -2140,7 +2138,7 @@ export const WORKS: WorkNode[] = [
     titleJa: "スパイダーマン：スパイダーバース",
     franchise: "spider-verse",
     animated: true,
-    earths: ["1610", "65"],
+    earths: ["1610", "65", "616B", "8311", "14512", "90214"],
     chronologyOrder: 87,
     recommendedOrder: null,
     tmdb: { type: "movie", id: 324857 },
@@ -2153,7 +2151,7 @@ export const WORKS: WorkNode[] = [
     titleJa: "スパイダーマン：アクロス・ザ・スパイダーバース",
     franchise: "spider-verse",
     animated: true,
-    earths: ["1610", "65", "42", "688"],
+    earths: ["1610", "65", "42", "928", "50101", "138", "616B", "14512", "688"],
     dependsOn: [
       { id: "spider-man-into-the-spider-verse", kind: "prerequisite" },
       { id: "venom", kind: "reference" },
@@ -2171,7 +2169,7 @@ export const WORKS: WorkNode[] = [
     titleJa: "スパイダーマン：ビヨンド・ザ・スパイダーバース",
     franchise: "spider-verse",
     animated: true,
-    earths: ["1610", "42"],
+    earths: ["1610", "42", "928", "50101", "138", "616B", "8311", "14512", "90214"],
     dependsOn: [{ id: "spider-man-across-the-spider-verse", kind: "prerequisite" }],
     chronologyOrder: 89,
     recommendedOrder: null,
