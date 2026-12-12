@@ -137,22 +137,10 @@ export function computeSagaBands(
 
 // Behind a timeline: its lanes, framed as the connections map frames its
 // franchises and Earths, a line at each year's start (stronger at a
-// decade), and, in release order, where today falls.
-export function computeTimelineBackdrop(layout: GraphLayout, today = new Date()) {
+// decade).
+export function computeTimelineBackdrop(layout: GraphLayout) {
   const grid = layout.timeline;
   if (!grid) return null;
-  let todayMark: { x: number } | null = null;
-  const year = grid.dated ? grid.years.find((y) => y.year === today.getFullYear()) : undefined;
-  if (year) {
-    const start = Date.UTC(year.year, 0, 1);
-    const end = Date.UTC(year.year + 1, 0, 1);
-    const fraction =
-      (Date.UTC(year.year, today.getMonth(), today.getDate()) - start) / (end - start);
-    // Within the year as its works are placed: between its first and last
-    // node centers.
-    const half = (layout.metrics.node.width / 2 / canvasSize(layout).width) * 100;
-    todayMark = { x: year.x + half + fraction * (year.width - 2 * half) };
-  }
   const groupOf = (key: string) => GROUPS[grid.by].find((g) => g.key === key);
   return {
     lanes: grid.lanes.map((lane) => ({
@@ -161,6 +149,5 @@ export function computeTimelineBackdrop(layout: GraphLayout, today = new Date())
       colorClass: groupOf(lane.key)?.colorClass ?? "",
     })),
     years: grid.years.map((y) => ({ ...y, decade: y.year % 10 === 0 })),
-    today: todayMark,
   };
 }

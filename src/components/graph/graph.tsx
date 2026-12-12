@@ -239,7 +239,11 @@ export function Graph() {
     if (!wrapper) return;
     const scale = Math.min(0.8, Math.max(0.4, (wrapper.clientWidth - 160) / canvas.width));
     const x = Math.max(72, (wrapper.clientWidth - canvas.width * scale) / 2);
-    ref.setTransform(x, 40, scale, animationTime);
+    // The first lane just under the years' labels (under the bar along the
+    // top, where there is one), so its name sits clear of them.
+    const top = (parseFloat(getComputedStyle(wrapper).getPropertyValue("--top")) || 0) * 16;
+    const header = layout.metrics.timeline.header * scale;
+    ref.setTransform(x, top + 56 - header, scale, animationTime);
   };
   // Switching into a timeline starts it over the same way; a selection is
   // fitted instead.
@@ -402,7 +406,8 @@ export function Graph() {
         <div>
           <TransformComponent
             // `!`: the library's fit-content wrapper sizing breaks its viewport math.
-            wrapperClass="!block !h-screen !w-full hud-ground"
+            // A timeline's own lines are its grid: the ground's is left off.
+            wrapperClass={`!block !h-screen !w-full ${layout.timeline ? "bg-canvas" : "hud-ground"}`}
             contentClass="!items-start"
           >
             <div

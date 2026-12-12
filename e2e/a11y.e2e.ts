@@ -19,22 +19,27 @@ test("a poster reached by Tab is brought into view and selectable with Enter", a
   await expect(page).toHaveURL(new RegExp(`work=${id}`));
 });
 
-test("reduced motion dims the other posters without animating their scale", async ({ page }) => {
+test("reduced motion dims the other posters, keeping their size", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("./?view=map");
   const ironMan = page.locator('button[aria-label="Iron Man"]');
   await expect(ironMan).toBeVisible();
-  // Record an unrelated poster's scale every frame from the click on: with
-  // motion it eases through in-between values, without it jumps from 1 to 0.85.
-  const scales = page.evaluate(
+  // Record an unrelated poster's scale and opacity every frame from the
+  // click on: it dims (a fade, not a movement) and keeps its size, so
+  // nothing moves at all.
+  const frames = page.evaluate(
     () =>
-      new Promise<number[]>((resolve) => {
+      new Promise<Array<{ scale: number; opacity: number }>>((resolve) => {
         const el = document.getElementById("guardians-of-the-galaxy")!;
-        const seen: number[] = [];
+        const seen: Array<{ scale: number; opacity: number }> = [];
         const start = performance.now();
         const sample = () => {
-          const matrix = new DOMMatrixReadOnly(getComputedStyle(el).transform);
-          seen.push(Math.round(matrix.a * 1000) / 1000);
+          const style = getComputedStyle(el);
+          const matrix = new DOMMatrixReadOnly(style.transform);
+          seen.push({
+            scale: Math.round(matrix.a * 1000) / 1000,
+            opacity: Math.round(Number(style.opacity) * 100) / 100,
+          });
           if (performance.now() - start < 700) requestAnimationFrame(sample);
           else resolve(seen);
         };
@@ -43,7 +48,7 @@ test("reduced motion dims the other posters without animating their scale", asyn
   );
   // A DOM click, not a mouse one, so no hover scale joins in.
   await ironMan.evaluate((el) => (el as HTMLElement).click());
-  const seen = await scales;
-  expect(seen.at(-1)).toBe(0.85);
-  expect(seen.filter((scale) => scale > 0.851 && scale < 0.999)).toEqual([]);
+  const seen = await frames;
+  expect(seen.every((f) => f.scale === 1)).toBe(true);
+  expect(seen.at(-1)!.opacity).toBe(0.15);
 });

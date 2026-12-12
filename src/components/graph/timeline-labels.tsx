@@ -6,8 +6,9 @@ import type { TimelineGrid } from "@/lib/graph/layout";
 
 import { EarthTag, FranchiseTag } from "./medium-badge";
 
-const LABEL_CLASS =
-  "absolute rounded-full hud-glass px-2 py-0.5 font-mono text-xs font-medium text-card-foreground tabular-nums whitespace-nowrap";
+// The years are a ruler, not tags: bare figures along a strip across the
+// top, each at its line, so they read apart from the lanes' tags.
+const RULER_TOP = "calc(var(--top, 0rem) + 8px)";
 
 // A timeline's years (along the top) and lanes (down the left, each its
 // franchise's or Earth's tag), kept on screen while the map pans, at a size
@@ -48,6 +49,10 @@ export function TimelineLabels({
       className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
       style={{ "--tx": "0px", "--ty": "0px", "--s": "1" } as React.CSSProperties}
     >
+      <div
+        className="absolute inset-x-0 h-8 border-b border-tint/10 bg-background/75 backdrop-blur-sm"
+        style={{ top: RULER_TOP }}
+      />
       {grid.years.map((year, i) => {
         // Named at its start, just right of its line, where its label fits
         // on screen: in its own year, clear of the year before's. A decade
@@ -58,11 +63,10 @@ export function TimelineLabels({
         return (
           <span
             key={year.year}
-            className={`${LABEL_CLASS} -translate-y-1/2`}
+            className={`absolute flex h-8 items-end border-l pb-1.5 pl-1 font-mono text-xs/none whitespace-nowrap tabular-nums ${year.year % 10 === 0 ? "border-tint/40 text-foreground" : "border-tint/16 text-muted-foreground"}`}
             style={{
-              left: `calc(${screenX(x(year.x))} + 4px)`,
-              // Just above the map while there's room, else along the top.
-              top: `max(calc(var(--top, 0rem) + 20px), ${screenY(0)} + 20px)`,
+              left: screenX(x(year.x)),
+              top: RULER_TOP,
               // Too narrow to name every year: the decades alone.
               opacity:
                 year.year % 10 === 0
@@ -82,9 +86,11 @@ export function TimelineLabels({
           className="absolute -translate-y-1/2"
           style={{
             // On its lane's top edge, as the connections map names its frames,
-            // staying at the left edge as the map pans.
+            // staying at the left edge as the map pans; never up among the
+            // years' labels: a lane whose top has gone above them keeps its
+            // name just under them, until its own foot comes up too.
             left: `max(24px, ${screenX(0)} + 24px)`,
-            top: screenY(y(lane.top)),
+            top: `min(${screenY(y(lane.bottom))} - 24px, max(calc(var(--top, 0rem) + 52px), ${screenY(y(lane.top))}))`,
           }}
         >
           {grid.by === "franchise" ? (

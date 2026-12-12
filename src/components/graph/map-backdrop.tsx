@@ -27,9 +27,9 @@ const box = (b: { top?: number; height?: number; left: number; width: number }) 
 });
 
 // Everything drawn behind the edges and posters: franchise/Earth cards, MCU
-// saga frames and phase bands, and (in timeline modes) the decade bands,
-// year rows, month columns and today's mark. The timelines' year and month
-// labels float over the map instead (see TimelineLabels).
+// saga frames and phase bands, and (on the timelines) each year's line and
+// the lanes' frames. The timelines' years and lane names float over the map
+// instead (see TimelineLabels).
 export function MapBackdrop({
   groupBy,
   groupCards,
@@ -108,17 +108,6 @@ export function MapBackdrop({
           />
         </div>
       ))}
-      {timeline?.today && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 rounded-full bg-marquee"
-          style={{ left: `${timeline.today.x}%` }}
-        >
-          <span className="absolute top-2 left-2 rounded-full bg-marquee px-2 font-mono text-xs font-medium text-background">
-            {t.today}
-          </span>
-        </div>
-      )}
     </>
   );
 }

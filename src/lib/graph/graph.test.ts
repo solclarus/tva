@@ -11,7 +11,6 @@ import {
   computeLayout,
   computePhaseBands,
   computeSagaBands,
-  computeTimelineBackdrop,
   timelineYear,
   type ViewMode,
 } from "./layout";
@@ -688,14 +687,6 @@ describe("release timeline", () => {
     );
     expect(touching).toEqual([]);
   });
-
-  it("marks today within today's year, and nowhere outside the calendar", () => {
-    const year = grid.years[Math.floor(grid.years.length / 2)];
-    const today = computeTimelineBackdrop(layout, new Date(year.year, 6, 1))!.today!;
-    expect(today.x).toBeGreaterThan(year.x);
-    expect(today.x).toBeLessThan(year.x + year.width);
-    expect(computeTimelineBackdrop(layout, new Date(1900, 0, 1))!.today).toBeNull();
-  });
 });
 
 describe("chronology timeline", () => {
@@ -720,10 +711,6 @@ describe("chronology timeline", () => {
         .map((b) => `${a.id} → ${b.id}`),
     );
     expect(outOfOrder).toEqual([]);
-  });
-
-  it("has no today mark", () => {
-    expect(computeTimelineBackdrop(layout)!.today).toBeNull();
   });
 });
 
