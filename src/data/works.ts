@@ -40,9 +40,9 @@ export type EarthId =
   | "86445"
   | "89521"
   | "multiverse"
-  // The Spider-Verse's spider-people's homes. No work is set on them; they
-  // live in the characters view. 928 and 50101 are named on screen; the
-  // rest follow the Marvel Database.
+  // The Spider-Verse's spider-people's homes, listed on the films each of
+  // them is in. 928 and 50101 are named on screen; the rest follow the
+  // Marvel Database.
   | "616B"
   | "8311"
   | "14512"
@@ -582,7 +582,7 @@ export const WORKS: WorkNode[] = [
     phase: 3,
     thread: "black-panther",
     dependsOn: [{ id: "captain-america-civil-war", kind: "prerequisite" }],
-    chronologyOrder: 20,
+    chronologyOrder: 15.5,
     setYear: 2016,
     recommendedOrder: 18,
     tmdb: { type: "movie", id: 284054 },
@@ -711,6 +711,7 @@ export const WORKS: WorkNode[] = [
     dependsOn: [
       { id: "avengers-endgame", kind: "reference" },
       { id: "iron-man-3", kind: "reference" },
+      { id: "one-shot-all-hail-the-king", kind: "reference" },
       { id: "incredible-hulk", kind: "reference" },
     ],
     chronologyOrder: 26,
@@ -1165,7 +1166,10 @@ export const WORKS: WorkNode[] = [
     titleJa: "アガサ・オール・アロング",
     franchise: "mcu",
     phase: 5,
-    dependsOn: [{ id: "wandavision", kind: "prerequisite" }],
+    dependsOn: [
+      { id: "wandavision", kind: "prerequisite" },
+      { id: "doctor-strange-multiverse-of-madness", kind: "reference" },
+    ],
     chronologyOrder: 50,
     setYear: 2025,
     recommendedOrder: 53,
@@ -1182,6 +1186,7 @@ export const WORKS: WorkNode[] = [
     dependsOn: [
       { id: "echo", kind: "prerequisite" },
       { id: "daredevil-s3", kind: "prerequisite" },
+      { id: "the-punisher-s2", kind: "reference" },
     ],
     chronologyOrder: 51,
     setYear: 2025,
@@ -1215,7 +1220,8 @@ export const WORKS: WorkNode[] = [
     // No `thread`: tagging it "guardians" would claim that lane against the
     // Holiday Special on the same row.
     dependsOn: [{ id: "guardians-of-the-galaxy-vol-2", kind: "prerequisite" }],
-    chronologyOrder: 33.5,
+    chronologyOrder: 11.3,
+    setYear: 2014,
     recommendedOrder: 32.5,
     tmdb: { type: "tv", id: 232125, season: 1 },
     releaseDate: "2022-08-10",
@@ -1228,7 +1234,7 @@ export const WORKS: WorkNode[] = [
     franchise: "mcu",
     phase: 4,
     chronologyOrder: 37.1,
-    setYear: 2022,
+    setYear: 2025,
     recommendedOrder: 41.5,
     tmdb: { type: "movie", id: 894205 },
     releaseDate: "2022-09-25",
@@ -1246,10 +1252,10 @@ export const WORKS: WorkNode[] = [
       { id: "thor-love-and-thunder", kind: "reference" },
     ],
     chronologyOrder: 37.6,
-    setYear: 2022,
+    setYear: 2025,
     recommendedOrder: 42.5,
     tmdb: { type: "movie", id: 774752 },
-    releaseDate: "2022-11-24",
+    releaseDate: "2022-11-18",
     poster: "/8dqXyslZ2hv49Oiob9UjlGSHSTR.jpg",
   },
   {
@@ -1260,7 +1266,8 @@ export const WORKS: WorkNode[] = [
     animated: true,
     phase: 5,
     dependsOn: [{ id: "i-am-groot-s1", kind: "prerequisite" }],
-    chronologyOrder: 37.7,
+    chronologyOrder: 11.6,
+    setYear: 2014,
     recommendedOrder: 42.7,
     tmdb: { type: "tv", id: 232125, season: 2 },
     releaseDate: "2023-09-06",
@@ -1298,7 +1305,7 @@ export const WORKS: WorkNode[] = [
     title: "The New Mutants",
     titleJa: "ニュー・ミュータント",
     franchise: "x-men",
-    dependsOn: [{ id: "x-men-apocalypse", kind: "prerequisite" }],
+    dependsOn: [{ id: "x-men-apocalypse", kind: "reference" }],
     chronologyOrder: 54,
     recommendedOrder: null,
     tmdb: { type: "movie", id: 340102 },
@@ -1338,6 +1345,7 @@ export const WORKS: WorkNode[] = [
     dependsOn: [
       { id: "x-men-first-class", kind: "prerequisite" },
       { id: "x-men-last-stand", kind: "prerequisite" },
+      { id: "the-wolverine", kind: "prerequisite" },
     ],
     chronologyOrder: 57,
     setYear: 1973,
@@ -1389,7 +1397,10 @@ export const WORKS: WorkNode[] = [
     title: "The Wolverine",
     titleJa: "ウルヴァリン：SAMURAI",
     franchise: "x-men",
-    dependsOn: [{ id: "x-men-origins-wolverine", kind: "prerequisite" }],
+    dependsOn: [
+      { id: "x-men-last-stand", kind: "prerequisite" },
+      { id: "x-men-origins-wolverine", kind: "reference" },
+    ],
     chronologyOrder: 61,
     setYear: 2013,
     recommendedOrder: null,
@@ -1510,7 +1521,6 @@ export const WORKS: WorkNode[] = [
     title: "Madame Web",
     titleJa: "マダム・ウェブ",
     franchise: "ssu",
-    dependsOn: [{ id: "venom", kind: "reference" }],
     chronologyOrder: 70,
     recommendedOrder: null,
     tmdb: { type: "movie", id: 634492 },
@@ -1534,7 +1544,10 @@ export const WORKS: WorkNode[] = [
     titleJa: "モービウス",
     franchise: "ssu",
     earths: ["688", "616"],
-    dependsOn: [{ id: "venom", kind: "reference" }],
+    dependsOn: [
+      { id: "venom", kind: "reference" },
+      { id: "spider-man-no-way-home", kind: "reference" },
+    ],
     chronologyOrder: 72,
     recommendedOrder: null,
     tmdb: { type: "movie", id: 526896 },
@@ -1559,7 +1572,6 @@ export const WORKS: WorkNode[] = [
     title: "Kraven the Hunter",
     titleJa: "クレイヴン・ザ・ハンター",
     franchise: "ssu",
-    dependsOn: [{ id: "venom", kind: "reference" }],
     chronologyOrder: 74,
     recommendedOrder: null,
     tmdb: { type: "movie", id: 539972 },
@@ -1572,7 +1584,10 @@ export const WORKS: WorkNode[] = [
     titleJa: "ヴェノム：ザ・ラストダンス",
     franchise: "ssu",
     earths: ["688", "616"],
-    dependsOn: [{ id: "venom-let-there-be-carnage", kind: "prerequisite" }],
+    dependsOn: [
+      { id: "venom-let-there-be-carnage", kind: "prerequisite" },
+      { id: "spider-man-no-way-home", kind: "reference" },
+    ],
     chronologyOrder: 75,
     recommendedOrder: null,
     tmdb: { type: "movie", id: 912649 },
@@ -1638,7 +1653,7 @@ export const WORKS: WorkNode[] = [
     chronologyOrder: 78,
     recommendedOrder: 59,
     tmdb: { type: "movie", id: 1003596 },
-    releaseDate: "2026-12-16",
+    releaseDate: "2026-12-15",
     poster: "/jzPwsojjFStf5lR5Nm07w2hH56G.jpg",
   },
   {
@@ -1665,7 +1680,7 @@ export const WORKS: WorkNode[] = [
     phase: 7,
     // Marvel's first X-Men film, coming out of Secret Wars.
     dependsOn: [{ id: "avengers-secret-wars", kind: "prerequisite" }],
-    chronologyOrder: 80,
+    chronologyOrder: 79.2,
     recommendedOrder: 61,
     tmdb: { type: "movie", id: 1293690 },
     releaseDate: "2028-05-04",
@@ -1677,7 +1692,7 @@ export const WORKS: WorkNode[] = [
     titleJa: "ゴーストライダー（2028）",
     franchise: "mcu",
     phase: 7,
-    chronologyOrder: 81,
+    chronologyOrder: 79.4,
     recommendedOrder: 62,
     tmdb: { type: "movie", id: 1738010 },
     releaseDate: "2028-07-27",
@@ -1691,7 +1706,7 @@ export const WORKS: WorkNode[] = [
     phase: 7,
     thread: "black-panther",
     dependsOn: [{ id: "black-panther-wakanda-forever", kind: "prerequisite" }],
-    chronologyOrder: 82,
+    chronologyOrder: 79.6,
     recommendedOrder: 63,
     tmdb: { type: "movie", id: 1386618 },
     releaseDate: "2028-12-13",
@@ -2123,7 +2138,7 @@ export const WORKS: WorkNode[] = [
     titleJa: "スパイダーマン：スパイダーバース",
     franchise: "spider-verse",
     animated: true,
-    earths: ["1610", "65"],
+    earths: ["1610", "65", "616B", "8311", "14512", "90214"],
     chronologyOrder: 87,
     recommendedOrder: null,
     tmdb: { type: "movie", id: 324857 },
@@ -2136,7 +2151,7 @@ export const WORKS: WorkNode[] = [
     titleJa: "スパイダーマン：アクロス・ザ・スパイダーバース",
     franchise: "spider-verse",
     animated: true,
-    earths: ["1610", "65", "42", "688"],
+    earths: ["1610", "65", "42", "928", "50101", "138", "616B", "14512", "688"],
     dependsOn: [
       { id: "spider-man-into-the-spider-verse", kind: "prerequisite" },
       { id: "venom", kind: "reference" },
@@ -2154,7 +2169,7 @@ export const WORKS: WorkNode[] = [
     titleJa: "スパイダーマン：ビヨンド・ザ・スパイダーバース",
     franchise: "spider-verse",
     animated: true,
-    earths: ["1610", "42"],
+    earths: ["1610", "42", "928", "50101", "138", "616B", "8311", "14512", "90214"],
     dependsOn: [{ id: "spider-man-across-the-spider-verse", kind: "prerequisite" }],
     chronologyOrder: 89,
     recommendedOrder: null,
@@ -2163,7 +2178,6 @@ export const WORKS: WorkNode[] = [
     poster: "/9KAe39xqyZnv9J4W3DRGdQqX82h.jpg",
   },
   // --- Continuing animated seasons ---
-  // Only "January 2027" is announced and TMDB has no season yet: no poster.
   {
     id: "your-friendly-neighborhood-spider-man-s2",
     title: "Your Friendly Neighborhood Spider-Man — Season 2",
@@ -2176,7 +2190,7 @@ export const WORKS: WorkNode[] = [
     chronologyOrder: 51.75,
     recommendedOrder: 58.7,
     tmdb: { type: "tv", id: 138503, season: 2 },
-    releaseDate: "2027-01-13",
+    releaseDate: "2027-01-11",
     poster: "/rAgl03cfcLgPSzeozownXAdhDkw.jpg",
   },
   // --- Marvel Television (ABC, Hulu, Freeform) ---
@@ -2422,7 +2436,10 @@ export const WORKS: WorkNode[] = [
     title: "Marvel One-Shot: A Funny Thing Happened on the Way to Thor's Hammer",
     titleJa: "マーベル・ワンショット：ハンマー墜落現場へ向かう途中での出来事",
     franchise: "mcu",
-    dependsOn: [{ id: "iron-man-2", kind: "reference" }],
+    dependsOn: [
+      { id: "iron-man-2", kind: "reference" },
+      { id: "thor", kind: "reference" },
+    ],
     chronologyOrder: 5.6,
     setYear: 2011,
     recommendedOrder: null,
