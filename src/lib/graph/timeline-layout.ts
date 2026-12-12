@@ -1,7 +1,15 @@
+import { EPISODES } from "@/data/episodes";
 import { releaseYear, type WorkNode } from "@/data/works";
 
-import { isWorkVisible, type Grouping } from "./groups";
-import { METRICS, type GraphLayout, type Metrics, type Point, type ViewMode } from "./metrics";
+import { GROUPS, groupKeyOf, isWorkVisible, type Grouping } from "./groups";
+import {
+  METRICS,
+  type GraphLayout,
+  type Metrics,
+  type Point,
+  type TimelineGrid,
+  type ViewMode,
+} from "./metrics";
 import type { WorkGraph } from "./relations";
 
 // The year a timeline places a work at: its release year, or for the
@@ -19,17 +27,32 @@ export function timelineSortKey(work: WorkNode, mode: Exclude<ViewMode, "recomme
   return `${timelineYear(work, mode)}|${order}`;
 }
 
-// The release calendar's column for a work: its month (0–11), or 12 when
-// only the year is announced.
-export function releaseMonth(work: WorkNode): number {
-  return work.releasePrecision === "year" ? 12 : Number(work.releaseDate.slice(5, 7)) - 1;
+// Where in the year a work falls, as a fraction of it (0 on 1 January):
+// a date known only to the month sits at the month's start, one known only
+// to the year at the year's start.
+function yearFraction(date: string): number {
+  const [year, month = 1, day = 1] = date.split("-").map(Number);
+  const start = Date.UTC(year, 0, 1);
+  const end = Date.UTC(year + 1, 0, 1);
+  return year + (Date.UTC(year, month - 1, day) - start) / (end - start);
 }
 
-// Timelines read top to bottom, a row per year that has works. Release
-// order is a calendar: months line up down the rows, each as wide as its
-// busiest year needs, so works keep their place in the year without months
-// of empty space. In-story dates are known only to the year, so the
-// chronology just lines each year's works up in story order.
+// When a work began and ended on screen, as fractions of a year: a film on
+// its release day; a series from its first episode to its last.
+function airing(work: WorkNode): { from: number; to: number } {
+  const from = yearFraction(work.releaseDate);
+  const episodes = EPISODES[work.id];
+  const last = episodes?.findLast((e) => e.date)?.date;
+  return { from, to: last ? Math.max(from, yearFraction(last)) : from };
+}
+
+// A timeline reads left to right, a lane per franchise (or Earth) down the
+// page. Release order is a calendar to scale: each work at its date, a
+// series drawn on from its first episode to its last; works that would
+// touch in a lane step down a row within it. In-story dates are known only
+// to the year, so the chronology gives each year with works a column as
+// wide as its busiest lane needs, and lines a lane's works up in it in
+// story order.
 export function computeTimelineLayout(
   mode: Exclude<ViewMode, "recommended">,
   grouping: Grouping,
@@ -40,71 +63,112 @@ export function computeTimelineLayout(
   const works = graph.works
     .filter((w) => isWorkVisible(w, grouping))
     .sort((a, b) => timelineSortKey(a, mode).localeCompare(timelineSortKey(b, mode)));
-  const years = [...new Set(works.map((w) => timelineYear(w, mode)))].sort((a, b) => a - b);
-  const columnOf = mode === "release" ? releaseMonth : () => 0;
+  const lanes = GROUPS[grouping.by]
+    .map((group) => ({
+      key: group.key,
+      works: works.filter((w) => groupKeyOf(w, grouping.by) === group.key),
+    }))
+    .filter((lane) => lane.works.length > 0);
+  const half = m.node.width / 2;
 
-  const cells = new Map<string, WorkNode[]>();
-  for (const work of works) {
-    const key = `${timelineYear(work, mode)}|${columnOf(work)}`;
-    if (!cells.has(key)) cells.set(key, []);
-    cells.get(key)!.push(work);
+  // Along x, in canvas pixels: where each work sits, and how far its run
+  // (a series' airing) reaches.
+  const xs = new Map<string, { x: number; end: number }>();
+  let years: Array<{ year: number; x: number }> = [];
+  let width: number;
+  if (mode === "release") {
+    const spans = new Map(works.map((w) => [w.id, airing(w)]));
+    const first = Math.floor(Math.min(...[...spans.values()].map((s) => s.from)));
+    const last = Math.ceil(Math.max(...[...spans.values()].map((s) => s.to + 0.001)));
+    const at = (fraction: number) => px.gutter + half + (fraction - first) * px.year;
+    for (const [id, span] of spans) xs.set(id, { x: at(span.from), end: at(span.to) });
+    years = Array.from({ length: last - first + 1 }, (_, i) => ({
+      year: first + i,
+      x: at(first + i),
+    }));
+    width = at(last) + half + px.end;
+  } else {
+    const yearsOf = [...new Set(works.map((w) => timelineYear(w, mode)))].sort((a, b) => a - b);
+    let x = px.gutter;
+    for (const year of yearsOf) {
+      const busiest = Math.max(
+        ...lanes.map((lane) => lane.works.filter((w) => timelineYear(w, mode) === year).length),
+      );
+      years.push({ year, x });
+      for (const lane of lanes) {
+        lane.works
+          .filter((w) => timelineYear(w, mode) === year)
+          .forEach((w, i) => {
+            const at = x + (i + 0.5) * px.column;
+            xs.set(w.id, { x: at, end: at });
+          });
+      }
+      x += busiest * px.column;
+    }
+    width = x + px.end;
   }
-  const widest = (column: number) =>
-    Math.max(0, ...years.map((year) => cells.get(`${year}|${column}`)?.length ?? 0));
-  // Every month keeps a column, so the calendar reads as one even when a
-  // filter empties a month; the year-only column shows only when used.
-  const spans =
-    mode === "release"
-      ? [...Array.from({ length: 12 }, (_, month) => month), ...(widest(12) > 0 ? [12] : [])].map(
-          (month) => ({ month, columns: Math.max(1, widest(month)) }),
-        )
-      : [{ month: 0, columns: Math.max(1, widest(0)) }];
-  const columns = spans.reduce((sum, span) => sum + span.columns, 0);
 
-  const width = px.gutter + columns * px.column + px.end;
-  const height = px.header + Math.max(1, years.length) * px.row + px.end;
-  const xAt = (px: number) => (px / width) * 100;
-  const yAt = (px: number) => (px / height) * 100;
-
-  const firstColumn = new Map<number, number>();
-  let column = 0;
-  for (const span of spans) {
-    firstColumn.set(span.month, column);
-    column += span.columns;
-  }
+  // Down the page: each lane as many rows as its works need so none touch,
+  // each work in the first row with room for it (and its run).
+  const rowOf = new Map<string, number>();
+  const laneRows = lanes.map((lane) => {
+    const ends: number[] = [];
+    for (const work of lane.works) {
+      const { x, end } = xs.get(work.id)!;
+      let row = ends.findIndex((reach) => reach + px.gap <= x - half);
+      if (row === -1) row = ends.push(0) - 1;
+      ends[row] = Math.max(x, end) + half;
+      rowOf.set(work.id, row);
+    }
+    return Math.max(1, ends.length);
+  });
+  const height =
+    px.header +
+    laneRows.reduce((sum, rows) => sum + rows * px.row, 0) +
+    lanes.length * px.laneGap +
+    px.end;
+  const xAt = (v: number) => (v / width) * 100;
+  const yAt = (v: number) => (v / height) * 100;
 
   const positions = new Map<string, Point>();
-  years.forEach((year, row) => {
-    for (const span of spans) {
-      cells.get(`${year}|${span.month}`)?.forEach((work, i) => {
-        positions.set(work.id, {
-          x: xAt(px.gutter + (firstColumn.get(span.month)! + i + 0.5) * px.column),
-          y: yAt(px.header + (row + 0.5) * px.row),
+  const runs: TimelineGrid["runs"] = [];
+  const laneBoxes: TimelineGrid["lanes"] = [];
+  let top = px.header;
+  lanes.forEach((lane, i) => {
+    const rows = laneRows[i];
+    laneBoxes.push({ key: lane.key, top: yAt(top), bottom: yAt(top + rows * px.row + px.laneGap) });
+    for (const work of lane.works) {
+      const { x, end } = xs.get(work.id)!;
+      const y = top + px.laneGap / 2 + (rowOf.get(work.id)! + 0.5) * px.row;
+      positions.set(work.id, { x: xAt(x), y: yAt(y) });
+      // A series' run along the foot of its poster, from its first episode.
+      if (end > x)
+        runs.push({
+          id: work.id,
+          left: xAt(x - half),
+          right: xAt(Math.max(end, x + half)),
+          y: yAt(y + m.node.height / 2 + 12),
         });
-      });
     }
+    top += rows * px.row + px.laneGap;
   });
 
   return {
     metrics: m,
     positions,
-    totalLanes: columns,
-    rowCount: years.length,
+    totalLanes: years.length,
+    rowCount: laneRows.reduce((a, b) => a + b, 0),
     size: { width, height },
     timeline: {
-      rows: years.map((year, row) => ({
-        year,
-        top: yAt(px.header + row * px.row),
-        bottom: yAt(px.header + (row + 1) * px.row),
-      })),
-      months:
-        mode === "release"
-          ? spans.map((span) => ({
-              month: span.month,
-              left: xAt(px.gutter + firstColumn.get(span.month)! * px.column),
-              right: xAt(px.gutter + (firstColumn.get(span.month)! + span.columns) * px.column),
-            }))
-          : [],
+      by: grouping.by,
+      lanes: laneBoxes,
+      years: years.map((y) => ({ year: y.year, x: xAt(y.x) })),
+      runs,
+      // Where a date falls along the calendar (release order only).
+      at:
+        mode === "release" && years.length > 0
+          ? { first: years[0].year, x0: xAt(years[0].x), perYear: xAt(px.year) }
+          : null,
     },
   };
 }

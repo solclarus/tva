@@ -158,18 +158,23 @@ test("switching works keeps the detail panel in place", async ({ page }) => {
   expect(Math.abs(after[1] - before[1])).toBeLessThan(1);
 });
 
-test("release order is a calendar with year and month labels", async ({ page }) => {
+test("release order runs left to right, a lane per franchise, years along the top", async ({
+  page,
+}) => {
   await page.goto("./?view=map&mode=release");
   const ironMan = page.locator('[id="iron-man"]');
   const avengers = page.locator('[id="avengers"]');
-  await expect(ironMan).toBeInViewport();
-  await expect(page.getByText("Apr", { exact: true })).toBeVisible();
-  await expect(page.getByText("2008", { exact: true })).toBeVisible();
-  // Both opened in April: the same column, a row per year.
+  const blade = page.locator('[id="blade"]');
+  await expect(blade).toBeInViewport();
+  // The first year out named along the top, the first lane on the left.
+  await expect(page.getByText("1998", { exact: true })).toBeVisible();
+  await expect(page.getByText("Legacy Marvel", { exact: true })).toBeVisible();
+  // Iron Man before The Avengers, along one lane (the MCU's), below Blade's.
   const a = (await ironMan.boundingBox())!;
   const b = (await avengers.boundingBox())!;
-  expect(Math.abs(a.x - b.x)).toBeLessThan(1);
-  expect(b.y).toBeGreaterThan(a.y);
+  const c = (await blade.boundingBox())!;
+  expect(b.x).toBeGreaterThan(a.x);
+  expect(a.y).toBeGreaterThan(c.y);
 });
 
 test("timelines light only the selection, with no lines", async ({ page }) => {

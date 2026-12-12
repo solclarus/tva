@@ -1,16 +1,19 @@
 import { useEffect, useRef } from "react";
 import { useTransformContext } from "react-zoom-pan-pinch";
 
+import type { EarthId, Franchise } from "@/data/works";
 import type { TimelineGrid } from "@/lib/graph/layout";
-import { useI18n } from "@/lib/i18n";
+
+import { EarthTag, FranchiseTag } from "./medium-badge";
 
 const LABEL_CLASS =
   "absolute rounded-full hud-glass px-2 py-0.5 font-mono text-xs font-medium text-card-foreground tabular-nums whitespace-nowrap";
 
-// A timeline's year labels (left) and month labels (top), kept on screen
-// while the map pans, at a size that reads at any zoom. They sit over the
-// map rather than in it; the map's transform reaches them as CSS variables,
-// so panning doesn't re-render them.
+// A timeline's years (along the top) and lanes (down the left, each its
+// franchise's or Earth's tag), kept on screen while the map pans, at a size
+// that reads at any zoom. They sit over the map rather than in it; the
+// map's transform reaches them as CSS variables, so panning doesn't
+// re-render them. Zoomed far out, only the decades are named.
 export function TimelineLabels({
   grid,
   canvas,
@@ -18,7 +21,6 @@ export function TimelineLabels({
   grid: TimelineGrid;
   canvas: { width: number; height: number };
 }) {
-  const { t, locale } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const zoom = useTransformContext();
 
@@ -36,7 +38,8 @@ export function TimelineLabels({
   // Canvas pixels to screen pixels, along each axis.
   const screenX = (px: number) => `calc(var(--tx) + ${px}px * var(--s))`;
   const screenY = (px: number) => `calc(var(--ty) + ${px}px * var(--s))`;
-  const monthName = new Intl.DateTimeFormat(locale, { month: "short" });
+  const x = (percent: number) => (percent * canvas.width) / 100;
+  const y = (percent: number) => (percent * canvas.height) / 100;
 
   return (
     <div
@@ -45,31 +48,46 @@ export function TimelineLabels({
       className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
       style={{ "--tx": "0px", "--ty": "0px", "--s": "1" } as React.CSSProperties}
     >
-      {grid.months.map((month) => (
+      {grid.years.map((year, i) => {
+        // Named at its start, just right of its line.
+        const next = grid.years[i + 1]?.x ?? year.x + (grid.at?.perYear ?? 0);
+        return (
+          <span
+            key={year.year}
+            className={`${LABEL_CLASS} -translate-y-1/2`}
+            style={{
+              left: `calc(${screenX(x(year.x))} + 4px)`,
+              // Just above the map while there's room, else along the top.
+              top: `max(calc(var(--top, 0rem) + 20px), ${screenY(0)} + 20px)`,
+              // Too narrow to name every year: the decades alone.
+              opacity:
+                year.year % 10 === 0
+                  ? 1
+                  : `clamp(0, calc((${x(next) - x(year.x)}px * var(--s) - 44px) / 12px), 1)`,
+            }}
+          >
+            {year.year}
+          </span>
+        );
+      })}
+      {grid.lanes.map((lane) => (
         <span
-          key={month.month}
-          className={`${LABEL_CLASS} -translate-1/2`}
+          key={lane.key}
+          className="absolute -translate-y-1/2"
           style={{
-            left: screenX((((month.left + month.right) / 2) * canvas.width) / 100),
-            // Just above the map while there's room, else along the top.
-            top: `max(16px, ${screenY(0)} - 14px)`,
+            // Its lane's top while there's room, along the left edge.
+            left: `max(12px, ${screenX(0)} + 12px)`,
+            top: `calc(${screenY(y(lane.top))} + 20px)`,
           }}
         >
-          {month.month === 12 ? t.yearOnly : monthName.format(new Date(2000, month.month, 1))}
-        </span>
-      ))}
-      {grid.rows.map((row) => (
-        <span
-          key={row.year}
-          className={`${LABEL_CLASS} -translate-x-full -translate-y-1/2`}
-          style={{
-            // Just left of the map while there's room, else along the left
-            // edge (its right end clear of the first column at most zooms).
-            left: `max(56px, ${screenX(0)} - 4px)`,
-            top: screenY((((row.top + row.bottom) / 2) * canvas.height) / 100),
-          }}
-        >
-          {row.year}
+          {grid.by === "franchise" ? (
+            <FranchiseTag
+              franchise={lane.key as Franchise}
+              className="bg-background/80 backdrop-blur-sm"
+            />
+          ) : (
+            <EarthTag earth={lane.key as EarthId} className="bg-background/80 backdrop-blur-sm" />
+          )}
         </span>
       ))}
     </div>
