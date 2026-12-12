@@ -164,7 +164,7 @@ export function computeGitGraphLayout(
     step * m.row +
     m.row / 2 +
     sagaStarts.filter((start) => start <= step).length * m.sagaBreak;
-  const extraPx = m.sagaTop + sagaStarts.length * m.sagaBreak + m.phaseCardDrop;
+  const extraPx = m.sagaTop + sagaStarts.length * m.sagaBreak;
   const heightPx = canvasHeight(m, maxStep + 1, extraPx);
   const positions = new Map<string, Point>();
   const laneWidth = 100 / total;
@@ -176,11 +176,9 @@ export function computeGitGraphLayout(
     const step = stepMap.get(work.id) ?? 0;
     positions.set(work.id, {
       x: (subStart.get(sub)! + laneIndex) * laneWidth + laneWidth / 2,
-      y:
-        ((rowY(step) +
-          (groupKeyOf(work, grouping.by) === PHASE_GROUP[grouping.by] ? m.phaseCardDrop : 0)) /
-          heightPx) *
-        100,
+      // Every card's works share the rows, so a line between two cards
+      // bends in the gap between rows on both sides, clear of the posters.
+      y: (rowY(step) / heightPx) * 100,
     });
   }
 

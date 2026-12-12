@@ -24,7 +24,7 @@ export function computeGroupCards(
   const padX = ((node.width / 2 + cardPad) / width) * 100;
   const padY = ((node.height / 2 + cardPad) / height) * 100;
 
-  return visibleGroups(grouping).flatMap((group) => {
+  const cards = visibleGroups(grouping).flatMap((group) => {
     const points = WORKS.filter((w) => groupKeyOf(w, grouping.by) === group.key)
       .map((w) => layout.positions.get(w.id))
       .filter((pos) => pos !== undefined);
@@ -53,11 +53,22 @@ export function computeGroupCards(
         top,
         width: right - left,
         height: bottom - top,
+        firstY: Math.min(...ys),
         // One work wide: its label centers instead of sitting top-left.
         singleColumn: Math.max(...xs) - Math.min(...xs) < 1e-6,
       },
     ];
   });
+  // Every card's works share the rows, and the card holding the phases
+  // reaches two paddings higher for their frames: the other cards starting
+  // in the first row reach up to its top edge, so the tops line up.
+  const firstRow = Math.min(...cards.map((card) => card.firstY));
+  const top = Math.min(
+    ...cards.filter((card) => card.firstY - firstRow < 1e-6).map((card) => card.top),
+  );
+  return cards.map(({ firstY, ...card }) =>
+    firstY - firstRow < 1e-6 ? { ...card, top, height: card.height + card.top - top } : card,
+  );
 }
 
 export function groupCardAt<T extends { left: number; top: number; width: number; height: number }>(
