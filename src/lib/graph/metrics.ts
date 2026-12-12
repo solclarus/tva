@@ -58,10 +58,6 @@ export interface Metrics {
   // Room above the first saga's frame, and between sagas (see below).
   sagaTop: number;
   sagaBreak: number;
-  // The card holding the phases sits this much lower than its neighbors: its
-  // sagas and phases add two paddings above its first nodes, so its top edge
-  // then lines up with theirs and every card keeps the same padding.
-  phaseCardDrop: number;
   // Extra lanes between a saga's last phased lane and the works beside it.
   unphasedClearance: number;
   // Timelines pack nodes closer than the recommended map: no lines run
@@ -91,7 +87,6 @@ function metricsFor(node: { width: number; height: number }): Metrics {
   // difference above the first saga and between sagas, which then sit one
   // card padding apart.
   const sagaReach = node.height / 2 + 2 * CARD_PAD_PX;
-  const phaseCardDrop = 2 * CARD_PAD_PX;
   return {
     node,
     cardPad: CARD_PAD_PX,
@@ -99,9 +94,8 @@ function metricsFor(node: { width: number; height: number }): Metrics {
     row,
     groupGap: 44,
     subgroupGap: 32,
-    sagaTop: Math.max(0, sagaReach + CARD_PAD_PX - row / 2 - phaseCardDrop),
+    sagaTop: Math.max(0, sagaReach + CARD_PAD_PX - row / 2),
     sagaBreak: Math.max(0, 2 * sagaReach + CARD_PAD_PX - row),
-    phaseCardDrop,
     unphasedClearance: Math.max(0, (node.width + 3 * CARD_PAD_PX - lane) / lane),
     timeline: {
       column: node.width + 12,

@@ -486,7 +486,7 @@ describe.each<NodeArt>(["poster", "logo"])("phase bands (%s)", (art) => {
     }
   });
 
-  it("line up the top edges of cards starting in the first row, padded evenly", () => {
+  it("line up the top edges of cards starting in the first row, on rows the cards share", () => {
     for (const by of ["franchise", "earth"] as const) {
       const grouping: Grouping = { by, visible: new Set(GROUPS[by].map((g) => g.key)) };
       const layout = computeLayout("recommended", grouping, WORK_GRAPHS.all, art);
@@ -497,8 +497,18 @@ describe.each<NodeArt>(["poster", "logo"])("phase bands (%s)", (art) => {
         WORKS.some((w) => groupKeyOf(w, by) === card.key && WORK_GRAPHS.all.step.get(w.id) === 0),
       );
       expect(new Set(firstRow.map((c) => Math.round((c.top / 100) * height))).size).toBe(1);
-      // A card never reaches past its first poster by more than its padding.
-      for (const card of cards.filter((c) => c.key !== PHASE_GROUP[by])) {
+      // Works in one step sit at one height whatever their card, so a line
+      // between cards bends in the gap between rows on both sides.
+      const rows = new Map<number, Set<number>>();
+      for (const w of WORKS) {
+        const step = WORK_GRAPHS.all.step.get(w.id)!;
+        const y = Math.round((layout.positions.get(w.id)!.y / 100) * height);
+        rows.set(step, (rows.get(step) ?? new Set()).add(y));
+      }
+      expect([...rows.values()].filter((ys) => ys.size > 1)).toEqual([]);
+      // A card starting lower never reaches past its first poster by more
+      // than its padding.
+      for (const card of cards.filter((c) => !firstRow.includes(c))) {
         const ys = WORKS.filter((w) => groupKeyOf(w, by) === card.key).map(
           (w) => layout.positions.get(w.id)!.y,
         );

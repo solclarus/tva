@@ -12,8 +12,6 @@ import { computeActiveSet, edgesToDraw } from "@/lib/graph/focus";
 import {
   groupKeyOf,
   isWorkVisible,
-  listPhaseOf,
-  PHASES,
   regroup,
   type GroupBy,
   type Grouping,
@@ -96,7 +94,6 @@ export function Graph() {
   const [liveGrouping, setGrouping] = useState<Grouping>({
     by: initial.groupBy,
     visible: initial.visibleGroups,
-    phases: initial.phases,
   });
   const [liveMedia, setMedia] = useState<MediaFilter>(initial.media);
   // The filters' own controls answer at once (they get the live values);
@@ -203,7 +200,6 @@ export function Graph() {
     selectedId,
     groupBy: grouping.by,
     visibleGroups: grouping.visible,
-    phases: grouping.phases,
     media,
     display,
     listFocus: card.listFocus,
@@ -292,15 +288,6 @@ export function Graph() {
     setGrouping((current) => ({ ...current, visible }));
   };
 
-  // Every phase again is the filter left off, so the link stays plain.
-  const handlePhasesChange = (phases: ReadonlySet<number>) => {
-    if (phases.size === 0) return;
-    setGrouping((current) => ({
-      ...current,
-      phases: phases.size === PHASES.length ? undefined : phases,
-    }));
-  };
-
   const handleGroupByChange = (by: GroupBy) => {
     setGrouping((current) => regroup(current, by, WORKS));
   };
@@ -321,13 +308,6 @@ export function Graph() {
     const key = groupKeyOf(work, liveGrouping.by);
     if (!liveGrouping.visible.has(key)) {
       setGrouping((current) => ({ ...current, visible: new Set([...current.visible, key]) }));
-    }
-    const phase = listPhaseOf(work);
-    if (phase !== undefined && liveGrouping.phases && !liveGrouping.phases.has(phase)) {
-      setGrouping((current) => ({
-        ...current,
-        phases: new Set([...(current.phases ?? []), phase]),
-      }));
     }
     return true;
   };
@@ -617,7 +597,6 @@ export function Graph() {
         onMediaChange={handleMediaChange}
         grouping={liveGrouping}
         onVisibleGroupsChange={handleVisibleGroupsChange}
-        onPhasesChange={handlePhasesChange}
         onGroupByChange={handleGroupByChange}
         selecting={listSelecting}
         onSelectingChange={setListSelecting}

@@ -41,7 +41,6 @@ export function ViewMenu({
   onMediaChange,
   grouping,
   onVisibleChange,
-  onPhasesChange,
   onGroupByChange,
   selecting,
   onSelectingChange,
@@ -69,7 +68,6 @@ export function ViewMenu({
     onMediaChange,
     grouping,
     onVisibleChange,
-    onPhasesChange,
     onGroupByChange,
     selecting,
     onSelectingChange,
@@ -180,7 +178,6 @@ export function FormatControls({
   onMediaChange,
   grouping,
   onVisibleChange,
-  onPhasesChange,
   onGroupByChange,
   selecting,
   onSelectingChange,
@@ -234,7 +231,6 @@ export function FormatControls({
             onMediaChange={onMediaChange}
             grouping={grouping}
             onVisibleChange={onVisibleChange}
-            onPhasesChange={onPhasesChange}
             onGroupByChange={onGroupByChange}
           />
         </>
@@ -270,7 +266,6 @@ export function ViewBar({
   onMediaChange,
   grouping,
   onVisibleChange,
-  onPhasesChange,
   onGroupByChange,
   selecting,
   onSelectingChange,
@@ -361,7 +356,6 @@ export function ViewBar({
                 onMediaChange={onMediaChange}
                 grouping={grouping}
                 onVisibleChange={onVisibleChange}
-                onPhasesChange={onPhasesChange}
                 onGroupByChange={onGroupByChange}
               />
             </PopoverContent>
