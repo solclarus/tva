@@ -210,7 +210,7 @@ const en = {
     "138": "Spider-Punk's London",
     "50101": "Mumbattan, Spider-Man India's home",
     "1218": "Our world, the real one",
-    tva: "Outside time: the Time Variance Authority",
+    tva: "The TVA's headquarters, and He Who Remains' citadel",
   } as Partial<Record<EarthId, string>>,
   orderLabel: "Order",
   watchBefore: (title: string) => `Before ${title}`,
@@ -530,7 +530,7 @@ const ja: Messages = {
     "138": "スパイダー・パンクのロンドン",
     "50101": "ムンバッタン（スパイダーマン・インディア）",
     "1218": "私たちの現実世界",
-    tva: "時間の外（時間変異取締局）",
+    tva: "TVA の本部、在り続ける者の城",
   },
   orderLabel: "並び順",
   watchBefore: (title) => `${title}の前に観る作品`,
@@ -678,7 +678,7 @@ const FRANCHISE_JA: Record<Franchise, string> = {
 
 function earthLabelJa(earth: EarthId): string {
   if (earth === "multiverse") return "マルチバース";
-  if (earth === "tva") return "TVA";
+  if (earth === "tva") return "時間の外";
   return `アース${earth}`;
 }
 
