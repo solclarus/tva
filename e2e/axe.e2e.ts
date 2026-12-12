@@ -66,12 +66,13 @@ test("home, and home with a work's card", async ({ page }) => {
   await expect(page.getByRole("main", { name: "Home" })).toContainText("Up next");
   await page.waitForTimeout(800);
   expect(await violations(page)).toEqual([]);
+  // The next work, the first out: its title opens its card.
   await page
     .getByRole("main", { name: "Home" })
-    .getByRole("button", { name: "Open", exact: true })
+    .getByRole("button", { name: "Blade", exact: true })
     .first()
     .click();
-  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText("Iron Man");
+  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText("Blade");
   await page.waitForTimeout(800);
   expect(await violations(page)).toEqual([]);
 });

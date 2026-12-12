@@ -177,6 +177,6 @@ test("a long press on a work in the list starts picking, with it checked", async
   await page.mouse.up();
   // The release doesn't open the card or undo the check.
   await expect(avengers).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("toolbar", { name: "1 change" })).toBeVisible();
+  await expect(page.getByRole("toolbar", { name: "1 switched" })).toBeVisible();
   await expect(page).not.toHaveURL(/work=/);
 });

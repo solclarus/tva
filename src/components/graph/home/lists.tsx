@@ -37,7 +37,7 @@ export function HomeTile({
         type="button"
         onClick={() => onOpen(work.id)}
         aria-pressed={selected}
-        aria-label={[titleOf(work), badge].filter(Boolean).join(" ")}
+        // Named by what it shows: its title, year and any release.
         title={titleOf(work)}
         className={cn(
           "flex w-full flex-col gap-2 rounded-item p-1 text-left transition-[opacity,background-color] duration-200 hover:bg-tint/8",
