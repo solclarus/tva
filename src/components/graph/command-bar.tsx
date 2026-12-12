@@ -1,4 +1,5 @@
-import { Search } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
+import { useLayoutEffect } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { GroupBy, Grouping } from "@/lib/graph/groups";
@@ -6,13 +7,14 @@ import type { ViewMode } from "@/lib/graph/layout";
 import type { MediaFilter } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
 import { openOverlay } from "@/lib/overlay";
+import { useSidebarCollapsed } from "@/lib/sidebar";
 import type { Display } from "@/lib/url-state";
 import { useWide, useWider } from "@/lib/use-wide";
 import { cn } from "@/lib/utils";
 
 import { Brand } from "./brand";
 import { CommandPalette } from "./command-palette";
-import { BarTip, FabBar, SIDEBAR_ROW, type TipSide } from "./fab";
+import { BarTip, FabBar, RowTip, SIDEBAR_LABEL, SIDEBAR_ROW, type TipSide } from "./fab";
 import { SettingsMenu } from "./settings-menu";
 import { PageList, ViewBar, ViewMenu } from "./view-menu";
 import { layoutsFor, showsArt, viewOf, type DisplayTarget } from "./views";
@@ -57,6 +59,13 @@ export function CommandBar({
   const { t } = useI18n();
   const wide = useWide();
   const wider = useWider();
+  // The sidebar's width is the page's (`--rail`): what stands beside it
+  // moves over as it folds. Set before paint, so a folded sidebar opens so.
+  const [collapsed, setCollapsed] = useSidebarCollapsed();
+  useLayoutEffect(() => {
+    if (collapsed) document.documentElement.dataset.rail = "collapsed";
+    else delete document.documentElement.dataset.rail;
+  }, [collapsed]);
   const tip: TipSide = wider ? "bottom" : wide ? "left" : "top";
   const search = (
     <BarTip label={t.search} side={tip}>
@@ -133,48 +142,73 @@ export function CommandBar({
     // tracker: the name (home), search, the screens, and the menu at the
     // foot. The views stand beside it, what only each offers in a bar along
     // its top.
+    const fold = collapsed ? t.expandSidebar : t.collapseSidebar;
+    const FoldIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
     return (
       <>
         <aside
           data-slot="command-bar"
+          data-collapsed={collapsed ? "" : undefined}
           aria-label={t.sidebar}
-          className="fixed inset-y-0 left-0 z-40 flex w-(--rail) flex-col border-r border-tint/10 bg-background/85 backdrop-blur-xl"
+          className="group/rail fixed inset-y-0 left-0 z-40 flex w-(--rail) flex-col border-r border-tint/10 bg-background/85 backdrop-blur-xl"
         >
-          <div className="flex h-14 shrink-0 items-center px-4">
+          <div className="flex h-14 shrink-0 items-center px-4 group-data-collapsed/rail:justify-center group-data-collapsed/rail:px-0">
             <button
               type="button"
               onClick={() => onDisplayChange("home")}
               aria-label={t.brandHome}
               aria-current={display === "home" ? "page" : undefined}
-              className="-ml-1 rounded-item px-1 py-0.5 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+              className="-ml-1 rounded-item px-1 py-0.5 group-data-collapsed/rail:ml-0 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
             >
-              <Brand />
+              <Brand markOnly={collapsed} />
             </button>
           </div>
           <div className="flex shrink-0 flex-col gap-3 px-3">
-            <button
-              type="button"
-              onClick={() => openOverlay("palette")}
-              className={cn(SIDEBAR_ROW, "border border-tint/10 bg-tint/4")}
-            >
-              <Search className="size-4" aria-hidden />
-              <span className="flex-1 text-left">{t.search}</span>
-              <kbd
-                aria-hidden
-                className="rounded-item border border-tint/15 px-1 font-mono text-xs text-muted-foreground"
+            <RowTip label={t.search} show={collapsed}>
+              <button
+                type="button"
+                onClick={() => openOverlay("palette")}
+                className={cn(SIDEBAR_ROW, "border border-tint/10 bg-tint/4")}
               >
-                /
-              </kbd>
-            </button>
+                <Search className="size-4 shrink-0" aria-hidden />
+                <span className={cn("flex-1 text-left", SIDEBAR_LABEL)}>{t.search}</span>
+                <kbd
+                  aria-hidden
+                  className="rounded-item border border-tint/15 px-1 font-mono text-xs text-muted-foreground group-data-collapsed/rail:hidden"
+                >
+                  /
+                </kbd>
+              </button>
+            </RowTip>
             <PageList
               view={viewOf(display)}
               onDisplayChange={onDisplayChange}
               label={t.displayLabel}
               rows
+              collapsed={collapsed}
             />
           </div>
-          <div className="mt-auto shrink-0 p-3 pt-4">
-            <SettingsMenu current={display} onOpen={onDisplayChange} side="left" tip="bottom" row />
+          <div className="mt-auto flex shrink-0 flex-col gap-0.5 p-3 pt-4">
+            <SettingsMenu
+              current={display}
+              onOpen={onDisplayChange}
+              side="left"
+              tip="bottom"
+              row
+              collapsed={collapsed}
+            />
+            {/* Folds the sidebar down to its icons, and back. */}
+            <RowTip label={fold} show={collapsed}>
+              <button
+                type="button"
+                onClick={() => setCollapsed(!collapsed)}
+                aria-expanded={!collapsed}
+                className={SIDEBAR_ROW}
+              >
+                <FoldIcon className="size-4 shrink-0" aria-hidden />
+                <span className={SIDEBAR_LABEL}>{fold}</span>
+              </button>
+            </RowTip>
           </div>
           {about}
         </aside>

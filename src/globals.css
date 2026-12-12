@@ -436,4 +436,8 @@ body[data-overlay] [data-slot="tooltip-content"] {
   :root {
     --rail: 16rem;
   }
+  /* Folded down to its icons (command-bar.tsx sets it). */
+  :root[data-rail="collapsed"] {
+    --rail: 3.5rem;
+  }
 }

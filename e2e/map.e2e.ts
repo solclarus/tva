@@ -345,6 +345,26 @@ test("only one menu or dialog is open at a time, over a quiet map", async ({ pag
   await expect(page.locator("body")).not.toHaveAttribute("data-overlay", /.+/);
 });
 
+test("on the widest screens the sidebar folds down to its icons, and stays so", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("./?view=map");
+  const sidebar = page.getByRole("complementary", { name: "Sidebar" });
+  const width = async () => (await sidebar.boundingBox())!.width;
+  await expect.poll(width).toBe(256);
+  await sidebar.getByRole("button", { name: "Collapse sidebar" }).click();
+  await expect.poll(width).toBe(56);
+  // The screens keep their names for screen readers, and still open.
+  await sidebar.getByRole("button", { name: "Characters", exact: true }).click();
+  await expect(page).toHaveURL(/\/characters/);
+  // Folded on the next visit too, until it's opened again.
+  await page.reload();
+  await expect.poll(width).toBe(56);
+  await sidebar.getByRole("button", { name: "Expand sidebar" }).click();
+  await expect.poll(width).toBe(256);
+});
+
 test("on the widest screens the View controls stand down the sidebar", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("./?view=map");
