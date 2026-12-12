@@ -26,7 +26,8 @@ export const MEDIUM_META: Record<
 };
 
 // The kind as a chip in its own color, lit as the icons are: the card's
-// facts and the list's rows alike.
+// facts and the list's rows alike. On the light theme its text is the
+// color deepened toward the ink, so it reads on the pale ground.
 export function MediumChip({
   medium,
   small = false,
@@ -42,7 +43,7 @@ export function MediumChip({
     <span
       style={{ "--chip": meta.tone } as React.CSSProperties}
       className={cn(
-        "shrink-0 rounded-full border border-[color-mix(in_oklab,var(--chip)_45%,transparent)] bg-[color-mix(in_oklab,var(--chip)_14%,transparent)] font-medium whitespace-nowrap text-(--chip)",
+        "shrink-0 rounded-full border border-[color-mix(in_oklab,var(--chip)_45%,transparent)] bg-[color-mix(in_oklab,var(--chip)_14%,transparent)] font-medium whitespace-nowrap text-(--chip) in-[.light]:text-[color-mix(in_oklab,var(--chip)_45%,#0b1520)]",
         small ? "px-2 text-xs/4" : "px-2 text-xs/5",
         className,
       )}
