@@ -40,12 +40,10 @@ function yearFraction(date: string): number {
 const ROWS_PER_YEAR = 2;
 
 // A timeline reads left to right, a lane per franchise (or Earth) down the
-// page. Release order is a calendar to scale: each work at its date, a
-// series drawn on from its first episode to its last; works that would
-// touch in a lane step down a row within it. In-story dates are known only
-// to the year, so the chronology gives each year with works a column as
-// wide as its busiest lane needs, and lines a lane's works up in it in
-// story order.
+// page, a run of columns per year (release, or in the story) as wide as its
+// busiest lane needs. A lane's works in a year line up in those columns in
+// order (release date, or the story's), wrapping to a second row where the
+// year is crowded.
 export function computeTimelineLayout(
   mode: Exclude<ViewMode, "recommended">,
   grouping: Grouping,
@@ -62,7 +60,6 @@ export function computeTimelineLayout(
       works: works.filter((w) => groupKeyOf(w, grouping.by) === group.key),
     }))
     .filter((lane) => lane.works.length > 0);
-  const half = m.node.width / 2;
 
   // How many works a year holds in its busiest lane: a year is that many
   // columns wide, halved (a lane takes two rows where it's that busy), so a
@@ -73,62 +70,39 @@ export function computeTimelineLayout(
     Math.max(...lanes.map((lane) => lane.works.filter((w) => yearOf(w) === year).length));
   const columnsIn = (year: number) => Math.max(1, Math.ceil(busiest(year) / ROWS_PER_YEAR));
 
-  // Along x, in canvas pixels: where each work sits.
+  // Along x, in canvas pixels: each year a run of columns, and a lane's
+  // works in it in order (release date, or the story's), left to right,
+  // wrapping to a second row where the year is crowded, so works in one
+  // lane and year line up in columns. In release order every year from the
+  // first to the last has its place, even one with nothing out.
   const xs = new Map<string, number>();
   const rowOf = new Map<string, number>();
   const years: Array<{ year: number; x: number; width: number }> = [];
+  const present = [...new Set(works.map(yearOf))].sort((a, b) => a - b);
+  const yearsOf =
+    mode === "release" && present.length > 0
+      ? Array.from({ length: present.at(-1)! - present[0] + 1 }, (_, i) => present[0] + i)
+      : present;
   let x = px.gutter;
-  if (mode === "release") {
-    // To scale within each year: a work at its date in its year's width.
-    const dates = new Map(works.map((w) => [w.id, yearFraction(w.releaseDate)]));
-    const first = Math.floor(Math.min(...dates.values()));
-    const last = Math.floor(Math.max(...dates.values()));
-    for (let year = first; year <= last; year++) {
-      const width = columnsIn(year) * px.column;
-      years.push({ year, x, width });
-      x += width;
+  for (const year of yearsOf) {
+    const columns = columnsIn(year);
+    years.push({ year, x, width: columns * px.column });
+    for (const lane of lanes) {
+      lane.works
+        .filter((w) => yearOf(w) === year)
+        .forEach((w, i) => {
+          xs.set(w.id, x + ((i % columns) + 0.5) * px.column);
+          rowOf.set(w.id, Math.floor(i / columns));
+        });
     }
-    const at = (fraction: number) => {
-      const year = years.find((y) => y.year === Math.floor(fraction)) ?? years.at(-1)!;
-      return year.x + half + Math.min(1, fraction - year.year) * (year.width - 2 * half);
-    };
-    for (const [id, date] of dates) xs.set(id, at(date));
-  } else {
-    // A lane's works in a year in story order, left to right, wrapping to a
-    // second row where the year is crowded.
-    const yearsOf = [...new Set(works.map(yearOf))].sort((a, b) => a - b);
-    for (const year of yearsOf) {
-      const columns = columnsIn(year);
-      years.push({ year, x, width: columns * px.column });
-      for (const lane of lanes) {
-        lane.works
-          .filter((w) => yearOf(w) === year)
-          .forEach((w, i) => {
-            const at = x + ((i % columns) + 0.5) * px.column;
-            xs.set(w.id, at);
-            rowOf.set(w.id, Math.floor(i / columns));
-          });
-      }
-      x += columns * px.column;
-    }
+    x += columns * px.column;
   }
   const width = x + px.end;
 
-  // Down the page: in release order each lane as many rows as its works
-  // need so none touch, each work in the first row with room for it; in
-  // the story's, the rows its crowded years wrap to.
-  const laneRows = lanes.map((lane) => {
-    if (mode !== "release") return 1 + Math.max(0, ...lane.works.map((w) => rowOf.get(w.id) ?? 0));
-    const ends: number[] = [];
-    for (const work of lane.works) {
-      const x = xs.get(work.id)!;
-      let row = ends.findIndex((reach) => reach + px.gap <= x - half);
-      if (row === -1) row = ends.push(0) - 1;
-      ends[row] = x + half;
-      rowOf.set(work.id, row);
-    }
-    return Math.max(1, ends.length);
-  });
+  // Down the page: each lane as many rows as its crowded years wrap to.
+  const laneRows = lanes.map(
+    (lane) => 1 + Math.max(0, ...lane.works.map((w) => rowOf.get(w.id) ?? 0)),
+  );
   const height =
     px.header +
     laneRows.reduce((sum, rows) => sum + rows * px.row, 0) +

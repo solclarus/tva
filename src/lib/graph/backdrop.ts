@@ -155,7 +155,11 @@ export function computeTimelineBackdrop(layout: GraphLayout, today = new Date())
   }
   const groupOf = (key: string) => GROUPS[grid.by].find((g) => g.key === key);
   return {
-    lanes: grid.lanes.map((lane) => ({ ...lane, cardClass: groupOf(lane.key)?.cardClass ?? "" })),
+    lanes: grid.lanes.map((lane) => ({
+      ...lane,
+      cardClass: groupOf(lane.key)?.cardClass ?? "",
+      colorClass: groupOf(lane.key)?.colorClass ?? "",
+    })),
     years: grid.years.map((y) => ({ ...y, decade: y.year % 10 === 0 })),
     today: todayMark,
   };

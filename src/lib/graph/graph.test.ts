@@ -659,19 +659,23 @@ describe("release timeline", () => {
     }
   });
 
-  it("runs time left to right, at scale", () => {
-    const byDate = [...WORKS].sort((a, b) => a.releaseDate.localeCompare(b.releaseDate));
-    const backwards = byDate
-      .slice(1)
-      .filter(
-        (b, i) =>
-          byDate[i].releaseDate < b.releaseDate &&
-          layout.positions.get(byDate[i].id)!.x >= layout.positions.get(b.id)!.x,
-      )
-      .map((b) => b.id);
-    expect(backwards).toEqual([]);
+  it("runs the years left to right, a lane's works in a year in release order", () => {
+    const at = (id: string) => layout.positions.get(id)!;
+    const lane = (id: string) => grid.lanes.find((l) => at(id).y > l.top && at(id).y < l.bottom)!;
+    const outOfOrder = WORKS.flatMap((a) =>
+      WORKS.filter((b) => {
+        const [ya, yb] = [a.releaseDate.slice(0, 4), b.releaseDate.slice(0, 4)];
+        const readBefore =
+          at(a.id).y < at(b.id).y || (at(a.id).y === at(b.id).y && at(a.id).x < at(b.id).x);
+        return (
+          (ya < yb && at(a.id).x >= at(b.id).x) ||
+          (ya === yb && lane(a.id) === lane(b.id) && a.releaseDate < b.releaseDate && !readBefore)
+        );
+      }).map((b) => `${a.id} → ${b.id}`),
+    );
+    expect(outOfOrder).toEqual([]);
     const years = grid.years.map((y) => y.year);
-    expect(years).toEqual([...years].sort((a, b) => a - b));
+    expect(years).toEqual(Array.from({ length: years.length }, (_, i) => years[0] + i));
   });
 
   it("never overlaps two works", () => {
@@ -685,14 +689,11 @@ describe("release timeline", () => {
     expect(touching).toEqual([]);
   });
 
-  it("marks today where today falls, and nowhere outside the calendar", () => {
-    const work = WORKS.find((w) => !w.releasePrecision)!;
-    const [year, month, day] = work.releaseDate.split("-").map(Number);
-    const before = computeTimelineBackdrop(layout, new Date(year, month - 1, day - 3))!.today!;
-    const after = computeTimelineBackdrop(layout, new Date(year, month - 1, day + 3))!.today!;
-    const { x } = layout.positions.get(work.id)!;
-    expect(before.x).toBeLessThan(x);
-    expect(after.x).toBeGreaterThan(x);
+  it("marks today within today's year, and nowhere outside the calendar", () => {
+    const year = grid.years[Math.floor(grid.years.length / 2)];
+    const today = computeTimelineBackdrop(layout, new Date(year.year, 6, 1))!.today!;
+    expect(today.x).toBeGreaterThan(year.x);
+    expect(today.x).toBeLessThan(year.x + year.width);
     expect(computeTimelineBackdrop(layout, new Date(1900, 0, 1))!.today).toBeNull();
   });
 });
