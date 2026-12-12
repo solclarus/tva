@@ -126,7 +126,7 @@ export function MapBackdrop({
             height: `${timeline.today.bottom - timeline.today.top}%`,
           }}
         >
-          <span className="absolute top-1 left-1.5 rounded-full bg-marquee px-1.5 font-mono text-xs font-medium text-background">
+          <span className="absolute top-1 left-2 rounded-full bg-marquee px-2 font-mono text-xs font-medium text-background">
             {t.today}
           </span>
         </div>

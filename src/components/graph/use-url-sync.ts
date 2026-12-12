@@ -39,6 +39,7 @@ export function useUrlSync({
     const params = new URLSearchParams(serializeUrlState({ ...state, display: null }));
     if (works) params.set("layout", display);
     if (display === "character-tiles") params.set("layout", "tiles");
+    if (display === "character-list") params.set("layout", "list");
     if (display === "home" && params.size > 0) params.set("view", "home");
     const page = PAGE_OF[display];
     const search = params.size > 0 ? `?${params}` : "";

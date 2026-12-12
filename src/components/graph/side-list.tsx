@@ -12,7 +12,7 @@ export const PRESSED =
   "aria-pressed:bg-marquee/10 aria-pressed:font-medium aria-pressed:ring-1 aria-pressed:ring-marquee/40";
 
 export const SIDE_ROW =
-  "flex w-full items-center gap-2 rounded-item px-1.5 py-1 text-left text-xs transition-colors hover:bg-tint/8 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none";
+  "flex w-full items-center gap-2 rounded-item px-2 py-1 text-left text-xs transition-colors hover:bg-tint/8 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none";
 
 // A count in a side list: an icon and the number, the words read out only;
 // the card the row opens says it in full.

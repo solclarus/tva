@@ -1,5 +1,5 @@
 import { geoEquirectangular, geoGraticule10, geoPath } from "d3-geo";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   AdditiveBlending,
   NormalBlending,
@@ -37,6 +37,8 @@ export interface Pin {
   lat: number;
   lon: number;
   label: string;
+  // The name shown beside it on the globe, the city alone; none, unnamed.
+  name?: string;
   // Drawn hollow: a fictional place, only roughly placed.
   fictional?: boolean;
   // Drawn larger and named: the places of what's selected.
@@ -230,6 +232,9 @@ export function Globe({
   useEffect(() => {
     if (drawn) releaseBoot.current?.();
   }, [drawn]);
+  // The size it's drawn at, read by the frame: a new size redraws it at
+  // that size rather than building it again.
+  const sizeRef = useRef(size);
   const scene = useRef<{
     renderer: WebGLRenderer;
     camera: PerspectiveCamera;
@@ -242,7 +247,7 @@ export function Globe({
     const canvas = canvasRef.current!;
     const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(size, size, false);
+    renderer.setSize(sizeRef.current, sizeRef.current, false);
     const camera = new PerspectiveCamera(CAMERA.fov, 1, 0.1, 100);
     camera.position.set(0, 0, CAMERA.distance);
     const world = new Scene();
@@ -262,6 +267,7 @@ export function Globe({
     // its place: hidden on the far side, named where the name fits.
     const render = () => {
       const { lat, lon } = facing.current;
+      const size = sizeRef.current;
       // Turned about its axis to bring the longitude round to the camera
       // (+z), then tipped to bring the latitude level with it.
       globe.rotation.set(toRad(lat), -Math.PI / 2 - toRad(lon), 0, "XYZ");
@@ -281,8 +287,22 @@ export function Globe({
         element.style.visibility = near ? "visible" : "hidden";
         const label = element.querySelector<HTMLElement>("[data-label]");
         if (!label) continue;
-        const width = label.offsetWidth || 80;
-        const box = { left: x - width / 2, right: x + width / 2, top: y - 26, bottom: y - 8 };
+        // Measured once and kept: reading every name's size on every frame
+        // made turning the globe stutter on a phone.
+        let width = Number(label.dataset.w);
+        let height = Number(label.dataset.h);
+        if (!width) {
+          width = label.offsetWidth || 80;
+          height = label.offsetHeight || 18;
+          label.dataset.w = String(width);
+          label.dataset.h = String(height);
+        }
+        const box = {
+          left: x - width / 2,
+          right: x + width / 2,
+          top: y - 8 - height,
+          bottom: y - 6,
+        };
         const clear =
           near &&
           boxes.every(
@@ -302,6 +322,14 @@ export function Globe({
       for (const mesh of Object.values(meshes)) dispose(mesh);
       renderer.dispose();
     };
+  }, []);
+
+  useLayoutEffect(() => {
+    sizeRef.current = size;
+    const current = scene.current;
+    if (!current) return;
+    current.renderer.setSize(size, size, false);
+    current.render();
   }, [size]);
 
   useEffect(() => {
@@ -312,7 +340,7 @@ export function Globe({
     far.material = shell(false, theme === "light");
     near.material = shell(true, theme === "light");
     current.render();
-  }, [size, theme]);
+  }, [theme]);
 
   useEffect(() => scene.current?.render(), [pins]);
 
@@ -340,7 +368,7 @@ export function Globe({
       }
       current.render();
     });
-  }, [size]);
+  }, []);
 
   // Turn smoothly to each new target, the shorter way round.
   useEffect(() => {
@@ -442,32 +470,39 @@ export function Globe({
               <span
                 className={cn(
                   "relative flex items-center justify-center rounded-full",
-                  pin.emphasis && "size-3.5 border border-current",
+                  pin.emphasis && "size-4 border border-current",
                   pin.emphasis && pin.fictional && "border-dashed",
                 )}
               >
                 <span
-                  // What's marked pulses gently, each in its own time; the
-                  // rest hold still, as dozens of pulsing pins moved every
-                  // frame cost the browser more than they're worth.
-                  style={
-                    pin.emphasis
-                      ? { animationDelay: `${-((pin.lat * 7 + pin.lon * 3) % 24) / 10}s` }
-                      : undefined
-                  }
                   className={cn(
                     "rounded-full bg-current shadow-[0_0_6px_currentColor]",
-                    pin.emphasis ? "hologram-pulse size-1.5" : "size-1",
+                    pin.emphasis ? "size-2" : "size-1",
                     pin.fictional && !pin.emphasis && "opacity-60",
                   )}
                 />
               </span>
-              {pin.emphasis && (
+              {/* Every place on the near side is named where its name fits,
+                  the busiest and what's selected first: the city alone. */}
+              {pin.name && (
                 <span
                   data-label
-                  className="absolute bottom-full mb-1 border-b border-current/40 px-0.5 text-[10.5px] font-medium tracking-wide whitespace-nowrap text-foreground/90"
+                  className={cn(
+                    "pointer-events-none absolute bottom-full mb-2 flex items-center rounded-item border bg-background/80 px-2 py-0.5 whitespace-nowrap shadow-[0_2px_8px_rgb(0_0_0/0.3)] backdrop-blur-sm",
+                    pin.emphasis ? "border-marquee/50" : "border-tint/15",
+                    pin.dim && !pin.emphasis && "opacity-60",
+                  )}
                 >
-                  {pin.label}
+                  <span
+                    className={cn(
+                      "text-xs/4 tracking-wide",
+                      pin.emphasis
+                        ? "font-semibold text-foreground"
+                        : "font-medium text-foreground/85",
+                    )}
+                  >
+                    {pin.name}
+                  </span>
                 </span>
               )}
             </button>
@@ -478,8 +513,8 @@ export function Globe({
   );
 }
 
-// The instruments round the hologram: thin rings with degree ticks turning
-// slowly in opposite directions, and below, the projector's pool of light.
+// The instruments round the hologram: thin rings with degree ticks, held
+// still, and below, the projector's pool of light.
 function Hud({ size, radius }: { size: number; radius: number }) {
   const c = size / 2;
   const tick = (i: number, r: number) => {
@@ -525,11 +560,11 @@ function Hud({ size, radius }: { size: number; radius: number }) {
         className="pointer-events-none absolute inset-0 fill-none stroke-current"
         strokeWidth={1}
       >
-        <g className="hologram-spin" style={{ transformOrigin: `${c}px ${c}px` }}>
+        <g>
           <circle cx={c} cy={c} r={radius * 1.07} strokeOpacity={0.18} />
           {Array.from({ length: 72 }, (_, i) => tick(i, radius * 1.07))}
         </g>
-        <g className="hologram-spin-back" style={{ transformOrigin: `${c}px ${c}px` }}>
+        <g>
           <path d={arc(radius * 1.13, -40, 35)} strokeOpacity={0.5} strokeWidth={1.5} />
           <path d={arc(radius * 1.13, 140, 200)} strokeOpacity={0.5} strokeWidth={1.5} />
           <circle cx={c} cy={c} r={radius * 1.13} strokeOpacity={0.1} strokeDasharray="2 6" />

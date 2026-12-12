@@ -116,8 +116,8 @@ test("home leads into the views: the story calendar, and the list to mark severa
   await page.getByRole("button", { name: "TVA: home" }).click();
   await home.getByRole("button", { name: "Mark several" }).click();
   await expect(page).toHaveURL(/\/works\?.*layout=list/);
-  // Already picking: the selection bar is up.
-  await expect(page.getByRole("toolbar", { name: /selected/ })).toBeVisible();
+  // Already marking: its bar is up.
+  await expect(page.getByRole("toolbar", { name: /Tap works/ })).toBeVisible();
 });
 
 test("a route shows how far through it the viewer is", async ({ page }) => {
@@ -155,7 +155,7 @@ test("only the works' screens carry the works' order and filters in the address"
 }) => {
   await page.goto("./?view=map&mode=release&media=movie");
   await expect(page).toHaveURL(/mode=release/);
-  for (const view of ["Characters", "Places", "Watching"]) {
+  for (const view of ["Characters", "Places"]) {
     await page.getByRole("group", { name: "Show" }).getByRole("button", { name: view }).click();
     await expect(page).not.toHaveURL(/mode=|media=/);
   }

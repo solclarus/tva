@@ -10,20 +10,30 @@ import {
   Moon,
   Route,
   Scale,
+  ScrollText,
   Sun,
   SunMoon,
+  Trash2,
+  UserRound,
   type LucideIcon,
 } from "lucide-react";
 import { useState } from "react";
 
 import { BuyMeACoffeeMark } from "@/components/graph/buy-me-a-coffee-mark";
+import { CHARACTERS } from "@/data/characters";
+import { SPOTS } from "@/data/locations";
 import { NOT_ON_THE_MAP, type OffMapReason } from "@/data/not-on-the-map";
+import { isUpcoming, WORKS } from "@/data/works";
 import { LOCALE_NAMES, LOCALES, useI18n, type Locale } from "@/lib/i18n";
+import { useShareName } from "@/lib/share-name";
 import { useTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
+import { setWatched, useWatched } from "@/lib/watched";
 
+import { Mark } from "./brand";
 import { Section as Box, Segmented } from "./filter-controls";
 import { toneOf } from "./icon-tones";
+import { ICON } from "./icons";
 import { EDGE_LEGEND, LineSample } from "./map-legend";
 import { RouteList } from "./progress-card";
 import { VIEWS } from "./views";
@@ -37,7 +47,7 @@ const TAGLINE = "For all titles. Always.";
 function Heading({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) {
   return (
     <h2 className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-      <Icon className="size-3.5 shrink-0" style={toneOf(Icon)} aria-hidden />
+      <Icon className="size-4 shrink-0" style={toneOf(Icon)} aria-hidden />
       {children}
     </h2>
   );
@@ -55,7 +65,7 @@ function PageSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex flex-col gap-head">
       <Heading icon={icon}>{title}</Heading>
       {children}
     </section>
@@ -72,9 +82,9 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="space-y-3 py-9">
+    <section className="flex flex-col gap-head">
       <Heading icon={icon}>{title}</Heading>
-      <div className="space-y-2 text-sm/relaxed">{children}</div>
+      <div className="space-y-2 text-xs/relaxed">{children}</div>
     </section>
   );
 }
@@ -96,7 +106,9 @@ function PageShell({ label, children }: { label: string; children: React.ReactNo
       aria-label={label}
       className="h-dvh overflow-y-auto overscroll-contain hud-ground px-5 pt-10 pb-32 sm:px-8 sm:pt-16 lg:pr-28 lg:pb-16 xl:pr-8"
     >
-      <div className="mx-auto max-w-3xl">{children}</div>
+      <div data-prose className="mx-auto max-w-3xl">
+        {children}
+      </div>
     </main>
   );
 }
@@ -105,33 +117,63 @@ function PageTitle({ children }: { children: React.ReactNode }) {
   return <h1 className="text-2xl/tight font-semibold tracking-tight">{children}</h1>;
 }
 
+// What TVA is, first: its mark over the hologram's light, the name and
+// what it stands for, a line on what it does, and how much it maps.
+function AboutHero() {
+  const { t } = useI18n();
+  const stats = [
+    { icon: ICON.works, label: t.displayWorks, value: WORKS.filter((w) => !isUpcoming(w)).length },
+    { icon: ICON.characters, label: t.displayCharacters, value: CHARACTERS.length },
+    { icon: ICON.places, label: t.displayPlaces, value: SPOTS.length },
+  ];
+  return (
+    <section
+      aria-labelledby="about-title"
+      className="rounded-surface border border-foreground/10 bg-card/60 p-5 sm:p-6"
+    >
+      <div className="flex items-center gap-4">
+        <Mark className="-my-2 size-16 shrink-0" />
+        <div className="min-w-0">
+          <h1
+            id="about-title"
+            className="font-mono text-2xl font-semibold tracking-wide text-foreground"
+          >
+            {t.aboutTitle}
+          </h1>
+          <p
+            className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground"
+            lang="en"
+          >
+            {t.aboutExpansion}
+            {/* The tagline, after the TVA's "For all time. Always."; English
+                in either language, as a name is. */}
+            <span className="font-medium text-marquee">{TAGLINE}</span>
+          </p>
+        </div>
+      </div>
+      <p className="mt-4 text-xs/relaxed text-pretty text-foreground/90">{t.aboutLead}</p>
+      <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
+        {stats.map(({ icon: Icon, label, value }) => (
+          <div key={label} className="flex items-baseline gap-2">
+            <dt className="flex items-center gap-1 self-center text-xs text-muted-foreground">
+              <Icon className="size-4" style={toneOf(Icon)} aria-hidden />
+              {label}
+            </dt>
+            <dd className="font-mono text-xs font-medium tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 export function AboutPage() {
   const { t, locale } = useI18n();
   return (
     <PageShell label={t.about}>
-      {/* The app's icon, in its dark variant, on the hologram's
-            ground; beside the name, so it needs no text of its own. */}
-      <div className="flex items-center gap-6">
-        <img
-          src={`${import.meta.env.BASE_URL}favicon-dark.svg`}
-          alt=""
-          className="size-24 shrink-0 drop-shadow-[0_0_24px_rgb(255_60_60/0.25)]"
-        />
-        <div className="min-w-0">
-          <h1 className="text-4xl/tight font-semibold tracking-tight">{t.aboutTitle}</h1>
-          <p className="mt-1 text-base text-muted-foreground" lang="en">
-            {t.aboutExpansion}
-          </p>
-          {/* The tagline, after the TVA's "For all time. Always."; English
-                in either language, as a name is. */}
-          <p className="mt-2 text-sm font-medium text-marquee" lang="en">
-            {TAGLINE}
-          </p>
-        </div>
-      </div>
-      <p className="mt-10 text-[0.9375rem]/relaxed text-foreground">{t.aboutLead}</p>
+      <AboutHero />
 
-      <div className="mt-4">
+      <div className="mt-section flex flex-col gap-section">
         <Section icon={Database} title={t.aboutData}>
           <p>{t.aboutDataBody}</p>
           <div className="flex items-center gap-3 rounded-item bg-tint/5 p-3">
@@ -178,14 +220,22 @@ export function AboutPage() {
             target="_blank"
             rel="noreferrer"
             lang="en"
-            className="inline-flex items-center gap-2 rounded-full bg-[#FFDD00] py-1.5 pr-3.5 pl-3 text-sm font-medium text-[#0D0C22] hover:brightness-95 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-none"
+            className="inline-flex items-center gap-2 rounded-full bg-[#FFDD00] py-2 pr-4 pl-3 text-xs font-medium text-[#0D0C22] hover:brightness-95 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-none"
           >
-            <BuyMeACoffeeMark className="h-4.5 w-auto" inkClassName="fill-[#0D0C22]" />
+            <BuyMeACoffeeMark className="h-4 w-auto" inkClassName="fill-[#0D0C22]" />
             Buy me a coffee
           </a>
         </Section>
 
-        <footer className="space-y-3 pt-9 text-xs/relaxed text-muted-foreground">
+        <Section icon={ScrollText} title={t.aboutTerms}>
+          <ul className="flex list-disc flex-col gap-2 pl-4 text-xs/relaxed text-muted-foreground">
+            {t.aboutTermsList.map((term) => (
+              <li key={term}>{term}</li>
+            ))}
+          </ul>
+        </Section>
+
+        <footer className="flex flex-col gap-head text-xs/relaxed text-muted-foreground">
           <Heading icon={Scale}>{t.aboutRights}</Heading>
           <p>{t.aboutRightsBody}</p>
           <p>
@@ -218,36 +268,36 @@ function OffMapList() {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex items-center gap-1 rounded-full border border-tint/10 bg-tint/5 py-0.5 pr-1.5 pl-2.5 text-xs hover:bg-tint/10 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+        className="inline-flex items-center gap-1 rounded-full border border-tint/10 bg-tint/5 py-0.5 pr-2 pl-3 text-xs hover:bg-tint/10 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
       >
         {open ? t.offMapHide : t.offMapShow(NOT_ON_THE_MAP.length)}
         <ChevronDown
-          className={cn("size-3.5 transition-transform", open && "rotate-180")}
+          className={cn("size-4 transition-transform", open && "rotate-180")}
           aria-hidden
         />
       </button>
       {open && (
-        <div className="mt-3 space-y-4">
+        <div className="mt-head flex flex-col gap-block">
           {REASONS.map((reason) => {
             const works = NOT_ON_THE_MAP.filter((work) => work.reason === reason);
             if (works.length === 0) return null;
             return (
               <div key={reason}>
-                <h4 className="mb-1.5 text-xs font-medium text-muted-foreground">
+                <h4 className="mb-2 text-xs font-medium text-muted-foreground">
                   {t.offMapReason[reason]}
                 </h4>
-                <ul className="space-y-1.5">
+                <ul className="space-y-2">
                   {works.map((work) => (
                     <li key={work.title} className="rounded-item bg-tint/5 px-3 py-2">
-                      <p className="text-sm/snug">
+                      <p className="text-xs/snug">
                         {ja ? work.titleJa : work.title}
                         {work.years && (
-                          <span className="ml-1.5 text-xs text-muted-foreground tabular-nums">
+                          <span className="ml-2 text-xs text-muted-foreground tabular-nums">
                             {work.years}
                           </span>
                         )}
                         {work.removed && (
-                          <span className="ml-1.5 whitespace-nowrap text-muted-foreground">
+                          <span className="ml-2 whitespace-nowrap text-muted-foreground">
                             {t.offMapRemoved}
                           </span>
                         )}
@@ -273,13 +323,13 @@ export function HelpPage({ onRoute }: { onRoute: (id: string) => void }) {
   return (
     <PageShell label={t.howToUse}>
       <PageTitle>{t.howToUse}</PageTitle>
-      <div className="mt-10 flex flex-col gap-12">
+      <div className="mt-block flex flex-col gap-section">
         <PageSection icon={Compass} title={t.howViews}>
           <Box>
             {VIEWS.map(({ value, label, icon: Icon }) => (
               <div key={value} className="flex items-start gap-2 text-xs">
                 <Icon
-                  className="mt-0.5 size-3.5 shrink-0 text-muted-foreground"
+                  className="mt-0.5 size-4 shrink-0 text-muted-foreground"
                   style={toneOf(Icon)}
                   aria-hidden
                 />
@@ -311,7 +361,7 @@ export function HelpPage({ onRoute }: { onRoute: (id: string) => void }) {
         </PageSection>
         <PageSection icon={Lightbulb} title={t.howTips}>
           <Box>
-            <ul className="flex list-disc flex-col gap-1.5 pl-4 text-xs">
+            <ul className="flex list-disc flex-col gap-2 pl-4 text-xs">
               {t.howTipList.map((tip) => (
                 <li key={tip}>{tip}</li>
               ))}
@@ -328,12 +378,15 @@ export function HelpPage({ onRoute }: { onRoute: (id: string) => void }) {
 export function SettingsPage() {
   const { t, locale, setLocale } = useI18n();
   const [theme, setTheme] = useTheme();
+  const [name, setName] = useShareName();
+  const watched = useWatched();
+  const [confirming, setConfirming] = useState(false);
   return (
     <PageShell label={t.menuSettings}>
       <PageTitle>{t.menuSettings}</PageTitle>
-      <div className="mt-8 divide-y divide-tint/10 border-y border-tint/10">
-        <div className="flex items-center justify-between gap-4 py-3.5">
-          <span className="flex items-center gap-2.5 text-sm">
+      <div className="mt-block divide-y divide-tint/10 border-y border-tint/10">
+        <div className="flex items-center justify-between gap-4 py-4">
+          <span className="flex items-center gap-3 text-xs">
             <SunMoon className="size-4" style={toneOf(SunMoon)} aria-hidden />
             {t.theme}
           </span>
@@ -348,8 +401,8 @@ export function SettingsPage() {
             ]}
           />
         </div>
-        <div className="flex items-center justify-between gap-4 py-3.5">
-          <span className="flex items-center gap-2.5 text-sm">
+        <div className="flex items-center justify-between gap-4 py-4">
+          <span className="flex items-center gap-3 text-xs">
             <Languages className="size-4" style={toneOf(Languages)} aria-hidden />
             {t.language}
           </span>
@@ -364,6 +417,52 @@ export function SettingsPage() {
               lang: option,
             }))}
           />
+        </div>
+      </div>
+
+      {/* What's shared, and what's kept on this device. */}
+      <div className="mt-section divide-y divide-tint/10 border-y border-tint/10">
+        <div className="flex items-center justify-between gap-4 py-4">
+          <span className="flex flex-col">
+            <span className="flex items-center gap-3 text-xs">
+              <UserRound className="size-4" style={toneOf(UserRound)} aria-hidden />
+              {t.shareNameLabel}
+            </span>
+            <span className="pl-7 text-xs text-muted-foreground">{t.shareNameHint}</span>
+          </span>
+          <input
+            type="text"
+            value={name}
+            maxLength={24}
+            aria-label={t.shareNameLabel}
+            onChange={(event) => setName(event.target.value)}
+            className="w-48 rounded-item border border-tint/15 bg-well px-3 py-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-marquee"
+          />
+        </div>
+        <div className="flex items-center justify-between gap-4 py-4">
+          <span className="flex items-center gap-3 text-xs">
+            <Trash2 className="size-4" style={toneOf(Trash2)} aria-hidden />
+            {t.clearRecords}
+          </span>
+          {/* Two steps, so a slip doesn't lose them: once to ask, once to clear. */}
+          <button
+            type="button"
+            disabled={watched.size === 0}
+            onClick={() => {
+              if (!confirming) return setConfirming(true);
+              setWatched([...watched], false);
+              setConfirming(false);
+            }}
+            onBlur={() => setConfirming(false)}
+            className={cn(
+              "rounded-full border px-4 py-2 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none disabled:opacity-40",
+              confirming
+                ? "border-destructive bg-destructive text-white"
+                : "border-tint/20 hover:border-destructive/60 hover:text-destructive",
+            )}
+          >
+            {confirming ? t.clearRecordsConfirm : t.clearRecords}
+          </button>
         </div>
       </div>
     </PageShell>

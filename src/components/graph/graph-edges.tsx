@@ -18,6 +18,9 @@ interface Props {
   edges: WorkEdge[];
   positions: Map<string, Point>;
   activeSet: Set<string> | null;
+  // The work the map is about: only its own lines light up, not lines
+  // between two of its relatives.
+  centerId?: string | null;
   distances: Map<string, number>;
   visibleIds: Set<string>;
   axis: Axis;
@@ -36,6 +39,7 @@ export function GraphEdges({
   edges,
   positions,
   activeSet,
+  centerId,
   distances,
   visibleIds,
   axis,
@@ -93,7 +97,11 @@ export function GraphEdges({
     const pieces = elbowPieces(from, to, radiusPx, stubPx, axis);
     const style = edge.kind;
     const isHovered = hoveredEdge === key;
-    const isActive = activeSet !== null && activeSet.has(edge.from) && activeSet.has(edge.to);
+    const isActive =
+      activeSet !== null &&
+      activeSet.has(edge.from) &&
+      activeSet.has(edge.to) &&
+      (!centerId || edge.from === centerId || edge.to === centerId);
     const dim = activeSet !== null && !isActive;
     const delay = isActive
       ? Math.max(Math.abs(distances.get(edge.from) ?? 0), Math.abs(distances.get(edge.to) ?? 0)) *

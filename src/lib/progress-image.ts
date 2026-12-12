@@ -19,7 +19,7 @@ const COLORS = {
   grid: "rgba(92, 214, 255, 0.045)",
 };
 const FONT =
-  '"Geist Variable", "Hiragino Sans", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif';
+  '"Gen Interface JP", "Hiragino Sans", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif';
 const MONO = '"Geist Mono Variable", ui-monospace, Menlo, monospace';
 
 // The wall: columns of posters running off the right and bottom edges.
@@ -60,11 +60,19 @@ export async function progressImage(
   site: string,
   // Watched works, in the recommended order, then the next ones to watch.
   wall: { watched: WorkNode[]; next: WorkNode[] },
-  // Characters met and places visited in them.
-  met: { characters: number; places: number },
+  // The name to share it under, if the viewer gave one (Settings).
+  name?: string,
 ): Promise<Blob> {
+  // The font comes in slices by character: ask for the ones this text uses.
+  const text = [
+    name ? t.progressOf(name) : t.progress,
+    t.statTime,
+    t.byPhase,
+    site,
+    "0123456789%/",
+  ].join("");
   const fonts = Promise.all(
-    ["400", "600", "700"].map((weight) => document.fonts.load(`${weight} 40px "Geist Variable"`)),
+    ["400", "600"].map((weight) => document.fonts.load(`${weight} 40px "Gen Interface JP"`, text)),
   ).catch(() => {});
   const slots = WALL.cols * WALL.rows;
   const shown = [
@@ -145,7 +153,7 @@ export async function progressImage(
   ctx.fillText("TVA", left + 58, 92);
   ctx.fillStyle = COLORS.accent;
   ctx.font = `600 24px ${FONT}`;
-  ctx.fillText(t.progress, left, 160);
+  ctx.fillText(name ? t.progressOf(name) : t.progress, left, 160);
 
   // The headline: works watched of what's out, and the share.
   ctx.fillStyle = COLORS.text;
@@ -175,10 +183,6 @@ export async function progressImage(
   ctx.fillStyle = COLORS.muted;
   ctx.font = `400 24px ${FONT}`;
   ctx.fillText(`${t.statTime}  ${t.duration(minutes.watched)}`, left, 400);
-  if (met.characters > 0) {
-    ctx.font = `400 20px ${FONT}`;
-    ctx.fillText(t.shareMet(met.characters, met.places), left, 434);
-  }
 
   // The MCU phase by phase, as small columns that fill.
   ctx.fillStyle = COLORS.muted;

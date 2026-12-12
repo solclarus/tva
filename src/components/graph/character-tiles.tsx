@@ -1,28 +1,30 @@
 import { useMemo } from "react";
 
 import { CHARACTERS, type Character } from "@/data/characters";
-import { EARTH_META, type EarthId } from "@/data/works";
-import { metCharacters, peopleOf, worksCount } from "@/lib/characters";
+import type { EarthId } from "@/data/works";
+import { peopleOf, worksCount } from "@/lib/characters";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { useWatched } from "@/lib/watched";
 
+import { EarthTag } from "./medium-badge";
 import { Portrait } from "./portrait";
 
 // Every Earth's people, the most crowded Earth first, each its lead first
 // (as on the diagram): a face large, the name and how many works they're
 // in under it. Picking one opens their card. Once anything is watched,
 // those not met yet are dim, as on the diagram.
+// The characters as tiles (faces in a grid), or as a list (a row each:
+// face, name and how many works they're in), Earth by Earth.
 export function CharacterTiles({
   currentId,
   onPick,
+  rows = false,
 }: {
   currentId: string | null;
   onPick: (id: string) => void;
+  rows?: boolean;
 }) {
   const { t, earthLabel, locale } = useI18n();
-  const watched = useWatched();
-  const met = useMemo(() => (watched.size > 0 ? metCharacters(watched) : null), [watched]);
   const earths = useMemo(() => {
     const counts = new Map<EarthId, number>();
     for (const c of CHARACTERS) counts.set(c.earth, (counts.get(c.earth) ?? 0) + 1);
@@ -39,36 +41,38 @@ export function CharacterTiles({
     >
       {/* Earth-616 takes a row of its own; the smaller Earths share rows,
           each as wide as its people need (a tile and its gap apiece). */}
-      <div className="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-8">
+      <div className="mx-auto flex max-w-6xl flex-wrap gap-x-block gap-y-section">
         {earths.map(({ earth, people }) => (
           <section
             key={earth}
             aria-label={earthLabel(earth)}
             className="max-w-full"
             style={
-              earth === "616"
+              earth === "616" || rows
                 ? { flexBasis: "100%" }
                 : { flexGrow: people.length, flexBasis: `${people.length * 6.25}rem` }
             }
           >
-            <h2 className="mb-3 flex flex-col gap-0.5 text-xs">
+            <h2 className="mb-head flex flex-col gap-0.5 text-xs">
               <span className="flex items-center gap-2">
-                <span
-                  aria-hidden
-                  className={cn("size-2 rounded-full", EARTH_META[earth].colorClass)}
-                />
-                <span className="font-medium">{earthLabel(earth)}</span>
+                <EarthTag earth={earth} />
                 <span className="ml-auto shrink-0 font-mono text-muted-foreground tabular-nums">
                   {people.length}
                 </span>
               </span>
               {/* One line: an Earth is at least as wide as it, so one that
                   would need two drops to the next row instead. */}
-              <span className="truncate pl-4 text-muted-foreground">{t.earthHome[earth]}</span>
+              <span className="truncate pl-0.5 text-muted-foreground">{t.earthHome[earth]}</span>
             </h2>
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-3">
+            <ul
+              className={
+                rows
+                  ? "grid grid-cols-1 gap-1 md:grid-cols-2 2xl:grid-cols-3"
+                  : // Every tile one width, whatever room its Earth has.
+                    "grid grid-cols-[repeat(auto-fill,6rem)] gap-3"
+              }
+            >
               {people.map((character) => {
-                const unmet = !!met && !met.has(character.id);
                 return (
                   <li key={character.id}>
                     <button
@@ -76,22 +80,29 @@ export function CharacterTiles({
                       onClick={() => onPick(character.id)}
                       aria-pressed={character.id === currentId}
                       className={cn(
-                        "group flex w-full flex-col items-center gap-1.5 rounded-item p-1.5 text-center transition-colors hover:bg-tint/8 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-pressed:bg-marquee/10 aria-pressed:ring-1 aria-pressed:ring-marquee/50",
-                        unmet && "opacity-45",
+                        "group flex w-full rounded-item transition-colors hover:bg-tint/8 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-pressed:bg-marquee/10 aria-pressed:ring-1 aria-pressed:ring-marquee/50",
+                        rows
+                          ? "items-center gap-3 bg-tint/4 p-2 text-left"
+                          : "flex-col items-center gap-2 p-2 text-center",
                       )}
                     >
                       <Portrait
                         character={character}
                         className={cn(
-                          "size-16 border-2",
-                          unmet && "grayscale",
+                          rows ? "size-10 border-2" : "size-16 border-2",
                           character.id === currentId ? "border-marquee" : "border-card",
                         )}
                       />
-                      <span className="line-clamp-2 text-xs/snug font-medium">
+                      <span
+                        className={cn(
+                          "line-clamp-2 font-medium",
+                          // Two lines' room on a tile, so every tile is one height.
+                          rows ? "min-w-0 flex-1 text-xs/snug" : "min-h-[2lh] text-xs/snug",
+                        )}
+                      >
                         {name(character)}
                       </span>
-                      <span className="font-mono text-[0.625rem] text-muted-foreground tabular-nums">
+                      <span className="font-mono text-xs text-muted-foreground tabular-nums">
                         {t.appearsIn(worksCount(character.id))}
                       </span>
                     </button>

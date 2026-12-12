@@ -1,4 +1,4 @@
-import { UserRound, ChartColumnBig, Eye, Info, Languages, Map, Signpost } from "lucide-react";
+import { UserRound, ChartColumnBig, Eye, Info, Languages, Map } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -15,6 +15,7 @@ import type { Display } from "@/lib/url-state";
 import { cn } from "@/lib/utils";
 import { toggleWatched, useWatched } from "@/lib/watched";
 
+import { ICON } from "./icons";
 import { Poster } from "./poster";
 import {
   ARTS,
@@ -159,7 +160,7 @@ export function CommandPalette(props: Props) {
     ...ROUTES.map((route) => ({
       key: `route-${route.id}`,
       label: `${t.routes}: ${locale === "ja" ? route.titleJa : route.title}`,
-      icon: Signpost,
+      icon: ICON.route,
       keywords: "route routes ルート 視聴ルート",
       run: () => props.onRouteOpen(route.id),
     })),
@@ -258,7 +259,7 @@ export function CommandPalette(props: Props) {
           className="max-h-[50vh] overflow-y-auto p-2"
         >
           {items.length === 0 && (
-            <li className="px-3 py-2 text-sm text-muted-foreground">{t.noMatches}</li>
+            <li className="px-3 py-2 text-xs text-muted-foreground">{t.noMatches}</li>
           )}
           {items.map((item, i) => (
             <li
@@ -270,7 +271,7 @@ export function CommandPalette(props: Props) {
               onMouseMove={() => setActive(i)}
               onClick={() => run(item)}
               className={cn(
-                "flex items-center gap-3 rounded-item px-3 py-2 text-sm",
+                "flex items-center gap-3 rounded-item px-3 py-2 text-xs",
                 i === index && "bg-accent",
                 item.current && "text-marquee",
               )}
@@ -285,7 +286,7 @@ export function CommandPalette(props: Props) {
               <span className="min-w-0 flex-1 truncate">{item.label}</span>
               {item.work && (
                 <span
-                  className={`size-1.5 shrink-0 rounded-full ${FRANCHISE_META[item.work.franchise].colorClass}`}
+                  className={`size-2 shrink-0 rounded-full ${FRANCHISE_META[item.work.franchise].colorClass}`}
                   aria-hidden
                 />
               )}

@@ -1,9 +1,18 @@
 @import "tailwindcss";
-@import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 @import "tw-animate-css";
 
 @theme inline {
+  /* Sizes on a 4px grid: space, sizes and type (in px or rem alike) are
+     multiples of 4 (0.25rem), with rare, deliberate exceptions.
+     Space, in three steps, the one rule for setting things apart (the
+     help and about pages first showed it): parts that mean different
+     things stand a section apart; the groups within a part, a block apart;
+     a heading sits a head's space over what it names. Space alone marks
+     a part: no rule between parts that space already sets apart. */
+  --spacing-section: 4rem;
+  --spacing-block: 2rem;
+  --spacing-head: 0.75rem;
   --color-marquee: var(--marquee);
   --color-ember: var(--ember);
   --color-canvas: var(--canvas);
@@ -13,7 +22,9 @@
   --color-shade: var(--shade);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  /* All text: Gen Interface JP, sliced by character (public/fonts, linked
+     from index.html), so a page fetches only the slices it shows. */
+  --font-sans: "Gen Interface JP", ui-sans-serif, system-ui, sans-serif;
   /* The instruments' readouts: years, counts, labels on the map. */
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
   --color-ring: var(--ring);
@@ -39,15 +50,15 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  /* Three corners, softened a little, and nothing else: floating surfaces
-     (panels, menus, dialogs, the card, the sidebar's panes and map cards);
-     the rows, tabs, blocks and buttons in them, a step less so they sit
-     concentric inside; and posters and thumbnails. Controls, chips and
-     labels are pills (rounded-full); faces are circles; the tiniest marks
-     (a year's cells, the rail's ticks) stay nearly square. */
-  --radius-surface: 0.625rem;
-  --radius-item: 0.4375rem;
-  --radius-thumb: 0.375rem;
+  /* One corner, the posters', for everything with corners: floating
+     surfaces (panels, menus, dialogs, the card, map cards), the rows, tabs,
+     blocks and buttons in them, and posters and thumbnails. Named apart
+     only so each can be told apart. Controls, chips and labels are pills
+     (rounded-full); faces are circles; the tiniest marks (a year's cells,
+     the rail's ticks) stay nearly square. */
+  --radius-surface: 0.25rem;
+  --radius-item: 0.25rem;
+  --radius-thumb: 0.25rem;
 }
 
 :root {
@@ -101,7 +112,7 @@
   --border: oklch(0.85 0.1 215 / 14%);
   --input: oklch(0.85 0.1 215 / 18%);
   --ring: #5cd6ff;
-  --radius: 0.625rem;
+  --radius: 0.25rem;
   /* The icons' colors (icon-tones.ts), each kind of thing one. */
   --tone-sky: #62c1ff;
   --tone-rose: #ff7d97;
@@ -149,7 +160,6 @@
   --input: oklch(0.4 0.08 235 / 22%);
   --ring: #066790;
   --glass-shade: 0.12;
-  --scan: oklch(0.4 0.08 235 / 2.5%);
   --tone-sky: #1a8fd6;
   --tone-rose: #e0456a;
   --tone-teal: #0f9e86;
@@ -162,31 +172,23 @@
   --shade: oklch(0.3 0.06 245 / 14%);
 }
 
-/* A floating surface as a pane of the hologram: a tinted glass, a hairline
-   of the light round it, and a faint glow. */
+/* A floating surface: a raised pane of the ground's own color, a quiet
+   hairline round it, and a soft neutral shadow under it. */
 @utility hud-glass {
-  background-color: color-mix(in oklab, var(--card) 86%, transparent);
-  backdrop-filter: blur(14px) saturate(1.3);
-  border: 1px solid color-mix(in oklab, var(--marquee) 26%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, var(--marquee) 12%, transparent),
-    0 0 22px -8px color-mix(in oklab, var(--marquee) 45%, transparent),
-    0 18px 40px -16px rgb(0 0 0 / var(--glass-shade, 0.35));
+  background-color: color-mix(in oklab, var(--card) 92%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  box-shadow: 0 16px 40px -16px rgb(0 0 0 / var(--glass-shade, 0.35));
 }
-/* The grounds under the map, the list and the views: a fine grid of the
-   light, brighter toward the middle, as on the hologram's projector. */
+/* The grounds under the map, the list and the views: a fine grid, as on
+   the projector's table. No light of its own: the light is the globe's
+   and the map's. */
 @utility hud-ground {
   background-color: var(--canvas);
   background-image:
-    radial-gradient(
-      ellipse at 50% 40%,
-      color-mix(in oklab, var(--marquee) 7%, transparent),
-      transparent 70%
-    ),
     linear-gradient(var(--grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size:
-    100% 100%,
     64px 64px,
     64px 64px;
   background-attachment: fixed;
@@ -196,24 +198,38 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* The page's own ground is the views' (hud-ground), so wherever a phone
+     shows past a view (overscrolling, the address bar sliding) it's the
+     same ground, never a bare dark one. */
+  html,
   body {
-    @apply bg-background text-foreground;
+    @apply hud-ground;
+  }
+  body {
+    @apply text-foreground;
+  }
+  /* An app, not a document: dragging (the map, the globe, a list) never
+     selects text, and pictures neither drag away nor open a phone's menu
+     under a long press. Fields can still be typed in and selected, and
+     the pages of prose (data-prose) read as text, for copying. */
+  body {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  img {
+    -webkit-user-drag: none;
+  }
+  input,
+  textarea,
+  [contenteditable],
+  [data-prose] {
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-touch-callout: default;
   }
   html {
     @apply font-sans;
-  }
-  /* The hologram's scan lines, faint, over everything. */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    pointer-events: none;
-    background: repeating-linear-gradient(
-      to bottom,
-      transparent 0 2px,
-      var(--scan, oklch(0.85 0.1 215 / 2.2%)) 2px 3px
-    );
   }
   ::selection {
     background-color: color-mix(in oklab, var(--marquee) 30%, transparent);
@@ -244,21 +260,6 @@
   }
 }
 
-/* The hologram's rings turn slowly, in opposite directions; its points pulse. */
-.hologram-spin {
-  animation: hologram-spin 80s linear infinite;
-}
-.hologram-spin-back {
-  animation: hologram-spin 120s linear infinite reverse;
-}
-.hologram-pulse {
-  animation: hologram-pulse 2.4s ease-in-out infinite;
-}
-@keyframes hologram-pulse {
-  50% {
-    opacity: 0.4;
-  }
-}
 /* What's picked, on a view big enough to lose it in (the map, the
    characters' Earths, the globe, space): a ring of light spreads from it
    and fades, again every few seconds, so the eye finds it. Still with
@@ -324,11 +325,6 @@
     display: none;
   }
 }
-@keyframes hologram-spin {
-  to {
-    rotate: 360deg;
-  }
-}
 
 /* Honors the OS "reduce motion" setting for CSS transitions and animations;
    Motion components follow it via <MotionConfig reducedMotion="user">. */
@@ -373,7 +369,9 @@ body[data-overlay] [data-slot="tooltip-content"] {
     inset 0 0 0 1.5px color-mix(in oklab, var(--marquee) 70%, transparent),
     inset 0 0 28px 2px color-mix(in oklab, var(--marquee) 40%, transparent),
     inset 0 0 90px 8px color-mix(in oklab, #c8f1ff 14%, transparent);
-  animation: select-glow-in 300ms ease-out;
+  animation:
+    select-glow-in 480ms cubic-bezier(0.16, 1, 0.3, 1),
+    select-glow-fade 200ms ease-out;
 }
 .select-glow::before {
   content: "";
@@ -401,9 +399,39 @@ body[data-overlay] [data-slot="tooltip-content"] {
     --select-glow-turn: 360deg;
   }
 }
+/* The frame swings in from beyond the screen's edges and settles on them,
+   fading up as it comes. */
 @keyframes select-glow-in {
   from {
+    scale: 1.16;
+  }
+}
+@keyframes select-glow-fade {
+  from {
     opacity: 0;
+  }
+}
+/* The same light round a card's edge, while picking works in it. */
+.select-glow.on-card {
+  position: absolute;
+  z-index: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in oklab, var(--marquee) 70%, transparent),
+    inset 0 0 20px 1px color-mix(in oklab, var(--marquee) 32%, transparent),
+    0 0 24px -4px color-mix(in oklab, var(--marquee) 45%, transparent);
+  animation:
+    select-glow-card-in 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    select-glow-fade 200ms ease-out;
+}
+.select-glow.on-card::before {
+  border-radius: inherit;
+  padding: 2px;
+  filter: blur(3px);
+}
+@keyframes select-glow-card-in {
+  from {
+    scale: 1.06;
   }
 }
 @media (prefers-reduced-motion: reduce) {

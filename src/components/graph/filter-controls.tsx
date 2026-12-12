@@ -64,7 +64,7 @@ export function Segmented<T extends string>({
       {options.map(({ value: option, label: optionLabel, icon: Icon, lang }) => {
         const toggle = (
           <Toggle key={option} value={option} lang={lang} className={PILL_CLASS}>
-            {Icon && <Icon className="size-3.5 shrink-0" />}
+            {Icon && <Icon className="size-4 shrink-0" />}
             <span className={cn(inline && Icon && !labeled && "sr-only")}>{optionLabel}</span>
           </Toggle>
         );
@@ -81,7 +81,7 @@ export function Segmented<T extends string>({
   );
   if (inline) return group;
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <SectionLabel>{label}</SectionLabel>
       {group}
     </div>
@@ -91,7 +91,7 @@ export function Segmented<T extends string>({
 // On a switch's tinted track muted text falls short of 4.5:1, so the
 // choices not taken are a shade darker.
 export const PILL_CLASS =
-  "flex min-h-8 items-center justify-center gap-1.5 rounded-full px-2.5 text-xs whitespace-nowrap text-foreground/70 transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee data-pressed:bg-tint/15 data-pressed:text-foreground";
+  "flex min-h-8 items-center justify-center gap-1 rounded-full px-2 text-xs whitespace-nowrap text-foreground/70 transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee data-pressed:bg-tint/15 data-pressed:text-foreground";
 
 export function MediaToggles({
   media,
@@ -102,7 +102,7 @@ export function MediaToggles({
 }) {
   const { t } = useI18n();
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <SectionLabel>{t.media}</SectionLabel>
       <ToggleGroup
         multiple
@@ -122,7 +122,7 @@ export function MediaToggles({
               disabled={media.length === 1 && media[0] === medium}
               className={`${PILL_CLASS} disabled:cursor-default`}
             >
-              <Icon className="size-3.5 shrink-0" />
+              <Icon className="size-4 shrink-0" />
               {t[label]}
             </Toggle>
           );
@@ -157,7 +157,7 @@ export function GroupChips({
 
   const allShown = grouping.visible.size === groups.length;
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <SectionLabel>
           {t.show}{" "}
@@ -204,7 +204,7 @@ export function GroupChips({
                 if (!longPressed.current) toggle(key);
               }}
               className={cn(
-                "flex min-h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs tabular-nums transition-colors select-none focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none disabled:cursor-default",
+                "flex min-h-7 items-center gap-2 rounded-full border px-3 text-xs tabular-nums transition-colors select-none focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none disabled:cursor-default",
                 shown
                   ? "border-tint/15 bg-tint/10 text-foreground hover:bg-tint/15"
                   : "border-dashed border-tint/15 text-muted-foreground/70 hover:border-tint/30 hover:text-foreground",
@@ -288,7 +288,7 @@ function PhaseChips({
     onChange(next);
   };
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <SectionLabel>
           {t.mcuPhases}{" "}
@@ -315,7 +315,7 @@ function PhaseChips({
               disabled={on && shown.size === 1}
               onClick={() => toggle(phase)}
               className={cn(
-                "flex min-h-7 items-center rounded-full border px-2.5 text-xs tabular-nums transition-colors select-none focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none disabled:cursor-default",
+                "flex min-h-7 items-center rounded-full border px-3 text-xs tabular-nums transition-colors select-none focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none disabled:cursor-default",
                 on
                   ? "border-tint/15 bg-tint/10 text-foreground hover:bg-tint/15"
                   : "border-dashed border-tint/15 text-muted-foreground/70 hover:border-tint/30 hover:text-foreground",

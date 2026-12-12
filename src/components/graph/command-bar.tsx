@@ -155,7 +155,7 @@ export function CommandBar({
               <Brand />
             </button>
           </div>
-          <div className="flex shrink-0 flex-col gap-3 px-2.5">
+          <div className="flex shrink-0 flex-col gap-3 px-3">
             <button
               type="button"
               onClick={() => openOverlay("palette")}
@@ -165,7 +165,7 @@ export function CommandBar({
               <span className="flex-1 text-left">{t.search}</span>
               <kbd
                 aria-hidden
-                className="rounded-item border border-tint/15 px-1 font-mono text-[0.625rem] text-muted-foreground"
+                className="rounded-item border border-tint/15 px-1 font-mono text-xs text-muted-foreground"
               >
                 /
               </kbd>
@@ -177,7 +177,7 @@ export function CommandBar({
               rows
             />
           </div>
-          <div className="mt-auto shrink-0 p-2.5 pt-4">
+          <div className="mt-auto shrink-0 p-3 pt-4">
             <SettingsMenu current={display} onOpen={onDisplayChange} side="left" tip="bottom" row />
           </div>
           {about}
@@ -203,7 +203,7 @@ export function CommandBar({
         data-slot="command-bar"
         className="pointer-events-none fixed top-4 right-4 z-40 flex flex-col items-end"
       >
-        <FabBar from="top" className="pointer-events-auto flex-col gap-2 px-1.5 py-3">
+        <FabBar from="top" className="pointer-events-auto flex-col gap-2 px-2 py-3">
           {search}
           {pages}
           {formatShown && format}
@@ -218,7 +218,7 @@ export function CommandBar({
       data-slot="command-bar"
       className="fixed inset-x-4 bottom-4 z-40 flex justify-center sm:bottom-6"
     >
-      <FabBar from="bottom" className="gap-2 px-3 py-1.5">
+      <FabBar from="bottom" className="gap-2 px-3 py-2">
         {search}
         {pages}
         {format}

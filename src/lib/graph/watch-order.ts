@@ -79,9 +79,21 @@ export function inWatchOrder(ids: string[], graph: WorkGraph): WorkNode[] {
 }
 
 // A route's works, in watch order.
-export function routeWorks(route: Route, graph: WorkGraph): WorkNode[] {
-  const ids = route.goal
+// A route's works: its own (a list, or a goal and what the goal builds on
+// directly), or, with `all`, everything those build on too, however far back.
+export function routeWorks(route: Route, graph: WorkGraph, all = false): WorkNode[] {
+  const own = route.goal
     ? [...(graph.incoming.get(route.goal) ?? []), route.goal]
     : (route.works ?? []);
-  return inWatchOrder(ids, graph);
+  if (!all) return inWatchOrder(own, graph);
+  const ids = new Set(own);
+  const stack = [...own];
+  while (stack.length > 0) {
+    for (const parent of graph.incoming.get(stack.pop()!) ?? []) {
+      if (ids.has(parent)) continue;
+      ids.add(parent);
+      stack.push(parent);
+    }
+  }
+  return inWatchOrder([...ids], graph);
 }

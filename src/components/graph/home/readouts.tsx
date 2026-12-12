@@ -25,7 +25,7 @@ export function Gauge({ works, minutes }: { works: Tally; minutes: Tally }) {
           aria-hidden
           className="absolute inset-0 fill-none stroke-current"
         >
-          <g className="hologram-spin" style={{ transformOrigin: `${c}px ${c}px` }}>
+          <g>
             {Array.from({ length: 60 }, (_, i) => {
               const a = (i * 6 * Math.PI) / 180;
               const long = i % 5 === 0;
@@ -52,7 +52,7 @@ export function Gauge({ works, minutes }: { works: Tally; minutes: Tally }) {
             strokeLinecap="round"
             strokeDasharray={`${length * filled} ${length}`}
             transform={`rotate(-90 ${c} ${c})`}
-            className="drop-shadow-[0_0_6px_currentColor] transition-[stroke-dasharray] duration-700"
+            className="transition-[stroke-dasharray] duration-700"
           />
         </svg>
         <span className="absolute inset-0 flex items-center justify-center font-mono text-xl font-medium text-foreground tabular-nums">
@@ -71,37 +71,49 @@ export function Gauge({ works, minutes }: { works: Tally; minutes: Tally }) {
 
 function Readout({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col xl:flex-row xl:items-baseline xl:gap-2">
-      <dt className="shrink-0 text-[0.6875rem] text-muted-foreground xl:w-24">{label}</dt>
-      <dd className="font-mono text-sm font-medium whitespace-nowrap tabular-nums">{value}</dd>
+    <div className="flex flex-col">
+      <dt className="shrink-0 text-xs text-muted-foreground">{label}</dt>
+      <dd className="font-mono text-xs font-medium whitespace-nowrap tabular-nums">{value}</dd>
     </div>
   );
 }
 
+// A subheading inside a readout, its icon in its tone.
+function Subhead({ icon: Icon, children }: { icon: typeof Layers; children: React.ReactNode }) {
+  return (
+    <p className="flex items-center gap-2 text-xs text-muted-foreground">
+      <Icon className="size-3 shrink-0" style={toneOf(Icon)} aria-hidden />
+      {children}
+    </p>
+  );
+}
+
+// The MCU's phases in one bar: a segment each, lit as far as it's watched.
 export function PhaseBars({ phases }: { phases: Progress["phases"] }) {
   const { t } = useI18n();
   return (
-    <div className="flex flex-col gap-1.5">
-      <p className="flex items-center gap-1.5 text-[0.6875rem] text-muted-foreground">
-        <Layers className="size-3 shrink-0" style={toneOf(Layers)} aria-hidden />
-        {t.byPhase}
-      </p>
-      <ol className="grid grid-cols-3 gap-x-1.5 gap-y-2">
+    <div className="flex flex-col gap-2">
+      <Subhead icon={Layers}>{t.byPhase}</Subhead>
+      <ol className="grid grid-cols-6 gap-2">
         {phases.map((p) => (
-          <li key={p.phase} aria-label={`${t.phase(p.phase)}: ${t.worksOf(p.watched, p.total)}`}>
+          <li
+            key={p.phase}
+            aria-label={`${t.phase(p.phase)}: ${t.worksOf(p.watched, p.total)}`}
+            className="flex min-w-0 flex-col gap-1"
+          >
+            <span aria-hidden className="h-2 overflow-hidden rounded-full bg-marquee/12">
+              <span
+                className="block h-full rounded-full bg-marquee transition-[width] duration-700"
+                style={{ width: `${share(p) * 100}%` }}
+              />
+            </span>
             <span
               aria-hidden
-              className="relative flex h-9 w-full items-end overflow-hidden rounded-item bg-marquee/10"
+              className="flex flex-col items-center font-mono text-xs/4 whitespace-nowrap tabular-nums"
             >
-              <span
-                className="w-full bg-marquee shadow-[0_0_8px_var(--marquee)] transition-[height] duration-700"
-                style={{ height: `${share(p) * 100}%` }}
-              />
-              <span className="absolute inset-0 flex flex-col items-center justify-center text-[0.6875rem]/tight whitespace-nowrap text-foreground [text-shadow:0_0_4px_rgb(0_0_0/0.9)]">
-                <span className="font-medium">{t.phase(p.phase)}</span>
-                <span className="font-mono tabular-nums">
-                  {p.watched}/{p.total}
-                </span>
+              <span className="text-marquee">{p.phase}</span>
+              <span className="text-muted-foreground">
+                {p.watched}/{p.total}
               </span>
             </span>
           </li>
@@ -111,37 +123,49 @@ export function PhaseBars({ phases }: { phases: Progress["phases"] }) {
   );
 }
 
-// Every franchise with something out, a thin bar each in its own color,
-// two to a row so they take little height.
+// Every franchise with something out in one bar, a segment each in its
+// color as wide as its works, lit as far as it's watched; named beneath.
 export function FranchiseBars({ franchises }: { franchises: Progress["franchises"] }) {
   const { t, franchiseLabel } = useI18n();
   return (
-    <div className="flex flex-col gap-1.5">
-      <p className="flex items-center gap-1.5 text-[0.6875rem] text-muted-foreground">
-        <Library className="size-3 shrink-0" style={toneOf(Library)} aria-hidden />
-        {t.byFranchise}
-      </p>
-      <ul className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+    <div className="flex flex-col gap-2">
+      <Subhead icon={Library}>{t.byFranchise}</Subhead>
+      <span aria-hidden className="flex h-2 gap-0.5">
+        {franchises.map((f) => (
+          <span
+            key={f.franchise}
+            className="relative min-w-1 overflow-hidden rounded-full"
+            style={{ flexGrow: f.total }}
+          >
+            <span
+              className={cn("absolute inset-0 opacity-20", FRANCHISE_META[f.franchise].colorClass)}
+            />
+            <span
+              className={cn(
+                "absolute inset-y-0 left-0 transition-[width] duration-700",
+                FRANCHISE_META[f.franchise].colorClass,
+              )}
+              style={{ width: `${share(f) * 100}%` }}
+            />
+          </span>
+        ))}
+      </span>
+      <ul className="grid grid-cols-2 gap-x-3 gap-y-1">
         {franchises.map((f) => (
           <li
             key={f.franchise}
             aria-label={`${franchiseLabel(f.franchise)}: ${t.worksOf(f.watched, f.total)}`}
-            className="flex flex-col gap-0.5"
+            className="flex min-w-0 items-center gap-1 text-xs"
           >
-            <span aria-hidden className="flex items-baseline justify-between gap-1 text-[0.625rem]">
-              <span className="truncate text-foreground/80">{franchiseLabel(f.franchise)}</span>
-              <span className="font-mono text-muted-foreground tabular-nums">
-                {f.watched}/{f.total}
-              </span>
+            <span
+              aria-hidden
+              className={cn("size-2 rounded-full", FRANCHISE_META[f.franchise].colorClass)}
+            />
+            <span aria-hidden className="truncate text-foreground/80">
+              {franchiseLabel(f.franchise)}
             </span>
-            <span aria-hidden className="h-1 overflow-hidden rounded-full bg-tint/10">
-              <span
-                className={cn(
-                  "block h-full rounded-full transition-[width] duration-700",
-                  FRANCHISE_META[f.franchise].colorClass,
-                )}
-                style={{ width: `${share(f) * 100}%` }}
-              />
+            <span aria-hidden className="ml-auto font-mono text-muted-foreground tabular-nums">
+              {f.watched}/{f.total}
             </span>
           </li>
         ))}
@@ -168,7 +192,7 @@ export function YearBars({ watched }: { watched: ReadonlySet<string> }) {
   }, []);
   const most = Math.max(...years.map((y) => y.works.length));
   return (
-    <div className="flex h-20 shrink-0 flex-col gap-1 lg:h-auto lg:max-h-36 lg:min-h-0 lg:flex-1">
+    <div className="flex h-20 shrink-0 flex-col gap-1 lg:h-auto lg:min-h-12 lg:flex-1 lg:shrink">
       <ol className="flex min-h-0 flex-1 items-end gap-px">
         {years.map(({ year, works }) => {
           const seen = works.filter((w) => watched.has(w.id)).length;
@@ -183,10 +207,7 @@ export function YearBars({ watched }: { watched: ReadonlySet<string> }) {
                 className="flex w-full flex-col-reverse overflow-hidden rounded-t-xs"
                 style={{ height: `${(works.length / most) * 100}%` }}
               >
-                <span
-                  className="w-full bg-marquee shadow-[0_0_6px_var(--marquee)]"
-                  style={{ flexGrow: seen }}
-                />
+                <span className="w-full bg-marquee" style={{ flexGrow: seen }} />
                 <span
                   className="w-full bg-tint/15"
                   style={{ flexGrow: works.length - seen - coming }}
@@ -200,7 +221,7 @@ export function YearBars({ watched }: { watched: ReadonlySet<string> }) {
           );
         })}
       </ol>
-      <div className="flex justify-between font-mono text-[0.6875rem] text-muted-foreground tabular-nums">
+      <div className="flex justify-between font-mono text-xs text-muted-foreground tabular-nums">
         <span>{years[0].year}</span>
         <span>{years[Math.floor(years.length / 2)].year}</span>
         <span>{years.at(-1)!.year}</span>
@@ -256,12 +277,12 @@ export function WorkCells({
           }),
         )}
       </ol>
-      <ul className="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[0.6875rem] text-muted-foreground">
+      <ul className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
         {BY_FRANCHISE.map(({ franchise }) => (
           <li key={franchise} className="flex items-center gap-1">
             <span
               aria-hidden
-              className={`size-1.5 rounded-full ${FRANCHISE_META[franchise].colorClass}`}
+              className={`size-2 rounded-full ${FRANCHISE_META[franchise].colorClass}`}
             />
             {franchiseLabel(franchise)}
           </li>

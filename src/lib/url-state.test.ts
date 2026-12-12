@@ -78,7 +78,8 @@ describe("url state", () => {
 
   it("reads the screen from the path, and still from a link's view from before", () => {
     expect(parseUrlState("", "/ja/characters").display).toBe("characters");
-    expect(parseUrlState("", "/en/watching").display).toBe("records");
+    // Records live on home now: their old address opens it.
+    expect(parseUrlState("", "/en/watching").display).toBe("home");
     expect(parseUrlState("?layout=list", "/ja/works").display).toBe("list");
     // The works' page without a layout opens on the device's own.
     expect(parseUrlState("", "/ja/works").display).toBeNull();

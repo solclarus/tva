@@ -1,8 +1,9 @@
 import {
   CalendarDays,
-  ChevronDown,
+  ChevronsDownUp,
+  ChevronsUpDown,
   ChevronLeft,
-  ChevronUp,
+  CheckCheck,
   Clock,
   Earth,
   Library,
@@ -10,14 +11,13 @@ import {
   MoveRight,
   MonitorPlay,
   Shapes,
-  Signpost,
   Users,
   X,
   Film,
 } from "lucide-react";
 import { AnimatePresence, type Variants } from "motion/react";
 import * as m from "motion/react-m";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 import { CHARACTER_BY_ID, type Character } from "@/data/characters";
 import { CROSSINGS } from "@/data/crossings";
@@ -33,6 +33,7 @@ import {
   type EarthId,
   type WorkNode,
 } from "@/data/works";
+import { useBulkMark } from "@/lib/bulk-mark";
 import { characterWorks, charactersIn, peopleOf } from "@/lib/characters";
 import { WORK_BY_ID, WORK_GRAPHS, type WorkGraph } from "@/lib/graph/relations";
 import { routeWorks, watchFirst } from "@/lib/graph/watch-order";
@@ -41,11 +42,13 @@ import { daysUntil, formatRelease } from "@/lib/release-date";
 import { runtimeOf, totalRuntime } from "@/lib/runtime";
 import { usePhone } from "@/lib/use-wide";
 import { cn } from "@/lib/utils";
+import { useRouteScope, useWatchFirstScope } from "@/lib/watch-first-scope";
 import { useWatched } from "@/lib/watched";
 
-import { BulkWatched, ICON_BUTTON, ShareWork, WatchedToggle } from "./card-buttons";
+import { ICON_BUTTON, WatchedToggle } from "./card-buttons";
 import { toneOf } from "./icon-tones";
-import { MEDIUM_META } from "./medium-badge";
+import { ICON } from "./icons";
+import { EarthTag, FranchiseTag, MediumChip } from "./medium-badge";
 import { Portrait } from "./portrait";
 import { Poster } from "./poster";
 import { SideCount } from "./side-list";
@@ -112,9 +115,18 @@ export function DetailPanel({
 
   // What the card lists, in watch order: a work's prerequisites (when
   // folded out), a route's works, or a character's, cameos marked.
-  const steps = work ? watchFirst(work.id, graph) : [];
+  const allSteps = work ? watchFirst(work.id, graph) : [];
+  // Everything it builds on, or only what it builds on directly (a toggle
+  // over the list, remembered).
+  const [scope, setScope] = useWatchFirstScope();
+  const directCount = allSteps.filter((s) => s.direct).length;
+  const steps = scope === "direct" ? allSteps.filter((s) => s.direct) : allSteps;
+  // A route's own works, or with all they build on (a toggle, remembered).
+  const [routeScope, setRouteScope] = useRouteScope();
+  const routeOwn = route ? routeWorks(route, WORK_GRAPHS.all) : [];
+  const routeAll = route ? routeWorks(route, WORK_GRAPHS.all, true) : [];
   const items: CardItem[] | null = route
-    ? routeWorks(route, WORK_GRAPHS.all).map((w) => ({ work: w }))
+    ? (routeScope === "all" ? routeAll : routeOwn).map((w) => ({ work: w }))
     : character
       ? characterWorks(character.id).map(({ work: w, appearance }) => ({
           work: w,
@@ -134,9 +146,9 @@ export function DetailPanel({
   const phone = usePhone();
   useOutsideClose(cardRef, view !== null, cardKey, onClose);
 
-  // Along the card's top right: share (a work), a step smaller or larger,
-  // and ✕ (the titles keep clear of all three). Folded to a bar, a work's
-  // watched toggle comes up beside them.
+  // Along the card's top right: one button to fold the card to its brief
+  // form or open it in full, and ✕. Folded to a bar, a work's watched
+  // toggle comes up beside them.
   const controls = view && (
     <m.div
       initial={{ opacity: 0 }}
@@ -145,30 +157,22 @@ export function DetailPanel({
       className="flex shrink-0 items-center gap-0.5"
     >
       {compact && work && (
-        <span className="mr-1.5">
+        <span className="mr-2">
           <WatchedToggle work={work} />
         </span>
       )}
-      {work && !compact && <ShareWork work={work} before={steps.length} />}
       <button
         type="button"
-        onClick={() => onResize(-1)}
-        disabled={compact}
-        className={cn(ICON_BUTTON, "disabled:opacity-30")}
-        aria-label={t.collapseCard}
-        title={t.collapseCard}
+        onClick={() => onResize(size === "large" ? -1 : 1)}
+        className={ICON_BUTTON}
+        aria-label={size === "large" ? t.collapseCard : t.expandCard}
+        title={size === "large" ? t.collapseCard : t.expandCard}
       >
-        <ChevronUp className="size-4" />
-      </button>
-      <button
-        type="button"
-        onClick={() => onResize(1)}
-        disabled={size === "large"}
-        className={cn(ICON_BUTTON, "disabled:opacity-30")}
-        aria-label={t.expandCard}
-        title={t.expandCard}
-      >
-        <ChevronDown className="size-4" />
+        {size === "large" ? (
+          <ChevronsDownUp className="size-4" />
+        ) : (
+          <ChevronsUpDown className="size-4" />
+        )}
       </button>
       <button
         type="button"
@@ -214,7 +218,7 @@ export function DetailPanel({
             }
             transition={FLOAT}
             data-compact={compact || undefined}
-            className="pointer-events-auto relative flex max-h-[85dvh] w-full max-w-xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-6 data-compact:pt-[calc(env(safe-area-inset-top)+0.5rem)] data-compact:pb-5 sm:max-h-[calc(100dvh-10rem)] sm:py-3 sm:data-compact:py-2 lg:max-h-[calc(100dvh-3rem)] lg:px-5 lg:py-4"
+            className="group/card pointer-events-auto relative flex max-h-[85dvh] w-full max-w-xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-6 data-compact:pt-[calc(env(safe-area-inset-top)+0.5rem)] data-compact:pb-5 sm:max-h-[calc(100dvh-10rem)] sm:py-3 sm:data-compact:py-2 lg:max-h-[calc(100dvh-3rem)] lg:px-5 lg:py-4 xl:max-h-[calc(100dvh-var(--top)-3.5rem)]"
           >
             <m.div
               aria-hidden
@@ -225,6 +229,12 @@ export function DetailPanel({
             >
               {work && <PosterWash work={work} />}
             </m.div>
+            {/* Picking works in its list: the card's edge glows, as the
+                screen's does in the list of works. */}
+            <div
+              aria-hidden
+              className="select-glow on-card hidden rounded-b-surface group-has-data-marking/card:block sm:rounded-surface"
+            />
 
             {compact ? (
               // Folded: a line saying what's selected; tapping it unfolds.
@@ -233,7 +243,7 @@ export function DetailPanel({
                   type="button"
                   onClick={() => onResize(1)}
                   data-slot="detail-title"
-                  className="min-w-0 flex-1 truncate rounded-full py-1 text-left text-sm font-semibold focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+                  className="min-w-0 flex-1 truncate rounded-full py-1 text-left text-xs font-semibold focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
                 >
                   {labelOf(view)}
                 </button>
@@ -252,9 +262,9 @@ export function DetailPanel({
                         type="button"
                         onClick={onBack}
                         aria-label={t.backTo(labelOf(previous))}
-                        className="mb-1.5 -ml-1.5 flex max-w-[calc(100%-4rem)] items-center gap-0.5 rounded-full py-0.5 pr-2 pl-1 text-xs text-muted-foreground transition-colors hover:bg-tint/10 hover:text-foreground"
+                        className="mb-2 -ml-2 flex max-w-[calc(100%-4rem)] items-center gap-0.5 rounded-full py-0.5 pr-2 pl-1 text-xs text-muted-foreground transition-colors hover:bg-tint/10 hover:text-foreground"
                       >
-                        <ChevronLeft className="size-3.5 shrink-0" aria-hidden />
+                        <ChevronLeft className="size-4 shrink-0" aria-hidden />
                         <span className="truncate">{labelOf(previous)}</span>
                       </button>
                     )}
@@ -276,7 +286,9 @@ export function DetailPanel({
                         onTogglePanel={onTogglePanel}
                       />
                     )}
-                    {route && <RouteHeader key={route.id} route={route} />}
+                    {route && (
+                      <RouteHeader key={route.id} route={route} all={routeScope === "all"} />
+                    )}
                     {earth && <EarthHeader key={earth} earth={earth} count={cast?.length ?? 0} />}
                     {character && (
                       <CharacterHeader
@@ -321,6 +333,27 @@ export function DetailPanel({
                       ) : (
                         <CardList
                           items={items!}
+                          tool={
+                            // Only where there's more than the work's or
+                            // route's own.
+                            route
+                              ? routeOwn.length < routeAll.length && (
+                                  <ScopeSwitch
+                                    label={t.routeWithAll}
+                                    on={routeScope === "all"}
+                                    onChange={(on) => setRouteScope(on ? "all" : "direct")}
+                                  />
+                                )
+                              : view?.kind === "work" &&
+                                view.panel === "before" &&
+                                directCount < allSteps.length && (
+                                  <ScopeSwitch
+                                    label={t.watchFirstDirect}
+                                    on={scope === "direct"}
+                                    onChange={(on) => setScope(on ? "direct" : "all")}
+                                  />
+                                )
+                          }
                           label={work ? t.watchBefore(titleOf(work)) : labelOf(view)}
                           showTotal={!!work || !!character}
                           onPick={onPick}
@@ -331,19 +364,6 @@ export function DetailPanel({
                 </AnimatePresence>
               </div>
             )}
-            {/* The sheet's grip, on a phone: swipe up to close, down to unfold. */}
-            {phone && (
-              <m.div
-                aria-hidden
-                onPanEnd={(_, info) => {
-                  if (info.offset.y < -24) onClose();
-                  else if (info.offset.y > 24) onResize(1);
-                }}
-                className="absolute inset-x-0 bottom-0 flex h-6 cursor-grab touch-none items-center justify-center"
-              >
-                <span className="h-1 w-10 rounded-full bg-tint/30" />
-              </m.div>
-            )}
           </m.div>
         )}
       </AnimatePresence>
@@ -351,7 +371,7 @@ export function DetailPanel({
   );
 }
 
-function PosterWash({ work }: { work: WorkNode }) {
+export function PosterWash({ work }: { work: WorkNode }) {
   return (
     <AnimatePresence initial={false}>
       <m.div
@@ -366,7 +386,7 @@ function PosterWash({ work }: { work: WorkNode }) {
           <img
             src={posterUrl(work, "w154")}
             alt=""
-            className="absolute inset-0 size-full scale-150 object-cover opacity-70 blur-3xl saturate-150 in-[.light]:opacity-30"
+            className="absolute inset-0 size-full scale-150 object-cover opacity-35 blur-3xl in-[.light]:opacity-20"
           />
         ) : (
           <div
@@ -393,11 +413,10 @@ function WorkHeader({
   panel: WorkPanel | null;
   onTogglePanel: (panel: WorkPanel) => void;
 }) {
-  const { t, titleOf, franchiseLabel, earthLabel, locale } = useI18n();
+  const { t, titleOf, locale } = useI18n();
   const runtime = runtimeOf(work);
   const upcoming = isUpcoming(work);
   const days = daysUntil(work);
-  const MediumIcon = MEDIUM_META[mediumOf(work)].icon;
   return (
     <m.div
       variants={CONTENTS}
@@ -412,7 +431,7 @@ function WorkHeader({
         <m.span variants={ITEM} className="block">
           <span
             data-slot="detail-title"
-            className="block pr-24 text-base/snug font-semibold tracking-tight text-balance sm:text-lg/snug"
+            className="block pr-24 text-base/snug font-semibold tracking-tight text-balance sm:text-xl/snug"
           >
             {titleOf(work)}
           </span>
@@ -426,30 +445,19 @@ function WorkHeader({
       {/* What it is, as a list of properties: a name and its value a row. */}
       <m.dl variants={ITEM} className="col-span-2 flex flex-col sm:col-span-1 sm:col-start-2">
         <Fact icon={Shapes} label={t.factMedium}>
-          <MediumIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-          {t[MEDIUM_META[mediumOf(work)].label]}
+          <MediumChip medium={mediumOf(work)} />
         </Fact>
         <Fact icon={Library} label={t.franchise}>
-          <span
-            className={`size-2 shrink-0 rounded-full ${FRANCHISE_META[work.franchise].colorClass}`}
-          />
-          <span className="truncate">
-            {franchiseLabel(work.franchise)}
-            {/* An MCU work's phase goes with its franchise, keeping the facts
-                to pairs: type and franchise, Earth and release, running
-                time and streaming. */}
-            {work.phase !== undefined && (
-              <span className="text-muted-foreground"> · {t.phase(work.phase)}</span>
-            )}
-          </span>
+          <FranchiseTag franchise={work.franchise} />
+          {/* An MCU work's phase goes with its franchise. */}
+          {work.phase !== undefined && (
+            <span className="truncate text-muted-foreground">{t.phase(work.phase)}</span>
+          )}
         </Fact>
         <Fact icon={Earth} label={t.earth}>
-          <span className="flex flex-wrap gap-x-2 gap-y-0.5">
+          <span className="flex flex-wrap gap-1">
             {earthsOf(work).map((earth) => (
-              <span key={earth} className="flex items-center gap-1">
-                <span className={`size-2 rounded-full ${EARTH_META[earth].colorClass}`} />
-                {earthLabel(earth)}
-              </span>
+              <EarthTag key={earth} earth={earth} />
             ))}
           </span>
         </Fact>
@@ -477,7 +485,7 @@ function WorkHeader({
       </m.dl>
       <m.div
         variants={ITEM}
-        className="col-span-2 flex items-center justify-between gap-3 border-t border-tint/8 pt-2.5"
+        className="col-span-2 flex items-center justify-between gap-3 border-t border-tint/8 pt-3"
       >
         <WorkTabs work={work} before={before} panel={panel} onTogglePanel={onTogglePanel} labeled />
         <WatchedToggle work={work} labeled />
@@ -516,15 +524,15 @@ function WorkTabs({
           title={`${t.watchFirst} · ${t.watchFirstCount(before)}`}
           className={TAB}
         >
-          <ListOrdered className="size-3.5" style={toneOf(ListOrdered)} aria-hidden />
+          <ListOrdered className="size-4" style={toneOf(ListOrdered)} aria-hidden />
           {/* One run of text, "Watch first 21", as its name begins. */}
           {/* "Watch first 5" as one run of text, as its name begins. */}
           {labeled && `${t.tabWatchFirst} `}
           <span className={TAB_COUNT}>{before}</span>
         </button>
       ) : (
-        <span className="inline-flex h-7 items-center gap-1.5 px-2 text-[0.8125rem] text-muted-foreground">
-          <ListOrdered className="size-3.5" aria-hidden />
+        <span className="inline-flex h-7 items-center gap-2 px-2 text-xs text-muted-foreground">
+          <ListOrdered className="size-4" aria-hidden />
           {t.startHere}
         </span>
       )}
@@ -537,7 +545,7 @@ function WorkTabs({
           title={`${t.characters} · ${castCount}`}
           className={TAB}
         >
-          <Users className="size-3.5" style={toneOf(Users)} aria-hidden />
+          <Users className="size-4" style={toneOf(Users)} aria-hidden />
           {/* One run of text, "Watch first 21", as its name begins. */}
           {labeled && `${t.tabCast} `}
           <span className={TAB_COUNT}>{castCount}</span>
@@ -558,7 +566,7 @@ function WorkBrief({
   panel: WorkPanel | null;
   onTogglePanel: (panel: WorkPanel) => void;
 }) {
-  const { t, titleOf, franchiseLabel } = useI18n();
+  const { t, titleOf } = useI18n();
   const runtime = runtimeOf(work);
   return (
     <m.div
@@ -580,14 +588,10 @@ function WorkBrief({
         </m.span>
         <m.span
           variants={ITEM}
-          className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground"
+          className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground"
         >
-          <span
-            className={`size-2 shrink-0 rounded-full ${FRANCHISE_META[work.franchise].colorClass}`}
-            aria-hidden
-          />
-          {franchiseLabel(work.franchise)}
-          {work.phase !== undefined && <span>· {t.phase(work.phase)}</span>}
+          <FranchiseTag franchise={work.franchise} small />
+          {work.phase !== undefined && <span>{t.phase(work.phase)}</span>}
           <span className="tabular-nums">· {work.releaseDate.slice(0, 4)}</span>
           {runtime && <span className="tabular-nums">· {t.duration(runtime.minutes)}</span>}
         </m.span>
@@ -638,13 +642,13 @@ function Fact({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid min-h-7 grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-2 text-[0.8125rem]">
+    <div className="grid min-h-7 grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-2 text-xs">
       <dt className="flex items-center gap-2 whitespace-nowrap text-muted-foreground">
         {/* Each property's icon in a color of its own (see icon-tones.ts). */}
         <Icon style={toneOf(Icon)} className="size-4 shrink-0" strokeWidth={2.1} />
         {label}
       </dt>
-      <dd className="flex min-w-0 items-center gap-1.5">{children}</dd>
+      <dd className="flex min-w-0 items-center gap-2">{children}</dd>
     </div>
   );
 }
@@ -671,7 +675,7 @@ function EarthHeader({ earth, count }: { earth: EarthId; count: number }) {
         <m.span
           variants={ITEM}
           data-slot="detail-title"
-          className="block text-base/snug font-semibold tracking-tight text-balance sm:text-lg/snug"
+          className="block text-base/snug font-semibold tracking-tight text-balance sm:text-xl/snug"
         >
           {about ?? earthLabel(earth)}
         </m.span>
@@ -684,10 +688,11 @@ function EarthHeader({ earth, count }: { earth: EarthId; count: number }) {
   );
 }
 
-function RouteHeader({ route }: { route: (typeof ROUTES)[number] }) {
+function RouteHeader({ route, all }: { route: (typeof ROUTES)[number]; all: boolean }) {
   const { t, locale } = useI18n();
   const ja = locale === "ja";
-  const works = routeWorks(route, WORK_GRAPHS.all);
+  // Counted as the list below is: its own works, or with all before them.
+  const works = routeWorks(route, WORK_GRAPHS.all, all);
   const { minutes } = totalRuntime(works);
   return (
     <m.div
@@ -696,20 +701,16 @@ function RouteHeader({ route }: { route: (typeof ROUTES)[number] }) {
       animate="shown"
       className="flex items-start gap-3 sm:gap-4"
     >
-      <m.span
-        variants={ITEM}
-        className="flex size-11 shrink-0 items-center justify-center rounded-item bg-marquee/15 text-marquee ring-1 ring-marquee/30"
-      >
-        <Signpost className="size-5" aria-hidden />
-      </m.span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pr-24">
-        <m.span variants={ITEM} className="text-xs text-muted-foreground">
+      <span className="flex min-w-0 flex-1 flex-col gap-1 pr-24">
+        {/* What it is, small: the route's icon and its kind, side by side. */}
+        <m.span variants={ITEM} className="flex items-center gap-2 text-xs text-muted-foreground">
+          <ICON.route className="size-4" style={toneOf(ICON.route)} aria-hidden />
           {t.routes}
         </m.span>
         <m.span
           variants={ITEM}
           data-slot="detail-title"
-          className="block text-base/snug font-semibold tracking-tight text-balance sm:text-lg/snug"
+          className="block text-base/snug font-semibold tracking-tight text-balance sm:text-xl/snug"
         >
           {ja ? route.titleJa : route.title}
         </m.span>
@@ -733,10 +734,41 @@ interface CardItem {
 
 // A fold-out's tab: quiet text with its count in a small badge, lit only
 // while open.
-const TAB =
-  "group inline-flex h-7 items-center gap-1.5 rounded-item px-2 text-[0.8125rem] whitespace-nowrap text-muted-foreground transition-colors hover:bg-tint/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-expanded:bg-tint/10 aria-expanded:text-foreground";
-const TAB_COUNT =
-  "rounded-item bg-tint/10 px-1 font-mono text-[0.6875rem]/4 tabular-nums text-foreground/80";
+export const TAB =
+  "group inline-flex h-7 items-center gap-2 rounded-item px-2 text-xs whitespace-nowrap text-muted-foreground transition-colors hover:bg-tint/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-expanded:bg-tint/10 aria-expanded:text-foreground";
+// How much a list shows, as a small switch in its heading's row: on, the
+// list narrows to the nearest works (a work's) or widens to all before
+// them (a route's). A switch, not tabs, so it isn't taken for the card's.
+function ScopeSwitch({
+  label,
+  on,
+  onChange,
+}: {
+  label: string;
+  on: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      onClick={() => onChange(!on)}
+      className="group inline-flex h-7 shrink-0 items-center gap-2 rounded-item px-2 text-xs whitespace-nowrap text-muted-foreground transition-colors hover:bg-tint/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-checked:text-foreground"
+    >
+      <span
+        aria-hidden
+        className="group-aria-checked: relative h-4 w-7 shrink-0 rounded-full bg-tint/15 transition-colors group-aria-checked:bg-marquee"
+      >
+        <span className="absolute top-0.5 left-0.5 size-3 rounded-full bg-foreground/80 shadow-sm transition-transform duration-200 group-aria-checked:translate-x-3 group-aria-checked:bg-background" />
+      </span>
+      {label}
+    </button>
+  );
+}
+
+export const TAB_COUNT =
+  "rounded-item bg-tint/10 px-1 font-mono text-xs/4 tabular-nums text-foreground/80";
 
 function CastList({
   cast,
@@ -747,7 +779,7 @@ function CastList({
   label: string;
   onPick: (id: string) => void;
 }) {
-  const { t, locale, earthLabel } = useI18n();
+  const { t, locale } = useI18n();
   return (
     <div className="flex min-h-0 flex-col pt-3">
       <ol
@@ -761,26 +793,22 @@ function CastList({
               <button
                 type="button"
                 onClick={() => onPick(character.id)}
-                className="flex w-full items-center gap-2.5 rounded-item p-1.5 text-left transition-colors hover:bg-tint/7 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+                className="flex w-full items-center gap-3 rounded-item p-2 text-left transition-colors hover:bg-tint/7 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
               >
                 <Portrait character={character} className="size-8" />
                 <span className="min-w-0 flex-1">
-                  <span className="line-clamp-1 text-[0.8125rem]/snug font-medium [word-break:auto-phrase]">
+                  <span className="line-clamp-1 text-xs/snug font-medium [word-break:auto-phrase]">
                     {locale === "ja" ? character.nameJa : character.name}
                   </span>
-                  <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+                  <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
                     {appearance === "cameo" && (
-                      <span className="rounded-full border border-tint/15 px-1.5 text-[0.6875rem]/4">
+                      <span className="rounded-full border border-tint/15 px-2 text-xs/4">
                         {t.cameo}
                       </span>
                     )}
                     {/* Their Earth, named, and their works as a count: the
                         card they open says the rest. */}
-                    <span
-                      aria-hidden
-                      className={`size-1.5 rounded-full ${EARTH_META[character.earth].colorClass}`}
-                    />
-                    {earthLabel(character.earth)}
+                    <EarthTag earth={character.earth} small />
                     <SideCount icon={Film} n={works} label={t.appearsIn(works)} className="ml-1" />
                   </span>
                 </span>
@@ -810,13 +838,12 @@ function CharacterHeader({ character, count }: { character: Character; count: nu
         <m.span
           variants={ITEM}
           data-slot="detail-title"
-          className="block text-base/snug font-semibold tracking-tight text-balance [word-break:auto-phrase] sm:text-lg/snug"
+          className="block text-base/snug font-semibold tracking-tight text-balance [word-break:auto-phrase] sm:text-xl/snug"
         >
           {locale === "ja" ? character.nameJa : character.name}
         </m.span>
-        <m.span variants={ITEM} className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span className={`size-2 rounded-full ${EARTH_META[character.earth].colorClass}`} />
-          {earthLabel(character.earth)}
+        <m.span variants={ITEM} className="flex items-center gap-2 text-xs text-muted-foreground">
+          <EarthTag earth={character.earth} small />
           {/* Our world's Stan Lee is tied to no work: a word on him instead. */}
           {character.earth === "1218" ? (
             <span className="font-semibold text-marquee italic">· {t.excelsior}</span>
@@ -833,12 +860,10 @@ function CharacterHeader({ character, count }: { character: Character; count: nu
           <m.span
             key={crossing.to}
             variants={ITEM}
-            className="flex items-center gap-1.5 text-xs text-marquee"
+            className="flex items-center gap-2 text-xs text-marquee"
           >
-            <MoveRight className="size-3.5 shrink-0" aria-hidden />
-            <span
-              className={`size-2 shrink-0 rounded-full ${EARTH_META[crossing.to].colorClass}`}
-            />
+            <MoveRight className="size-4 shrink-0" aria-hidden />
+            <EarthTag earth={crossing.to} small />
             {t.crossedTo(earthLabel(crossing.to), titleOf(WORK_BY_ID.get(crossing.work)!))}
           </m.span>
         ))}
@@ -847,19 +872,25 @@ function CharacterHeader({ character, count }: { character: Character; count: nu
   );
 }
 
+// A small action at a card list's head: mark several, and Done.
+const LIST_ACTION =
+  "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs whitespace-nowrap text-muted-foreground transition-colors hover:bg-tint/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none";
+
 function CardList({
   items,
   label,
   heading,
   showTotal,
-  bulk = true,
   onPick,
+  tool,
 }: {
   items: CardItem[];
+  // A control over the list, such as how much of it to show, beside
+  // Mark several.
+  tool?: React.ReactNode;
   label: string;
   heading?: string;
   showTotal: boolean;
-  bulk?: boolean;
   onPick: (id: string) => void;
 }) {
   const { t } = useI18n();
@@ -867,11 +898,16 @@ function CardList({
   const works = items.map((item) => item.work);
   const { minutes, missing } = totalRuntime(works);
   const left = totalRuntime(works.filter((w) => !watched.has(w.id)));
+  // Marking several of the list at once, as in the works' list: each tap
+  // flips a work, kept at once; Done leaves it as it is.
+  const [marking, setMarking] = useState(false);
+  const bulk = useBulkMark();
+  const markable = works.some((w) => !isUpcoming(w));
   return (
-    <div className="flex min-h-0 flex-col pt-3">
-      {(heading || (showTotal && minutes > 0) || bulk) && (
-        <div className="flex min-h-7 items-center justify-between gap-2 px-2 pb-1.5">
-          <p className="text-xs text-muted-foreground tabular-nums">
+    <div data-marking={marking || undefined} className="flex min-h-0 flex-col pt-3">
+      {(heading || (showTotal && minutes > 0) || markable || tool) && (
+        <div className="flex min-h-7 items-center justify-between gap-2 px-2 pb-2">
+          <p className="min-w-0 truncate text-xs text-muted-foreground tabular-nums">
             {heading && <span className="font-medium text-foreground/80">{heading}</span>}
             {showTotal && minutes > 0 && (
               <>
@@ -880,7 +916,26 @@ function CardList({
               </>
             )}
           </p>
-          {bulk && <BulkWatched works={works} />}
+          <span className="flex shrink-0 items-center gap-1">
+            {tool}
+            {markable && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (marking) bulk.reset();
+                  setMarking(!marking);
+                }}
+                aria-pressed={marking}
+                className={cn(
+                  LIST_ACTION,
+                  marking && "bg-marquee text-background hover:bg-marquee/90 hover:text-background",
+                )}
+              >
+                <CheckCheck className="size-4" aria-hidden />
+                {marking ? t.bulkDone : t.selectWorks}
+              </button>
+            )}
+          </span>
         </div>
       )}
       <ol
@@ -893,7 +948,16 @@ function CardList({
             id={`card-${work.id}`}
             work={work}
             note={note}
-            onSelect={onPick}
+            check={
+              marking
+                ? {
+                    checked: bulk.isOn(work.id),
+                    changed: bulk.changed(work.id),
+                    disabled: isUpcoming(work),
+                  }
+                : undefined
+            }
+            onSelect={marking ? () => bulk.flip(work.id) : onPick}
             brief
           />
         ))}

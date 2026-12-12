@@ -26,6 +26,7 @@ import { cn } from "@/lib/utils";
 
 import type { Room } from "./character-map";
 import { attachDesktopInput, keepInView } from "./desktop-input";
+import { EarthTag } from "./medium-badge";
 import { Portrait } from "./portrait";
 import { useTapAway } from "./use-tap-away";
 import { ZoomFab } from "./zoom-fab";
@@ -53,7 +54,6 @@ export function EarthCircles({
   placed,
   standing,
   counts,
-  met,
   currentId,
   pickedEarth,
   onPick,
@@ -65,8 +65,6 @@ export function EarthCircles({
   placed: Placed[];
   standing: Map<string, "lead" | "major">;
   counts: Map<string, number>;
-  // Everyone met in the works watched; null before anything is watched.
-  met: Set<string> | null;
   currentId: string | null;
   pickedEarth: EarthId | null;
   onPick: (id: string) => void;
@@ -91,15 +89,6 @@ export function EarthCircles({
     [placed, currentId],
   );
   const teams = useMemo(() => teamAngles(placed), [placed]);
-  const metBy = useMemo(() => {
-    const by = new Map<string, number>();
-    if (met)
-      for (const p of placed) {
-        if (met.has(p.character.id))
-          by.set(p.character.earth, (by.get(p.character.earth) ?? 0) + 1);
-      }
-    return by;
-  }, [placed, met]);
 
   const width = window.innerWidth - room.left - room.right;
   const height = window.innerHeight - room.top - room.bottom;
@@ -339,7 +328,7 @@ export function EarthCircles({
                           fill="none"
                         />
                         <text
-                          className="fill-current font-mono text-[17px] font-medium tracking-[0.25em]"
+                          className="fill-current font-mono text-base font-medium tracking-[0.25em]"
                           textAnchor="middle"
                         >
                           <textPath href={`#team-${team}`} startOffset="50%">
@@ -365,7 +354,7 @@ export function EarthCircles({
                 {crossings.map(({ crossing, end }) => (
                   <div
                     key={crossing.to}
-                    className="absolute z-30 -translate-1/2 rounded-full bg-marquee px-2.5 py-1 text-xs font-medium whitespace-nowrap text-background shadow-lg shadow-black/50"
+                    className="absolute z-30 -translate-1/2 rounded-full bg-marquee px-3 py-1 text-xs font-medium whitespace-nowrap text-background shadow-lg shadow-black/50"
                     style={{ left: end.x, top: end.y, scale: "var(--pin-scale)" }}
                   >
                     {t.crossedTo(earthLabel(crossing.to), titleOf(WORK_BY_ID.get(crossing.work)!))}
@@ -393,26 +382,20 @@ export function EarthCircles({
                     >
                       <span
                         className={cn(
-                          "flex items-center gap-1.5 font-semibold whitespace-nowrap",
-                          inside ? "text-base" : "text-sm",
+                          "flex items-center gap-2 font-semibold whitespace-nowrap",
+                          inside ? "text-base" : "text-xs",
                         )}
                       >
-                        <span
-                          className={`size-2.5 rounded-full ${EARTH_META[c.earth].colorClass}`}
+                        <EarthTag
+                          earth={c.earth}
+                          className={cn(
+                            "bg-background/60 backdrop-blur-sm",
+                            inside ? "text-xs" : "text-xs",
+                          )}
                         />
-                        {earthLabel(c.earth)}
                         {count > 0 && (
                           <span className="font-mono text-xs font-normal text-muted-foreground tabular-nums">
-                            {met ? (
-                              <>
-                                <span aria-hidden>{`${metBy.get(c.earth) ?? 0}/${count}`}</span>
-                                <span className="sr-only">
-                                  {t.metOf(metBy.get(c.earth) ?? 0, count)}
-                                </span>
-                              </>
-                            ) : (
-                              count
-                            )}
+                            {count}
                           </span>
                         )}
                       </span>
@@ -439,7 +422,6 @@ export function EarthCircles({
                     named={named || (counts.get(p.character.earth) ?? 0) <= FEW}
                     current={p.character.id === currentId}
                     dim={!!pickedEarth && p.character.earth !== pickedEarth}
-                    unmet={!!met && !met.has(p.character.id)}
                     onPick={onPick}
                   />
                 ))}
@@ -474,7 +456,6 @@ function Icon({
   named,
   current,
   dim,
-  unmet,
   onPick,
 }: {
   character: Character;
@@ -489,7 +470,6 @@ function Icon({
   // Another Earth is picked in the list.
   dim: boolean;
   // In none of the works watched yet.
-  unmet: boolean;
   onPick: (id: string) => void;
 }) {
   const { t, locale, earthLabel } = useI18n();
@@ -542,10 +522,6 @@ function Icon({
               !major &&
               !current &&
               "border opacity-75 saturate-[0.6] group-hover:opacity-100 group-hover:saturate-100 group-focus-visible:saturate-100",
-            // Not met yet: a shadow of a face until watched.
-            unmet &&
-              !current &&
-              "opacity-30 grayscale group-hover:opacity-100 group-hover:grayscale-0 group-focus-visible:opacity-100 group-focus-visible:grayscale-0",
             real &&
               "border-marquee shadow-lg shadow-marquee/30 ring-2 ring-marquee/40 ring-offset-2 ring-offset-canvas",
             current && "ring-3 ring-marquee",
@@ -558,10 +534,10 @@ function Icon({
           "text-center [word-break:auto-phrase] transition-opacity",
           lead
             ? // Grows as the diagram zooms out, from its top, so it stays readable.
-              "origin-top rounded-full bg-background/70 px-1.5 text-xs/tight font-medium whitespace-nowrap backdrop-blur"
+              "origin-top rounded-full bg-background/70 px-2 text-xs/tight font-medium whitespace-nowrap backdrop-blur"
             : "line-clamp-2 w-full",
           major && "text-xs/tight font-medium",
-          !lead && !major && "text-[0.6875rem]/tight",
+          !lead && !major && "text-xs/tight",
           !shown && "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100",
         )}
         style={lead ? { scale: "var(--lead-scale)" } : undefined}
@@ -573,7 +549,7 @@ function Icon({
         <span className="sr-only">{`${name}, ${earthLabel(character.earth)}`}</span>
       </span>
       {real && (
-        <span aria-hidden className="text-[0.625rem] font-semibold text-marquee italic">
+        <span aria-hidden className="text-xs font-semibold text-marquee italic">
           {t.excelsior}
         </span>
       )}

@@ -357,6 +357,25 @@ export const spaceOf = (work: string) => SPACE.filter((s) => s.works.includes(wo
 
 // A place's name with its country, unless the name already says it:
 // "Venice, Italy", "ヴェネツィア（イタリア）".
+// A place's name in two parts, with no brackets: the main name (a city,
+// "New York"), and under it its detail and country ("Greenwich Village ·
+// United States"), either part left out where there's none.
+export function placeParts(
+  place: { name: string; nameJa: string; country?: readonly [string, string] },
+  ja: boolean,
+): { name: string; sub: string } {
+  const full = ja ? place.nameJa : place.name;
+  const [, main = full, detail] = /^(.+?)\s*[（(](.+)[）)]$/.exec(full) ?? [];
+  const country = place.country?.[ja ? 1 : 0];
+  const sub = [
+    detail,
+    country && !main.includes(country) && country !== detail ? country : undefined,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return { name: main, sub };
+}
+
 export function placeLabel(place: Place, ja: boolean) {
   const name = ja ? place.nameJa : place.name;
   const country = place.country?.[ja ? 1 : 0];

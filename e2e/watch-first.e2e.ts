@@ -77,65 +77,82 @@ test("watched works are marked, leave time left, and are remembered", async ({ p
   await expect(page.getByText(/ left$/)).toHaveCount(0);
 });
 
-test("a whole list is marked at once, and Your watching counts it", async ({ page }) => {
-  // The Avengers' five prerequisites, marked together.
-  await page.goto("./?work=avengers&list=before:avengers");
-  await page.getByRole("button", { name: "Mark all watched" }).click();
-  await expect(page.getByRole("button", { name: "Unmark all" })).toBeVisible();
-  await expect(page.locator("#card-thor")).toContainText("(watched)");
+test("a whole list is marked at once, and home counts it", async ({ page }) => {
+  // Five works, picked in the list and marked together.
+  await page.goto("./?view=list");
+  await page.getByRole("button", { name: "Mark several", exact: true }).click();
+  for (const id of [
+    "iron-man",
+    "incredible-hulk",
+    "iron-man-2",
+    "thor",
+    "captain-america-first-avenger",
+  ])
+    await page.locator(`#list-${id} button`).click();
+  // Each is kept as it's tapped; Done ends the marking, keeping them.
+  await expect(page.locator("#list-thor button")).toContainText("(watched)");
+  await page
+    .getByRole("toolbar", { name: "5 switched" })
+    .getByRole("button", { name: "Done" })
+    .click();
+  await expect(page.getByRole("toolbar", { name: /switched$/ })).toHaveCount(0);
+  await expect(page.locator("#list-thor button")).toContainText("(watched)");
 
-  // Your watching, among the screens, is a page of its own: five works,
-  // Phase 1 five in, and the five among the works watched.
-  await page.getByRole("group", { name: "Show" }).getByRole("button", { name: "Watching" }).click();
-  await expect(page).toHaveURL(/\/watching(\?|$)/);
-  const records = page.getByRole("main", { name: "Your watching" });
-  await expect(records.getByText(/^5 \/ \d+$/)).toBeVisible();
-  const phases = records.locator("section", {
-    has: page.getByRole("heading", { name: "The MCU by phase" }),
-  });
-  await expect(phases.locator("li").first()).toContainText("Phase 15 of 6");
-  await expect(
-    records.getByRole("heading", { name: /^Every work · 5 of \d+ watched$/ }),
-  ).toBeVisible();
+  // Home is where your watching shows: five works watched.
+  await page.getByRole("button", { name: "TVA: home" }).click();
+  await expect(page.getByRole("main", { name: "Home" }).getByText(/^5 of \d+$/)).toBeVisible();
 
-  // In the list, a section's "Select all" picks the franchise to unmark at once.
+  // In the list, a section's "Select all" marks the franchise at once, and
+  // again unmarks it; saved, nothing is watched.
   await page.goto("./?view=list");
   await expect(page.getByRole("button", { name: /: MCU$/ })).toHaveCount(0);
-  await page.getByRole("button", { name: "Pick works to mark" }).click();
+  await page.getByRole("button", { name: "Mark several", exact: true }).click();
   await page.getByRole("button", { name: "Select all: MCU" }).click();
-  // Some are watched, so the bar's one mark first marks them all; then,
-  // all watched, it unmarks them.
+  await page.getByRole("button", { name: "Deselect all: MCU" }).click();
   await page
-    .getByRole("toolbar", { name: /selected$/ })
-    .getByRole("button", { name: "Watched", exact: true })
+    .getByRole("toolbar", { name: "5 switched" })
+    .getByRole("button", { name: "Done" })
     .click();
-  await page
-    .getByRole("toolbar", { name: /selected$/ })
-    .getByRole("button", { name: "Unwatched" })
-    .click();
-  // An old link to the progress card opens the page.
+  // An old link to Your watching opens home.
   await page.goto("./?list=progress");
-  await expect(
-    page.getByRole("main", { name: "Your watching" }).getByText(/^0 \/ \d+$/),
-  ).toBeVisible();
+  await expect(page.getByRole("main", { name: "Home" }).getByText(/^0 of \d+$/)).toBeVisible();
 });
 
-test("picking several works in the list marks them together", async ({ page }) => {
+test("marking several works in the list keeps each as it's tapped", async ({ page }) => {
   await page.goto("./?view=list");
-  await page.getByRole("button", { name: "Pick works to mark" }).click();
   const row = (id: string) => page.locator(`#list-${id} button`);
-  // A tap checks a row instead of opening it; shift-click takes the run.
+  // Starting to mark moves nothing: the posters, the sections, the page's
+  // length all stay as they were.
+  const layout = () =>
+    page.evaluate(() => {
+      const poster = document
+        .querySelector("#list-iron-man button > span")!
+        .getBoundingClientRect();
+      const second = document.querySelectorAll("main section")[1].getBoundingClientRect();
+      return {
+        poster: [poster.x, poster.y, poster.width, poster.height],
+        section: second.y,
+        length: document.querySelector("main")!.scrollHeight,
+      };
+    });
+  const before = await layout();
+  await page.getByRole("button", { name: "Mark several", exact: true }).click();
+  expect(await layout()).toEqual(before);
+  // A tap flips a row instead of opening it; shift-click sets the run.
   await row("iron-man").click();
   await row("thor").click({ modifiers: ["Shift"] });
   await expect(row("incredible-hulk")).toHaveAttribute("aria-pressed", "true");
   await row("avengers").click();
   await expect(page.locator("[data-slot=detail-title]")).toHaveCount(0);
-  const bar = page.getByRole("toolbar", { name: /selected$/ });
-  await expect(bar).toContainText("5 selected");
-
-  await bar.getByRole("button", { name: "Watched", exact: true }).click();
-  await expect(bar.getByRole("button", { name: "Unwatched" })).toBeVisible();
-  await page.keyboard.press("Escape");
+  const bar = page.getByRole("toolbar", { name: /switched$/ });
+  await expect(bar).toContainText("5 switched");
+  // Kept at once; a slip, tapped again, is undone and drops from the count.
+  await expect(row("avengers")).toContainText("(watched)");
+  await row("avengers").click();
+  await expect(bar).toContainText("4 switched");
+  await expect(row("avengers")).not.toContainText("(watched)");
+  // Done leaves them as they are.
+  await bar.getByRole("button", { name: "Done" }).click();
   await expect(bar).toHaveCount(0);
   await expect(row("iron-man-2")).toContainText("(watched)");
   await expect(row("captain-america-first-avenger")).not.toContainText("(watched)");
@@ -160,6 +177,6 @@ test("a long press on a work in the list starts picking, with it checked", async
   await page.mouse.up();
   // The release doesn't open the card or undo the check.
   await expect(avengers).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("toolbar", { name: "1 selected" })).toBeVisible();
+  await expect(page.getByRole("toolbar", { name: "1 change" })).toBeVisible();
   await expect(page).not.toHaveURL(/work=/);
 });

@@ -8,11 +8,11 @@ export function Hint({ className, children }: { className?: string; children: Re
   return (
     <p
       className={cn(
-        "pointer-events-none absolute bottom-24 left-1/2 z-10 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-1.5 rounded-full bg-background/70 px-3 py-1.5 text-xs whitespace-nowrap text-muted-foreground backdrop-blur lg:bottom-6",
+        "pointer-events-none absolute bottom-24 left-1/2 z-10 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-full bg-background/70 px-3 py-2 text-xs whitespace-nowrap text-muted-foreground backdrop-blur lg:bottom-6",
         className,
       )}
     >
-      <Hand className="size-3.5 shrink-0 text-marquee" aria-hidden />
+      <Hand className="size-4 shrink-0 text-marquee" aria-hidden />
       {children}
     </p>
   );

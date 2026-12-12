@@ -61,16 +61,6 @@ test("the command palette", async ({ page }) => {
   expect(await violations(page)).toEqual([]);
 });
 
-test("your watching", async ({ page }) => {
-  await page.addInitScript(() =>
-    localStorage.setItem("marvel-timeline:watched", JSON.stringify(["iron-man", "thor"])),
-  );
-  await page.goto("./?view=records");
-  await expect(page.getByRole("main", { name: "Your watching" })).toBeVisible();
-  await page.waitForTimeout(800);
-  expect(await violations(page)).toEqual([]);
-});
-
 test("home, and home with a work's card", async ({ page }) => {
   await page.goto("./");
   await expect(page.getByRole("main", { name: "Home" })).toContainText("Up next");
@@ -89,13 +79,13 @@ test("home, and home with a work's card", async ({ page }) => {
 test.describe("in the dark theme", () => {
   test.use({ colorScheme: "dark" });
 
-  test("a work's card on the list, and Your watching", async ({ page }) => {
+  test("a work's card on the list, and home", async ({ page }) => {
     await page.goto("./?view=list&work=avengers");
     await expect(page.locator("[data-slot=detail-title]").first()).toBeVisible();
     await page.waitForTimeout(800);
     expect(await violations(page)).toEqual([]);
-    await page.goto("./en/watching");
-    await expect(page.getByRole("main", { name: "Your watching" })).toBeVisible();
+    await page.goto("./en");
+    await expect(page.getByRole("main", { name: "Home" })).toBeVisible();
     await page.waitForTimeout(800);
     expect(await violations(page)).toEqual([]);
   });

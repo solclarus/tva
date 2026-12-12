@@ -123,7 +123,7 @@ export function MiniMap({
     // A picture of the map that moves on its own; pressing it anywhere
     // opens the real one. A computer's alone: on a phone the bar's Works
     // shows the map.
-    <div className="absolute -inset-x-6 top-10 bottom-[36%] hidden lg:block xl:-inset-x-8">
+    <div className="relative min-h-56 w-full flex-1">
       <button
         type="button"
         onClick={() => onOpen(focusId)}
@@ -213,19 +213,18 @@ export function MiniMap({
             </TransformWrapper>
           )}
         </div>
-        <span className="pointer-events-none absolute top-5 right-6 xl:right-8">
+        <span className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2">
           <OpenCue icon={MapIcon}>{t.homeOpenMap}</OpenCue>
         </span>
       </button>
       {showing && (
         // What's lit, named; keyed, so each fades in with its work. Outside
-        // the button, which is named by its cue alone. Beside the cue where
-        // the column is wide, under it where it isn't.
+        // the button, which is named by its cue alone. Under the cue.
         <span
           key={showing.id}
-          className="pointer-events-none absolute top-5 left-6 inline-flex max-w-[calc(100%-19rem)] animate-in items-center gap-1.5 rounded-full bg-background/60 px-2.5 py-1 text-xs text-muted-foreground backdrop-blur fade-in max-2xl:top-16 max-2xl:max-w-[calc(100%-3rem)] xl:left-8"
+          className="pointer-events-none absolute top-16 left-1/2 inline-flex max-w-[calc(100%-2rem)] -translate-x-1/2 animate-in items-center gap-2 rounded-full bg-background/60 px-3 py-1 text-xs whitespace-nowrap text-muted-foreground backdrop-blur fade-in"
         >
-          <span className="size-1.5 shrink-0 rounded-full bg-marquee shadow-[0_0_6px_var(--marquee)]" />
+          <span className="size-2 shrink-0 rounded-full bg-marquee shadow-[0_0_6px_var(--marquee)]" />
           <span className="truncate">{t.homeMapShows(titleOf(showing))}</span>
         </span>
       )}
