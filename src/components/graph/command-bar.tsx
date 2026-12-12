@@ -144,24 +144,51 @@ export function CommandBar({
     // its top.
     const fold = collapsed ? t.expandSidebar : t.collapseSidebar;
     const FoldIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
+    const foldButton = (
+      <BarTip label={fold} side={collapsed ? "right" : "bottom"}>
+        <button
+          type="button"
+          onClick={() => setCollapsed(!collapsed)}
+          aria-label={fold}
+          aria-expanded={!collapsed}
+          className="flex size-8 items-center justify-center rounded-item text-muted-foreground transition-colors hover:bg-tint/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+        >
+          <FoldIcon className="size-4" aria-hidden />
+        </button>
+      </BarTip>
+    );
     return (
       <>
         <aside
           data-slot="command-bar"
           data-collapsed={collapsed ? "" : undefined}
           aria-label={t.sidebar}
-          className="group/rail fixed inset-y-0 left-0 z-40 flex w-(--rail) flex-col border-r border-tint/10 bg-background/85 backdrop-blur-xl"
+          // Over the bar beside it, so a folded row's name shows across it.
+          className="group/rail fixed inset-y-0 left-0 z-41 flex w-(--rail) flex-col border-r border-tint/10 bg-background/85 backdrop-blur-xl"
         >
-          <div className="flex h-14 shrink-0 items-center px-4 group-data-collapsed/rail:justify-center group-data-collapsed/rail:px-0">
+          {/* The name (home) and, at the very top, the button that folds
+            the sidebar down to its icons and back: beside the name, or
+            above the mark once folded. */}
+          <div
+            className={cn(
+              "flex shrink-0 items-center",
+              collapsed ? "flex-col gap-2 py-3" : "h-14 justify-between pr-3 pl-4",
+            )}
+          >
+            {collapsed && foldButton}
             <button
               type="button"
               onClick={() => onDisplayChange("home")}
               aria-label={t.brandHome}
               aria-current={display === "home" ? "page" : undefined}
-              className="-ml-1 rounded-item px-1 py-0.5 group-data-collapsed/rail:ml-0 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
+              className={cn(
+                "rounded-item px-1 py-0.5 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none",
+                !collapsed && "-ml-1",
+              )}
             >
               <Brand markOnly={collapsed} />
             </button>
+            {!collapsed && foldButton}
           </div>
           <div className="flex shrink-0 flex-col gap-3 px-3">
             <RowTip label={t.search} show={collapsed}>
@@ -188,7 +215,7 @@ export function CommandBar({
               collapsed={collapsed}
             />
           </div>
-          <div className="mt-auto flex shrink-0 flex-col gap-0.5 p-3 pt-4">
+          <div className="mt-auto shrink-0 p-3 pt-4">
             <SettingsMenu
               current={display}
               onOpen={onDisplayChange}
@@ -197,18 +224,6 @@ export function CommandBar({
               row
               collapsed={collapsed}
             />
-            {/* Folds the sidebar down to its icons, and back. */}
-            <RowTip label={fold} show={collapsed}>
-              <button
-                type="button"
-                onClick={() => setCollapsed(!collapsed)}
-                aria-expanded={!collapsed}
-                className={SIDEBAR_ROW}
-              >
-                <FoldIcon className="size-4 shrink-0" aria-hidden />
-                <span className={SIDEBAR_LABEL}>{fold}</span>
-              </button>
-            </RowTip>
           </div>
           {about}
         </aside>
