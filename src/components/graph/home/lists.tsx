@@ -148,18 +148,12 @@ export function RouteRows({
       </ul>
     );
   }
-  // Two to a row, each row whole: on a computer, home's column shows only
-  // the rows that fit, the rest wrapping out of sight rather than cut off.
-  const rows = ROUTES.flatMap((route, i) => (i % 2 === 0 ? [ROUTES.slice(i, i + 2)] : []));
+  // One to a row, each named in full: home's column is narrow.
   return (
     <ul className={cn(ROWS, "gap-2")}>
-      {rows.map((row) => (
-        <li key={row[0].id} className="grid w-full shrink-0 grid-cols-2 gap-2">
-          {row.map((route) => (
-            <div key={route.id} className="min-w-0">
-              {item(route)}
-            </div>
-          ))}
+      {ROUTES.map((route) => (
+        <li key={route.id} className="w-full min-w-0">
+          {item(route)}
         </li>
       ))}
     </ul>

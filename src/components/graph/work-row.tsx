@@ -151,12 +151,13 @@ export function WorkTile({
   id?: string;
   // Over the foot of its picture, such as when it comes out.
   badge?: string;
-  // Always its poster, whatever the view draws (home's rows).
+  // Always its poster, whatever the view draws, and never dimmed as not yet
+  // watched: home's rows, which are what's next and what's coming.
   poster?: boolean;
 }) {
   const { t, titleOf } = useI18n();
   const watched = useWatched().has(work.id);
-  const unwatched = useUnwatched(work.id);
+  const unwatched = useUnwatched(work.id) && !poster;
   const [chosenArt] = useNodeArt();
   const art = poster ? "poster" : chosenArt;
   return (
