@@ -1,4 +1,3 @@
-import { Globe2, Users } from "lucide-react";
 import { useMemo } from "react";
 
 import type { Character } from "@/data/characters";
@@ -11,10 +10,8 @@ import { cn } from "@/lib/utils";
 
 import { EarthCircles } from "./earth-circles";
 import { Hint } from "./hint";
-import { toneOf } from "./icon-tones";
 import { EarthTag } from "./medium-badge";
 import { Portrait } from "./portrait";
-import { rightRoom, SIDE_ROW, SideCount, SideList } from "./side-list";
 
 interface Props {
   currentId: string | null;
@@ -37,9 +34,6 @@ export interface Room {
   bottom: number;
 }
 
-// How many of an Earth's faces its row in the list shows.
-const FACES_PER_EARTH = 8;
-
 export function CharacterMap({
   currentId,
   onPick,
@@ -48,7 +42,7 @@ export function CharacterMap({
   onPickEarth,
   cardShown,
 }: Props) {
-  const { t, earthLabel, locale } = useI18n();
+  const { t } = useI18n();
   const wide = useWide();
   // The view controls line the top from `xl`.
   const wider = useWider();
@@ -76,12 +70,12 @@ export function CharacterMap({
       .sort((a, b) => b.people.length - a.people.length);
   }, [placed, standing, counts]);
 
-  // On a computer the lists stand either side, as on places.
+  // The map takes the whole screen, under the row of Earths on a computer.
   const room: Room = {
     left: 12,
-    right: wide ? rightRoom(wider) : 12,
-    // Below the card, or the controls along the top on wide screens.
-    top: cardShown ? 150 : wider ? 88 : 16,
+    right: wide && !wider ? 112 : 12,
+    // Below the card, or the controls and the row of Earths along the top.
+    top: cardShown ? 150 : wider ? 148 : wide ? 76 : 16,
     bottom: wide ? 24 : 96,
   };
   // Refit when the card comes or goes.
@@ -146,85 +140,54 @@ export function CharacterMap({
         )}
 
       {wide && (
-        <SideList
-          side="right"
-          wider={wider}
-          label={t.charactersEarths}
-          icon={<Globe2 className="size-4" style={toneOf(Globe2)} aria-hidden />}
-          // Clear of the zoom controls in the corner below it.
+        // On a computer the Earths run in a row of chips across the top,
+        // the most crowded first, the map taking the whole screen under it;
+        // one picks its Earth, as on Places.
+        <nav
+          aria-label={t.charactersEarths}
+          className={cn(
+            "absolute inset-x-0 z-20 overflow-x-auto overscroll-x-contain scrollbar-none mask-x-from-95% mask-x-to-100%",
+            wider ? "top-19" : "top-4 pr-28",
+          )}
         >
-          {earths.map(({ earth, people }) => {
-            const on = earth === pickedEarth;
-            const label = earthLabel(earth);
-            const about = t.earthHome[earth];
-            return (
-              <li
-                key={earth}
-                // The whole tile picks the Earth: its name's button reaches
-                // over it; only a face, above that, opens that person instead.
-                className={cn(
-                  "relative flex flex-col gap-2 border-t border-tint/8 py-2 first:border-t-0 has-[>button:hover]:bg-tint/8",
-                  on && "rounded-item border-transparent bg-marquee/10 ring-1 ring-marquee/40",
-                )}
-              >
-                <button
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => onPickEarth(on ? null : earth)}
-                  title={about}
-                  className={cn(
-                    SIDE_ROW,
-                    "flex-col items-stretch gap-0.5 py-0.5 after:absolute after:inset-0 after:rounded-item hover:bg-transparent",
-                  )}
-                >
-                  {/* The Earth by number, in its color, then what it is, and
-                      how many live there; the rest is the card's. */}
-                  <span className="flex items-center gap-2">
-                    <EarthTag earth={earth} />
-                    {about && (
-                      <span className="min-w-0 flex-1 truncate text-muted-foreground">{about}</span>
+          <ul className="flex w-max gap-2 px-4 py-1">
+            {earths.map(({ earth, people }) => {
+              const on = earth === pickedEarth;
+              const about = t.earthHome[earth];
+              return (
+                <li key={earth}>
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => onPickEarth(on ? null : earth)}
+                    title={about}
+                    className={cn(
+                      "flex h-12 shrink-0 items-center gap-3 rounded-item border border-tint/12 bg-card/90 py-2 pr-3 pl-2 text-left transition-colors hover:bg-card focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none",
+                      on && "ring-1 ring-marquee",
                     )}
-                    <SideCount
-                      icon={Users}
-                      className="ml-auto"
-                      n={people.length}
-                      label={t.peopleCount(people.length)}
-                    />
-                  </span>
-                </button>
-                <ul
-                  aria-label={t.peopleOn(label)}
-                  className="relative z-10 flex items-center -space-x-1 self-start px-2"
-                >
-                  {people.slice(0, FACES_PER_EARTH).map((character) => {
-                    const name = locale === "ja" ? character.nameJa : character.name;
-                    return (
-                      <li key={character.id} className="relative focus-within:z-10 hover:z-10">
-                        <button
-                          type="button"
-                          onClick={() => onPick(character.id)}
-                          title={name}
-                          aria-label={name}
-                          className="block rounded-full transition hover:scale-110 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
-                        >
-                          <Portrait
-                            character={character}
-                            className={cn("size-7 border-2 border-card")}
-                          />
-                        </button>
-                      </li>
-                    );
-                  })}
-                  {people.length > FACES_PER_EARTH && (
-                    <li className="pl-3 font-mono text-xs text-muted-foreground tabular-nums">
-                      +{people.length - FACES_PER_EARTH}
-                    </li>
-                  )}
-                </ul>
-              </li>
-            );
-          })}
-        </SideList>
+                  >
+                    {/* Its lead's face, the Earth's tag over what it is, and
+                        how many live there. */}
+                    {people[0] && (
+                      <Portrait character={people[0]} className="size-8 border-2 border-card" />
+                    )}
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <EarthTag earth={earth} small className="self-start" />
+                      {about && (
+                        <span className="max-w-48 truncate text-xs/tight text-muted-foreground">
+                          {about}
+                        </span>
+                      )}
+                    </span>
+                    <span className="rounded-item bg-tint/10 px-2 font-mono text-xs/5 text-muted-foreground tabular-nums">
+                      {people.length}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
       )}
     </main>
   );

@@ -510,7 +510,9 @@ export function Graph() {
           "relative h-dvh xl:ml-(--rail) xl:contain-[layout] xl:has-data-[pane=right]:[--pane:var(--side-width)]",
           // Room at the top for the bar of the screen's own controls (and on
           // Places the strip of places under it), on the widest screens.
-          display === "places" ? "xl:[--top:9rem]" : hasViewBar(display) && "xl:[--top:4.5rem]",
+          display === "places" || display === "characters"
+            ? "xl:[--top:9rem]"
+            : hasViewBar(display) && "xl:[--top:4.5rem]",
         )}
       >
         {display === "home" ? (
