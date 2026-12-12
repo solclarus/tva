@@ -2,7 +2,7 @@ import { WORKS } from "@/data/works";
 
 import { GROUPS, groupKeyOf, PHASE_GROUP, visibleGroups, type Grouping } from "./groups";
 import { canvasSize, type GraphLayout, type Point, type ViewMode } from "./metrics";
-import { sagaOf, WORK_BY_ID, type Saga } from "./relations";
+import { sagaOf, type Saga } from "./relations";
 
 // Phases stack without overlapping, so one tint serves them all; their
 // borders and labels tell them apart. The hologram's cyan, faint, in
@@ -135,9 +135,9 @@ export function computeSagaBands(
   });
 }
 
-// Behind a timeline: its lanes (every other one a shade lighter), a line
-// at each year's start (stronger at a decade), each series' run on screen,
-// and, in release order, where today falls.
+// Behind a timeline: its lanes, framed as the connections map frames its
+// franchises and Earths, a line at each year's start (stronger at a
+// decade), and, in release order, where today falls.
 export function computeTimelineBackdrop(layout: GraphLayout, today = new Date()) {
   const grid = layout.timeline;
   if (!grid) return null;
@@ -153,14 +153,10 @@ export function computeTimelineBackdrop(layout: GraphLayout, today = new Date())
     const half = (layout.metrics.node.width / 2 / canvasSize(layout).width) * 100;
     todayMark = { x: year.x + half + fraction * (year.width - 2 * half) };
   }
-  const colorOf = (key: string) => GROUPS[grid.by].find((g) => g.key === key)?.colorClass ?? "";
+  const groupOf = (key: string) => GROUPS[grid.by].find((g) => g.key === key);
   return {
-    lanes: grid.lanes.map((lane) => ({ ...lane, colorClass: colorOf(lane.key) })),
+    lanes: grid.lanes.map((lane) => ({ ...lane, cardClass: groupOf(lane.key)?.cardClass ?? "" })),
     years: grid.years.map((y) => ({ ...y, decade: y.year % 10 === 0 })),
-    runs: grid.runs.map((run) => ({
-      ...run,
-      colorClass: colorOf(groupKeyOf(WORK_BY_ID.get(run.id)!, grid.by)),
-    })),
     today: todayMark,
   };
 }

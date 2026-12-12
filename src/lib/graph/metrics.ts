@@ -24,14 +24,13 @@ export interface GraphLayout {
 }
 
 // A timeline's grid, in canvas percentages: a lane per franchise (or
-// Earth) down the page, the years along it, each series' run on screen
-// (release order), and how to place a date (release order).
+// Earth) down the page, each a band apart from the next, and the years
+// along it.
 export interface TimelineGrid {
   by: "franchise" | "earth";
   lanes: Array<{ key: string; top: number; bottom: number }>;
   // Each year's start and width: release order places a date within it.
   years: Array<{ year: number; x: number; width: number }>;
-  runs: Array<{ id: string; left: number; right: number; y: number }>;
   // Release order: the years are a calendar, so today has a place on it.
   dated: boolean;
 }
@@ -108,7 +107,7 @@ function metricsFor(node: { width: number; height: number }): Metrics {
       column: node.width + 12,
       row: node.height + 32,
       gap: 8,
-      laneGap: 48,
+      laneGap: 64,
       gutter: 160,
       header: 56,
       end: 48,

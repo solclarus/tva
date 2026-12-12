@@ -685,11 +685,6 @@ describe("release timeline", () => {
     expect(touching).toEqual([]);
   });
 
-  it("draws a series' run from its first episode to its last", () => {
-    const run = grid.runs.find((r) => r.id === "wandavision")!;
-    expect(run.right).toBeGreaterThan(layout.positions.get("wandavision")!.x);
-  });
-
   it("marks today where today falls, and nowhere outside the calendar", () => {
     const work = WORKS.find((w) => !w.releasePrecision)!;
     const [year, month, day] = work.releaseDate.split("-").map(Number);
@@ -726,9 +721,8 @@ describe("chronology timeline", () => {
     expect(outOfOrder).toEqual([]);
   });
 
-  it("has no today mark and no runs", () => {
+  it("has no today mark", () => {
     expect(computeTimelineBackdrop(layout)!.today).toBeNull();
-    expect(layout.timeline!.runs).toEqual([]);
   });
 });
 

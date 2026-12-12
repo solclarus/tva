@@ -84,37 +84,24 @@ export function MapBackdrop({
           </BorderLabel>
         </div>
       ))}
-      {/* A lane per franchise or Earth, washed faintly in its color, its
-          color down its left edge, a hairline between lanes. */}
-      {timeline?.lanes.map((lane, i) => (
-        <div
-          key={lane.key}
-          aria-hidden
-          className={`pointer-events-none absolute inset-x-0 ${i > 0 ? "border-t border-tint/8" : ""}`}
-          style={{ top: `${lane.top}%`, height: `${lane.bottom - lane.top}%` }}
-        >
-          <div
-            className={`absolute inset-0 opacity-[0.07] in-[.light]:opacity-[0.1] ${lane.colorClass}`}
-          />
-          <div className={`absolute inset-y-0 left-0 w-1 opacity-60 ${lane.colorClass}`} />
-        </div>
-      ))}
-      {/* Each year's start, a decade's a little stronger. */}
+      {/* A line at each year's start, stronger at a decade. */}
       {timeline?.years.map((year) => (
         <div
           key={year.year}
           aria-hidden
-          className={`pointer-events-none absolute inset-y-0 w-px ${year.decade ? "bg-tint/16" : "bg-tint/6"}`}
+          className={`pointer-events-none absolute inset-y-0 -translate-x-1/2 ${year.decade ? "w-1 bg-tint/35" : "w-0.5 bg-tint/20"}`}
           style={{ left: `${year.x}%` }}
         />
       ))}
-      {/* A series' run on screen, first episode to last, in its lane's color. */}
-      {timeline?.runs.map((run) => (
+      {/* A lane per franchise or Earth, framed as the connections map frames
+          them, a band apart from the next (named over its top edge by the
+          timeline's labels). */}
+      {timeline?.lanes.map((lane) => (
         <div
-          key={run.id}
+          key={lane.key}
           aria-hidden
-          className={`pointer-events-none absolute h-1 -translate-y-1/2 rounded-full opacity-70 ${run.colorClass}`}
-          style={{ left: `${run.left}%`, width: `${run.right - run.left}%`, top: `${run.y}%` }}
+          className={`pointer-events-none absolute inset-x-2 rounded-surface border-2 border-dashed bg-tint/3 ${lane.cardClass}`}
+          style={{ top: `${lane.top}%`, height: `${lane.bottom - lane.top}%` }}
         />
       ))}
       {timeline?.today && (
