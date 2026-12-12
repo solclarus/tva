@@ -217,11 +217,19 @@ export function mediumOf(work: WorkNode): Medium {
   return work.tmdb.type === "movie" ? "movie" : "series";
 }
 
+// Today as the data writes dates (YYYY-MM-DD), by the viewer's clock.
+export function todayIso(today = new Date()): string {
+  const local = new Date(today.getTime() - today.getTimezoneOffset() * 60_000);
+  return local.toISOString().slice(0, 10);
+}
+
 // Whether a work is still to come, by the viewer's clock.
 export function isUpcoming(work: WorkNode, today = new Date()): boolean {
-  const local = new Date(today.getTime() - today.getTimezoneOffset() * 60_000);
-  return work.releaseDate > local.toISOString().slice(0, 10);
+  return work.releaseDate > todayIso(today);
 }
+
+// The year a work came (or comes) out, as shown beside it.
+export const releaseYear = (work: WorkNode): string => work.releaseDate.slice(0, 4);
 
 export interface WorkEdge {
   from: string;

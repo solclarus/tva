@@ -176,13 +176,25 @@ export function ShareProgress({
 
 // Marks the card's work as watched, or not: an eye, lit when on, named
 // where the card has room (see below).
-export function WatchedToggle({ work, labeled = false }: { work: WorkNode; labeled?: boolean }) {
+export function WatchedToggle({
+  work,
+  labeled = false,
+  onToggled,
+}: {
+  work: WorkNode;
+  labeled?: boolean;
+  // Told after a switch, as home's next work is, to offer an undo.
+  onToggled?: (watched: boolean) => void;
+}) {
   const { t, titleOf } = useI18n();
   const watched = useWatched().has(work.id);
   return (
     <button
       type="button"
-      onClick={() => toggleWatched(work.id)}
+      onClick={() => {
+        toggleWatched(work.id);
+        onToggled?.(!watched);
+      }}
       aria-pressed={watched}
       aria-label={t.markWatched(titleOf(work))}
       title={t.watched}

@@ -19,6 +19,7 @@ import { useWatched } from "@/lib/watched";
 
 import { Brand } from "../brand";
 import { ShareProgress } from "../card-buttons";
+import { CardShade } from "../card-parts";
 import { ICON } from "../icons";
 import type { DisplayTarget } from "../views";
 import { Horizon } from "./horizon";
@@ -164,12 +165,7 @@ export function HomeView({
           </Widget>
         </div>
       </m.div>
-      {cardShown && (
-        <div
-          aria-hidden
-          className="pointer-events-none fixed inset-0 z-30 animate-in bg-shade duration-200 fade-in"
-        />
-      )}
+      {cardShown && <CardShade />}
     </main>
   );
 }
