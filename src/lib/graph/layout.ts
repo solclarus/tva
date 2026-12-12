@@ -1,6 +1,12 @@
 import { computeGitGraphLayout } from "./git-graph-layout";
 import type { Grouping } from "./groups";
-import { METRICS, type GraphLayout, type NodeArt, type ViewMode } from "./metrics";
+import {
+  METRICS,
+  TIMELINE_METRICS,
+  type GraphLayout,
+  type NodeArt,
+  type ViewMode,
+} from "./metrics";
 import { WORK_GRAPHS, type WorkGraph } from "./relations";
 import { computeTimelineLayout } from "./timeline-layout";
 
@@ -29,7 +35,7 @@ export function computeLayout(
   const m = METRICS[art];
   return mode === "recommended"
     ? computeGitGraphLayout(grouping, graph, m)
-    : computeTimelineLayout(mode, grouping, graph, m);
+    : computeTimelineLayout(mode, grouping, graph, TIMELINE_METRICS[art]);
 }
 
 export function computeEdgeGeometry(

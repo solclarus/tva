@@ -29,9 +29,11 @@ export interface GraphLayout {
 export interface TimelineGrid {
   by: "franchise" | "earth";
   lanes: Array<{ key: string; top: number; bottom: number }>;
-  years: Array<{ year: number; x: number }>;
+  // Each year's start and width: release order places a date within it.
+  years: Array<{ year: number; x: number; width: number }>;
   runs: Array<{ id: string; left: number; right: number; y: number }>;
-  at: { first: number; x0: number; perYear: number } | null;
+  // Release order: the years are a calendar, so today has a place on it.
+  dated: boolean;
 }
 
 // What each work is drawn as on the map: its poster, or its title logo on a
@@ -66,13 +68,12 @@ export interface Metrics {
   // Extra lanes between a saga's last phased lane and the works beside it.
   unphasedClearance: number;
   // Timelines pack nodes closer than the recommended map: no lines run
-  // between them. A year of the calendar is `year` wide; the story's years
-  // a `column` per work in the busiest lane. The gutter and header keep the
+  // between them. A year is a `column` per two works in its busiest lane.
+  // The gutter and header keep the
   // first work clear of the lanes' and years' labels.
   timeline: {
     column: number;
     row: number;
-    year: number;
     gap: number;
     laneGap: number;
     gutter: number;
@@ -104,10 +105,9 @@ function metricsFor(node: { width: number; height: number }): Metrics {
     phaseCardDrop,
     unphasedClearance: Math.max(0, (node.width + 3 * CARD_PAD_PX - lane) / lane),
     timeline: {
-      column: node.width + 16,
+      column: node.width + 12,
       row: node.height + 32,
-      year: Math.round((node.width + 16) * 2.5),
-      gap: 12,
+      gap: 8,
       laneGap: 48,
       gutter: 160,
       header: 56,
@@ -119,6 +119,13 @@ function metricsFor(node: { width: number; height: number }): Metrics {
 export const METRICS: Record<NodeArt, Metrics> = {
   poster: metricsFor({ width: 80, height: 120 }),
   logo: metricsFor({ width: 128, height: 72 }),
+};
+
+// The timelines' smaller nodes: years of works side by side need less
+// room than the connections, and nothing runs between them.
+export const TIMELINE_METRICS: Record<NodeArt, Metrics> = {
+  poster: metricsFor({ width: 56, height: 84 }),
+  logo: metricsFor({ width: 96, height: 56 }),
 };
 
 // A layout position (canvas percentages) in canvas pixels.
