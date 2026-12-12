@@ -731,10 +731,10 @@ function EpisodeList({ episodes, label }: { episodes: Episode[]; label: string }
       className="mt-3 flex max-h-[min(52dvh,26rem)] min-h-0 flex-col overflow-y-auto overscroll-contain px-1 pb-1"
     >
       {episodes.map((e) => {
-        // In Japanese, its Japanese title (or, where TMDB has none, its
-        // number) over its original one, as a work's title is shown.
+        // In Japanese, its Japanese title over its original one, as a
+        // work's title is shown; where TMDB has none, the original alone.
         const ja = locale === "ja";
-        const title = ja ? (e.titleJa ?? t.episodeNumber(e.n)) : e.title || t.episodeNumber(e.n);
+        const title = (ja && e.titleJa) || e.title || t.episodeNumber(e.n);
         const original = ja && e.title && e.title !== title ? e.title : null;
         const ahead = !!e.date && e.date > today;
         return (
