@@ -41,13 +41,25 @@ const MAX_ZOOM = 2.5;
 // Below this scale only the faces that stand out are named; the rest show
 // their names when pointed at, or closer up.
 const NAMES_FROM = 0.9;
+// Close in, where every name shows, the faces shrink to this share of their
+// size, leaving the names room between them; zoomed out they fill the grid.
+const NAMED_FACE = 0.65;
 // An Earth with this few people names them all at any scale.
 const FEW = 6;
 // Faces in pixels: a lead, a major figure, and Stan Lee; anyone else by
 // how many works they're in, between the two quiet sizes.
-const FACE = { lead: 70, major: 60, real: 80, quiet: [38, 55] as const };
+const FACE = { lead: 80, major: 68, real: 92, quiet: [44, 64] as const };
+// Zoomed out only the faces that stand out show; zooming in brings in the
+// rest, those in more works first: from each scale, anyone in at least this
+// many works. The others wait as a faint dot.
+const SHOWN_FROM: [zoom: number, works: number][] = [
+  [NAMES_FROM, 0],
+  [0.7, 3],
+  [0.5, 5],
+];
+const DOT = 12;
 const faceOf = (works: number) =>
-  Math.round(Math.min(FACE.quiet[1], FACE.quiet[0] + (works - 1) * 2.5));
+  Math.round(Math.min(FACE.quiet[1], FACE.quiet[0] + (works - 1) * 3));
 
 export function EarthCircles({
   room,
@@ -108,6 +120,7 @@ export function EarthCircles({
   const [zoomed, setZoomed] = useState({ fitKey, zoom: openScale });
   const zoom = zoomed.fitKey === fitKey ? zoomed.zoom : openScale;
   const named = zoom >= NAMES_FROM;
+  const minWorks = SHOWN_FROM.find(([from]) => zoom >= from)?.[1] ?? Infinity;
   // Zoomed out, an Earth's name alone shows, and with each lead's name it
   // keeps a readable size rather than shrinking with the diagram.
   const far = zoom < 0.75;
@@ -168,6 +181,7 @@ export function EarthCircles({
           "--lead-scale": grow(1.5),
           "--pin-scale": grow(2.4),
           "--hub-scale": grow(1.25),
+          "--face-scale": named ? NAMED_FACE : 1,
         } as React.CSSProperties
       }
     >
@@ -393,11 +407,6 @@ export function EarthCircles({
                             inside ? "text-xs" : "text-xs",
                           )}
                         />
-                        {count > 0 && (
-                          <span className="font-mono text-xs font-normal text-muted-foreground tabular-nums">
-                            {count}
-                          </span>
-                        )}
                       </span>
                     </div>
                   );
@@ -410,6 +419,8 @@ export function EarthCircles({
                     y={p.y}
                     standing={standing.get(p.character.id)}
                     named={named || (counts.get(p.character.earth) ?? 0) <= FEW}
+                    // An Earth of few shows them all at any scale.
+                    minWorks={(counts.get(p.character.earth) ?? 0) <= FEW ? 0 : minWorks}
                     current={p.character.id === currentId}
                     dim={!!pickedEarth && p.character.earth !== pickedEarth}
                     onPick={onPick}
@@ -444,6 +455,7 @@ function Icon({
   y,
   standing,
   named,
+  minWorks,
   current,
   dim,
   onPick,
@@ -456,6 +468,8 @@ function Icon({
   standing: "lead" | "major" | undefined;
   // Named at this scale; otherwise only when pointed at or focused.
   named: boolean;
+  // Anyone quiet in fewer works than this is a dot at this scale.
+  minWorks: number;
   current: boolean;
   // Another Earth is picked in the list.
   dim: boolean;
@@ -467,13 +481,9 @@ function Icon({
   const real = character.earth === "1218";
   const lead = standing === "lead" || real;
   const major = standing === "major";
-  const face = real
-    ? FACE.real
-    : lead
-      ? FACE.lead
-      : major
-        ? FACE.major
-        : faceOf(worksCount(character.id));
+  const works = worksCount(character.id);
+  const dot = !lead && !major && !current && works < minWorks;
+  const face = dot ? DOT : real ? FACE.real : lead ? FACE.lead : major ? FACE.major : faceOf(works);
   // A major figure's name joins the lead's only closer in, where they no
   // longer crowd it.
   const shown = lead || named || current;
@@ -485,15 +495,19 @@ function Icon({
         onPick(character.id);
       }}
       aria-pressed={current}
+      // A dot is passed over until zoomed in on.
+      aria-hidden={dot || undefined}
+      tabIndex={dot ? -1 : undefined}
       title={name}
       className={cn(
-        "group absolute flex flex-col items-center gap-1 rounded-item transition-opacity focus-visible:outline-none",
+        "group absolute flex flex-col items-center gap-1 rounded-item transition-[opacity,top] duration-300 focus-visible:outline-none motion-reduce:transition-none",
         dim && !current && "opacity-30",
+        dot && "pointer-events-none",
         lead || current ? "z-3" : major ? "z-2" : "z-1 hover:z-4 focus-visible:z-4",
       )}
       style={{
         left: x - SPACING / 2,
-        top: y - face / 2,
+        top: `calc(${y}px - ${face / 2}px * var(--face-scale))`,
         width: SPACING,
       }}
     >
@@ -504,16 +518,20 @@ function Icon({
         <Portrait
           character={character}
           className={cn(
-            "shadow-sm transition-[scale,opacity,filter] group-hover:scale-110 group-focus-visible:ring-2 group-focus-visible:ring-marquee",
+            "shadow-sm transition-[scale,opacity,filter,width,height] duration-300 group-hover:scale-110 motion-reduce:transition-none group-focus-visible:ring-2 group-focus-visible:ring-marquee",
             lead && !real && "shadow-md shadow-black/40",
             major && "shadow-md shadow-black/30",
-            // Everyone else a fine edge, in full color like the rest.
-            !lead && !major && !current && "border",
+            // A dot waits faint; everyone else a fine edge, in full color like the rest.
+            dot && "opacity-40",
+            !lead && !major && !current && !dot && "border",
             real &&
               "border-marquee shadow-lg shadow-marquee/30 ring-2 ring-marquee/40 ring-offset-2 ring-offset-canvas",
             current && "ring-3 ring-marquee",
           )}
-          style={{ width: face, height: face }}
+          style={{
+            width: `calc(${face}px * var(--face-scale))`,
+            height: `calc(${face}px * var(--face-scale))`,
+          }}
         />
       </span>
       <span
@@ -525,6 +543,7 @@ function Icon({
             : "line-clamp-2 w-full",
           major && "text-xs/tight font-medium",
           !lead && !major && "text-xs/tight",
+          dot && "hidden",
           !shown && "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100",
         )}
         style={lead ? { scale: "var(--lead-scale)" } : undefined}
