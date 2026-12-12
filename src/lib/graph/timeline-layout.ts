@@ -141,7 +141,6 @@ export function computeTimelineLayout(
       by: grouping.by,
       lanes: laneBoxes,
       years: years.map((y) => ({ year: y.year, x: xAt(y.x), width: xAt(y.width) })),
-      dated: mode === "release",
     },
   };
 }

@@ -31,8 +31,6 @@ export interface TimelineGrid {
   lanes: Array<{ key: string; top: number; bottom: number }>;
   // Each year's start and width: release order places a date within it.
   years: Array<{ year: number; x: number; width: number }>;
-  // Release order: the years are a calendar, so today has a place on it.
-  dated: boolean;
 }
 
 // What each work is drawn as on the map: its poster, or its title logo on a
