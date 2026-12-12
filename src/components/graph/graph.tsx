@@ -10,7 +10,6 @@ import { mediumOf, WORKS } from "@/data/works";
 import { characterWorks } from "@/lib/characters";
 import { computeActiveSet, edgesToDraw } from "@/lib/graph/focus";
 import {
-  GROUPS,
   groupKeyOf,
   isWorkVisible,
   listPhaseOf,
@@ -457,12 +456,6 @@ export function Graph() {
                     hasOutgoing={edgeVisibility.hasOutgoing.has(work.id)}
                     art={art}
                     size={nodeSize}
-                    markClass={
-                      layout.timeline
-                        ? GROUPS[grouping.by].find((g) => g.key === groupKeyOf(work, grouping.by))
-                            ?.colorClass
-                        : undefined
-                    }
                   />
                 );
               })}

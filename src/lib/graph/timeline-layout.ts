@@ -1,4 +1,3 @@
-import { EPISODES } from "@/data/episodes";
 import { releaseYear, type WorkNode } from "@/data/works";
 
 import { GROUPS, groupKeyOf, isWorkVisible, type Grouping } from "./groups";
@@ -37,15 +36,6 @@ function yearFraction(date: string): number {
   return year + (Date.UTC(year, month - 1, day) - start) / (end - start);
 }
 
-// When a work began and ended on screen, as fractions of a year: a film on
-// its release day; a series from its first episode to its last.
-function airing(work: WorkNode): { from: number; to: number } {
-  const from = yearFraction(work.releaseDate);
-  const episodes = EPISODES[work.id];
-  const last = episodes?.findLast((e) => e.date)?.date;
-  return { from, to: last ? Math.max(from, yearFraction(last)) : from };
-}
-
 // A crowded year takes two rows in a lane rather than twice the width.
 const ROWS_PER_YEAR = 2;
 
@@ -78,22 +68,21 @@ export function computeTimelineLayout(
   // columns wide, halved (a lane takes two rows where it's that busy), so a
   // quiet year is narrow and a crowded one wide.
   const yearOf = (w: WorkNode) =>
-    mode === "release" ? Math.floor(airing(w).from) : timelineYear(w, mode);
+    mode === "release" ? Math.floor(yearFraction(w.releaseDate)) : timelineYear(w, mode);
   const busiest = (year: number) =>
     Math.max(...lanes.map((lane) => lane.works.filter((w) => yearOf(w) === year).length));
   const columnsIn = (year: number) => Math.max(1, Math.ceil(busiest(year) / ROWS_PER_YEAR));
 
-  // Along x, in canvas pixels: where each work sits, and how far its run
-  // (a series' airing) reaches.
-  const xs = new Map<string, { x: number; end: number }>();
+  // Along x, in canvas pixels: where each work sits.
+  const xs = new Map<string, number>();
   const rowOf = new Map<string, number>();
   const years: Array<{ year: number; x: number; width: number }> = [];
   let x = px.gutter;
   if (mode === "release") {
     // To scale within each year: a work at its date in its year's width.
-    const spans = new Map(works.map((w) => [w.id, airing(w)]));
-    const first = Math.floor(Math.min(...[...spans.values()].map((s) => s.from)));
-    const last = Math.floor(Math.max(...[...spans.values()].map((s) => s.to)));
+    const dates = new Map(works.map((w) => [w.id, yearFraction(w.releaseDate)]));
+    const first = Math.floor(Math.min(...dates.values()));
+    const last = Math.floor(Math.max(...dates.values()));
     for (let year = first; year <= last; year++) {
       const width = columnsIn(year) * px.column;
       years.push({ year, x, width });
@@ -103,7 +92,7 @@ export function computeTimelineLayout(
       const year = years.find((y) => y.year === Math.floor(fraction)) ?? years.at(-1)!;
       return year.x + half + Math.min(1, fraction - year.year) * (year.width - 2 * half);
     };
-    for (const [id, span] of spans) xs.set(id, { x: at(span.from), end: at(span.to) });
+    for (const [id, date] of dates) xs.set(id, at(date));
   } else {
     // A lane's works in a year in story order, left to right, wrapping to a
     // second row where the year is crowded.
@@ -116,7 +105,7 @@ export function computeTimelineLayout(
           .filter((w) => yearOf(w) === year)
           .forEach((w, i) => {
             const at = x + ((i % columns) + 0.5) * px.column;
-            xs.set(w.id, { x: at, end: at });
+            xs.set(w.id, at);
             rowOf.set(w.id, Math.floor(i / columns));
           });
       }
@@ -126,16 +115,16 @@ export function computeTimelineLayout(
   const width = x + px.end;
 
   // Down the page: in release order each lane as many rows as its works
-  // need so none touch, each work in the first row with room for it (and
-  // its run); in the story's, the rows its crowded years wrap to.
+  // need so none touch, each work in the first row with room for it; in
+  // the story's, the rows its crowded years wrap to.
   const laneRows = lanes.map((lane) => {
     if (mode !== "release") return 1 + Math.max(0, ...lane.works.map((w) => rowOf.get(w.id) ?? 0));
     const ends: number[] = [];
     for (const work of lane.works) {
-      const { x, end } = xs.get(work.id)!;
+      const x = xs.get(work.id)!;
       let row = ends.findIndex((reach) => reach + px.gap <= x - half);
       if (row === -1) row = ends.push(0) - 1;
-      ends[row] = Math.max(x, end) + half;
+      ends[row] = x + half;
       rowOf.set(work.id, row);
     }
     return Math.max(1, ends.length);
@@ -149,24 +138,19 @@ export function computeTimelineLayout(
   const yAt = (v: number) => (v / height) * 100;
 
   const positions = new Map<string, Point>();
-  const runs: TimelineGrid["runs"] = [];
   const laneBoxes: TimelineGrid["lanes"] = [];
   let top = px.header;
   lanes.forEach((lane, i) => {
     const rows = laneRows[i];
-    laneBoxes.push({ key: lane.key, top: yAt(top), bottom: yAt(top + rows * px.row + px.laneGap) });
+    // The lane's band, clear of its neighbors' by the gap between them.
+    laneBoxes.push({
+      key: lane.key,
+      top: yAt(top + px.laneGap / 4),
+      bottom: yAt(top + rows * px.row + (px.laneGap * 3) / 4),
+    });
     for (const work of lane.works) {
-      const { x, end } = xs.get(work.id)!;
       const y = top + px.laneGap / 2 + (rowOf.get(work.id)! + 0.5) * px.row;
-      positions.set(work.id, { x: xAt(x), y: yAt(y) });
-      // A series' run along the foot of its poster, from its first episode.
-      if (end > x)
-        runs.push({
-          id: work.id,
-          left: xAt(x - half),
-          right: xAt(Math.max(end, x + half)),
-          y: yAt(y + m.node.height / 2 + 12),
-        });
+      positions.set(work.id, { x: xAt(xs.get(work.id)!), y: yAt(y) });
     }
     top += rows * px.row + px.laneGap;
   });
@@ -181,7 +165,6 @@ export function computeTimelineLayout(
       by: grouping.by,
       lanes: laneBoxes,
       years: years.map((y) => ({ year: y.year, x: xAt(y.x), width: xAt(y.width) })),
-      runs,
       dated: mode === "release",
     },
   };

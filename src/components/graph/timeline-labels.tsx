@@ -81,9 +81,10 @@ export function TimelineLabels({
           key={lane.key}
           className="absolute -translate-y-1/2"
           style={{
-            // Its lane's top while there's room, along the left edge.
-            left: `max(12px, ${screenX(0)} + 12px)`,
-            top: `calc(${screenY(y(lane.top))} + 20px)`,
+            // On its lane's top edge, as the connections map names its frames,
+            // staying at the left edge as the map pans.
+            left: `max(24px, ${screenX(0)} + 24px)`,
+            top: screenY(y(lane.top)),
           }}
         >
           {grid.by === "franchise" ? (
