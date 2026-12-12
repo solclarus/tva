@@ -68,12 +68,19 @@ describe("routeWorks", () => {
     }
   });
 
-  it("takes a goal and its direct prerequisites", () => {
-    const route = ROUTES.find((r) => r.goal === "avengers-doomsday")!;
+  it("takes a goal alone with its direct prerequisites", () => {
+    const route = { ...ROUTES[0], works: undefined, goal: "avengers-doomsday" };
     const order = routeWorks(route, WORK_GRAPHS.all).map((w) => w.id);
     expect(order.at(-1)).toBe("avengers-doomsday");
     expect(order).toContain("avengers-endgame");
     expect(order).not.toContain("avengers");
+  });
+
+  it("ends a listed route on its goal", () => {
+    const route = ROUTES.find((r) => r.goal === "avengers-doomsday")!;
+    const order = routeWorks(route, WORK_GRAPHS.all).map((w) => w.id);
+    expect(order.at(-1)).toBe("avengers-doomsday");
+    expect(order.slice(0, -1).sort()).toEqual([...route.works!].sort());
   });
 
   it("drops works the media filter hides", () => {

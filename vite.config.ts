@@ -40,6 +40,9 @@ export default defineConfig({
   // Absolute: every screen has a path of its own (`/ja/works`), and a
   // relative base would look for its files under it.
   base: "/",
+  // One address for the dev server, always: busy, it stops rather than
+  // move to another port.
+  server: { port: 5799, strictPort: true },
   plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss(), localizedPages()],
   resolve: {
     tsconfigPaths: true,

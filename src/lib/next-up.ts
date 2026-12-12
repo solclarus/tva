@@ -1,35 +1,61 @@
 import { isUpcoming, WORKS, type WorkNode } from "@/data/works";
-import { WORK_GRAPHS } from "@/lib/graph/relations";
+import { FRANCHISE_ORDER } from "@/lib/graph/groups";
+import { WORK_BY_ID, WORK_GRAPHS } from "@/lib/graph/relations";
 
 // The watch order home walks through, every work in it, upcoming ones
-// included: each after what it builds on, the recommended order's works in
-// that order, and otherwise the earliest out first.
+// included. The MCU leads, in its recommended order (the works out of it
+// placed by release among them); whatever one of them builds on from
+// elsewhere comes just before it (the earlier Spider-Men before No Way
+// Home, Fox's X-Men before Deadpool & Wolverine). Then the rest, franchise
+// by franchise as the lists order them, the legacy films last, each in
+// release order, again after whatever it builds on.
 export const RECOMMENDED: WorkNode[] = (() => {
-  // What each must come after: what it builds on (`needs`), and that plus
-  // the work before it in the recommended order (`after`).
-  const needs = new Map<string, string[]>(
-    WORKS.map((w) => [w.id, [...(WORK_GRAPHS.all.incoming.get(w.id) ?? [])]]),
-  );
-  const after = new Map([...needs].map(([id, parents]) => [id, [...parents]]));
+  const needs = (id: string) => [...(WORK_GRAPHS.all.incoming.get(id) ?? [])];
+  const earlier = (a: WorkNode, b: WorkNode) =>
+    a.releaseDate.localeCompare(b.releaseDate) || a.chronologyOrder - b.chronologyOrder;
+
+  // The MCU's line: its recommended chain (which names a few works from
+  // elsewhere) with the rest of the MCU placed by release where all it
+  // must follow within the line is placed.
   const chain = WORKS.filter((w) => w.recommendedOrder !== null).sort(
     (a, b) => a.recommendedOrder! - b.recommendedOrder!,
   );
+  const inLine = new Set(
+    [...chain, ...WORKS.filter((w) => w.franchise === "mcu")].map((w) => w.id),
+  );
+  const after = new Map([...inLine].map((id) => [id, needs(id).filter((p) => inLine.has(p))]));
   chain.forEach((w, i) => i > 0 && after.get(w.id)!.push(chain[i - 1].id));
-  const earlier = (a: WorkNode, b: WorkNode) =>
-    a.releaseDate.localeCompare(b.releaseDate) || a.chronologyOrder - b.chronologyOrder;
+  const line: WorkNode[] = [];
+  const placedInLine = new Set<string>();
+  const left = WORKS.filter((w) => inLine.has(w.id)).sort(earlier);
+  while (left.length > 0) {
+    const ready = left.findIndex((w) => after.get(w.id)!.every((id) => placedInLine.has(id)));
+    // Should the chain and the map disagree, the earliest left goes on.
+    const [work] = left.splice(Math.max(0, ready), 1);
+    placedInLine.add(work.id);
+    line.push(work);
+  }
+
+  // Each work goes after whatever it builds on not yet placed, earliest
+  // first, those after theirs in turn.
   const done = new Set<string>();
   const order: WorkNode[] = [];
-  const left = [...WORKS].sort(earlier);
-  while (left.length > 0) {
-    // The earliest out with all it must follow placed; should the
-    // recommended order and the map disagree, the map wins.
-    const ready = (rule: Map<string, string[]>) =>
-      left.findIndex((w) => rule.get(w.id)!.every((id) => done.has(id)));
-    const first = ready(after);
-    const i = first !== -1 ? first : Math.max(0, ready(needs));
-    const [work] = left.splice(i, 1);
+  const place = (work: WorkNode) => {
+    if (done.has(work.id)) return;
     done.add(work.id);
+    const before = needs(work.id)
+      .filter((id) => !done.has(id))
+      .map((id) => WORK_BY_ID.get(id)!)
+      .sort(earlier);
+    for (const prerequisite of before) place(prerequisite);
     order.push(work);
+  };
+  for (const work of line) place(work);
+  const rank = new Map(FRANCHISE_ORDER.map((f, i) => [f, i]));
+  for (const work of [...WORKS].sort(
+    (a, b) => rank.get(a.franchise)! - rank.get(b.franchise)! || earlier(a, b),
+  )) {
+    place(work);
   }
   return order;
 })();
@@ -49,7 +75,9 @@ export function comingSoon(count = 5, today = new Date()): WorkNode[] {
 }
 
 // Where the viewer stands in the recommended order: the index of the next
-// work to watch, or the order's length once everything out is watched.
+// work to watch, the first out not yet watched, or the order's length once
+// everything out is watched. The order leads with the MCU and leaves the
+// legacy films for last, so a work skipped is one worth coming back for.
 export function journeyIndex(watched: ReadonlySet<string>, today = new Date()): number {
   const index = RECOMMENDED.findIndex((w) => !watched.has(w.id) && !isUpcoming(w, today));
   return index === -1 ? RECOMMENDED.length : index;

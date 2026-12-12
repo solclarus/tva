@@ -164,17 +164,18 @@ test("release order runs left to right, a lane per franchise, years along the to
   await page.goto("./?view=map&mode=release");
   const ironMan = page.locator('[id="iron-man"]');
   const avengers = page.locator('[id="avengers"]');
-  const blade = page.locator('[id="blade"]');
-  await expect(blade).toBeInViewport();
-  // The first year out named along the top, the first lane on the left.
-  await expect(page.getByText("1998", { exact: true })).toBeVisible();
-  await expect(page.getByText("Legacy Marvel", { exact: true })).toBeVisible();
-  // Iron Man before The Avengers, along one lane (the MCU's), below Blade's.
+  const xMen = page.locator('[id="x-men"]');
+  await expect(ironMan).toBeInViewport();
+  // The MCU's lane first, the others under it.
+  await expect(page.getByText("MCU", { exact: true })).toBeVisible();
+  // Iron Man before The Avengers, along one lane (the MCU's), above Fox's
+  // X-Men, though X-Men came out first.
   const a = (await ironMan.boundingBox())!;
   const b = (await avengers.boundingBox())!;
-  const c = (await blade.boundingBox())!;
+  const c = (await xMen.boundingBox())!;
   expect(b.x).toBeGreaterThan(a.x);
-  expect(a.y).toBeGreaterThan(c.y);
+  expect(c.x).toBeLessThan(a.x);
+  expect(c.y).toBeGreaterThan(a.y);
 });
 
 test("timelines light only the selection, with no lines", async ({ page }) => {

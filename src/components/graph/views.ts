@@ -49,15 +49,16 @@ export const VIEWS: Choice<View>[] = [
   { value: "places", label: "displayPlaces", icon: Earth },
 ];
 
-// The characters' layouts: their Earths' diagram, or tiles.
+// The characters' layouts, in the works' order: their Earths' diagram, a
+// list, or tiles.
 export type CharactersDisplay = Extract<
   Display,
   "characters" | "character-tiles" | "character-list"
 >;
 export const CHARACTER_LAYOUTS: Choice<CharactersDisplay>[] = [
   { value: "characters", label: "displayMap", icon: Map },
-  { value: "character-tiles", label: "displayTiles", icon: Grid2x2 },
   { value: "character-list", label: "displayList", icon: List },
+  { value: "character-tiles", label: "displayTiles", icon: Grid2x2 },
 ];
 
 // The layouts a view offers (none, for one laid out a single way).

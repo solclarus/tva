@@ -27,7 +27,7 @@ describe("url state", () => {
     };
     const search = serializeUrlState(state);
     expect(search).toBe(
-      "?work=logan&view=list&list=before%3Alogan&mode=chronology&media=movie%2Canimation&show=x-men%2Cmcu",
+      "?work=logan&view=list&list=before%3Alogan&mode=chronology&media=movie%2Canimation&show=mcu%2Cx-men",
     );
     expect(parseUrlState(search)).toEqual(state);
   });

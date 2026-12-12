@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { timelineSortKey } from "../lib/graph/timeline-layout";
 import { APPEARANCES, BILLING, LEADS, PORTRAITS } from "./appearances";
 import { CHARACTER_IMAGES, CHARACTER_PAGES } from "./character-images";
-import { CHARACTERS } from "./characters";
+import { CHARACTERS, SUPPORTING } from "./characters";
 import { CROSSINGS } from "./crossings";
 import { LOGOS } from "./logos";
 import { PROVIDERS } from "./providers";
@@ -75,12 +75,12 @@ describe("the data keyed by work", () => {
 });
 
 describe("routes", () => {
-  it("each name their works or a goal, all on the map, none twice", () => {
+  it("each name their works, a goal or both, all on the map, none twice", () => {
     expect(repeated(ROUTES.map((r) => r.id))).toEqual([]);
     const wrong = ROUTES.flatMap((r) => {
       const ids = [...(r.works ?? []), ...(r.goal ? [r.goal] : [])];
       return [
-        ...(!r.works === !r.goal ? [`${r.id} needs either works or a goal`] : []),
+        ...(!r.works && !r.goal ? [`${r.id} needs works or a goal`] : []),
         ...missing(ids, WORK_IDS).map((id) => `${r.id} names ${id}`),
         ...repeated(ids).map((id) => `${r.id} lists ${id} twice`),
       ];
@@ -90,6 +90,11 @@ describe("routes", () => {
 });
 
 describe("characters", () => {
+  it("left off the map as supporting are characters", () => {
+    const ids = new Set(CHARACTERS.map((c) => c.id));
+    expect([...SUPPORTING].filter((id) => !ids.has(id))).toEqual([]);
+  });
+
   it("have unique ids, and their works are on the map", () => {
     expect(repeated(CHARACTERS.map((c) => c.id))).toEqual([]);
     expect(

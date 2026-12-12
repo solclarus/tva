@@ -88,7 +88,6 @@ export function CharacterMap({
       <EarthCircles
         room={room}
         placed={placed}
-        standing={standing}
         counts={counts}
         currentId={currentId}
         pickedEarth={pickedEarth}

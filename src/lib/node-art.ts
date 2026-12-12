@@ -10,3 +10,6 @@ const store = storedState<NodeArt>(
 );
 
 export const useNodeArt = store.use;
+
+// Sets it from outside a component (marking several from home).
+export const setArt = store.set;

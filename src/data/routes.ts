@@ -1,7 +1,7 @@
 // Short themed paths through the map, for viewers who want one storyline
 // rather than everything. A route lists its works, or names a goal and takes
-// the goal's direct prerequisites; either way the app puts them in watch
-// order (see `routeWorks`).
+// the goal's direct prerequisites, or both: the works listed, leading to the
+// goal. Either way the app puts them in watch order (see `routeWorks`).
 export interface Route {
   id: string;
   title: string;
@@ -9,7 +9,8 @@ export interface Route {
   summary: string;
   summaryJa: string;
   works?: string[];
-  // The goal plus only what it builds on directly.
+  // The work it leads to, its last: with no works listed, the route is the
+  // goal plus only what it builds on directly.
   goal?: string;
 }
 
@@ -18,9 +19,76 @@ export const ROUTES: Route[] = [
     id: "doomsday-direct",
     title: "Straight to Doomsday",
     titleJa: "ドゥームズデイ直行ルート",
-    summary: "Avengers: Doomsday and only the works it builds on directly.",
-    summaryJa: "『アベンジャーズ／ドゥームズデイ』と、その直前の前提作品だけ。",
+    summary: "Avengers: Doomsday and only what nearly every guide to it agrees on.",
+    summaryJa:
+      "『アベンジャーズ／ドゥームズデイ』と、予習ガイドのほとんどが共通して挙げる作品だけ。",
+    // Disney+'s own countdown (15 titles) and the guides to it (9to5Marvel,
+    // Rotten Tomatoes, Inverse, JustWatch, Cinema Today, as of December
+    // 2026) differ at the edges: these are the ones at least five of the
+    // six name. Next most named: Infinity War, The Avengers, X-Men and X2,
+    // Shang-Chi, Wakanda Forever.
+    works: [
+      "avengers-endgame",
+      "loki-s1",
+      "loki-s2",
+      "spider-man-no-way-home",
+      "doctor-strange-multiverse-of-madness",
+      "deadpool-and-wolverine",
+      "thunderbolts",
+      "fantastic-four-first-steps",
+    ],
     goal: "avengers-doomsday",
+  },
+  {
+    id: "avengers",
+    title: "The Avengers",
+    titleJa: "アベンジャーズ",
+    summary: "The team-up films alone, from the first assembly to the Multiverse Saga.",
+    summaryJa: "チームが集う映画だけを。最初の結成からマルチバース・サーガまで。",
+    works: [
+      "avengers",
+      "avengers-age-of-ultron",
+      "captain-america-civil-war",
+      "avengers-infinity-war",
+      "avengers-endgame",
+      "avengers-doomsday",
+      "avengers-secret-wars",
+    ],
+  },
+  {
+    id: "infinity-stones",
+    title: "The Infinity Stones",
+    titleJa: "インフィニティ・ストーン",
+    summary: "The six stones, one by one, until Thanos gathers them.",
+    summaryJa: "6つのストーンを1つずつ追って、サノスが揃えるまで。",
+    works: [
+      "captain-america-first-avenger",
+      "captain-marvel",
+      "avengers",
+      "thor-dark-world",
+      "guardians-of-the-galaxy",
+      "avengers-age-of-ultron",
+      "doctor-strange",
+      "thor-ragnarok",
+      "avengers-infinity-war",
+      "avengers-endgame",
+    ],
+  },
+  {
+    id: "guardians",
+    title: "Guardians of the Galaxy",
+    titleJa: "ガーディアンズ・オブ・ギャラクシー",
+    summary: "Star-Lord's crew, from Xandar to their last mission together.",
+    summaryJa: "スター・ロードの一味。ザンダーから最後の任務まで。",
+    works: [
+      "guardians-of-the-galaxy",
+      "guardians-of-the-galaxy-vol-2",
+      "avengers-infinity-war",
+      "avengers-endgame",
+      "thor-love-and-thunder",
+      "guardians-of-the-galaxy-holiday-special",
+      "guardians-of-the-galaxy-vol-3",
+    ],
   },
   {
     id: "mcu-spider-man",

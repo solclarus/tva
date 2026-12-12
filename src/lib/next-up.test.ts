@@ -8,10 +8,9 @@ import { comingSoon, journeyIndex, nextUp, RECOMMENDED } from "./next-up";
 const TODAY = new Date(2026, 11, 2);
 
 describe("nextUp", () => {
-  it("starts at the head of the order: the first work out", () => {
+  it("starts at the head of the order: the MCU's first", () => {
     const [first] = nextUp(new Set(), 1, TODAY);
-    const earliest = [...WORKS].sort((a, b) => a.releaseDate.localeCompare(b.releaseDate))[0];
-    expect(first.releaseDate).toBe(earliest.releaseDate);
+    expect(first.id).toBe("iron-man");
   });
 
   it("skips what's watched, and keeps to the order", () => {
@@ -56,6 +55,13 @@ describe("journeyIndex", () => {
     expect(journeyIndex(new Set(), TODAY)).toBe(0);
     const [first, second] = nextUp(new Set(), 2, TODAY);
     expect(RECOMMENDED[journeyIndex(new Set([first.id]), TODAY)].id).toBe(second.id);
+  });
+
+  it("comes back for an MCU work missed before going on elsewhere", () => {
+    const mcu = RECOMMENDED.filter((w) => w.franchise === "mcu" && !isUpcoming(w, TODAY));
+    const missed = mcu[5];
+    const watched = new Set(mcu.filter((w) => w !== missed).map((w) => w.id));
+    expect(RECOMMENDED[journeyIndex(watched, TODAY)].id).toBe(missed.id);
   });
 
   it("runs to the end once everything out is watched", () => {

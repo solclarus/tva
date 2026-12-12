@@ -87,48 +87,40 @@ function Subhead({ icon: Icon, children }: { icon: typeof Layers; children: Reac
   );
 }
 
-// Every franchise with something out in one bar, a segment each in its
-// color as wide as its works, lit as far as it's watched; named beneath.
+// Every franchise with something out, a row each in the lists' order:
+// its name, a thin bar in its color lit as far as it's watched, and the
+// count.
 export function FranchiseBars({ franchises }: { franchises: Progress["franchises"] }) {
   const { t, franchiseLabel } = useI18n();
   return (
     <div className="flex flex-col gap-2">
       <Subhead icon={Library}>{t.byFranchise}</Subhead>
-      <span aria-hidden className="flex h-2 gap-0.5">
-        {franchises.map((f) => (
-          <span
-            key={f.franchise}
-            className="relative min-w-1 overflow-hidden rounded-full"
-            style={{ flexGrow: f.total }}
-          >
-            <span
-              className={cn("absolute inset-0 opacity-20", FRANCHISE_META[f.franchise].colorClass)}
-            />
-            <span
-              className={cn(
-                "absolute inset-y-0 left-0 transition-[width] duration-700",
-                FRANCHISE_META[f.franchise].colorClass,
-              )}
-              style={{ width: `${share(f) * 100}%` }}
-            />
-          </span>
-        ))}
-      </span>
-      <ul className="grid grid-cols-2 gap-x-3 gap-y-1">
+      <ul className="flex flex-col gap-1.5">
         {franchises.map((f) => (
           <li
             key={f.franchise}
             aria-label={`${franchiseLabel(f.franchise)}: ${t.worksOf(f.watched, f.total)}`}
-            className="flex min-w-0 items-center gap-1 text-xs"
+            className="grid grid-cols-[minmax(0,7.5rem)_1fr_auto] items-center gap-2 text-xs"
           >
-            <span
-              aria-hidden
-              className={cn("size-2 rounded-full", FRANCHISE_META[f.franchise].colorClass)}
-            />
             <span aria-hidden className="truncate text-foreground/80">
               {franchiseLabel(f.franchise)}
             </span>
-            <span aria-hidden className="ml-auto font-mono text-muted-foreground tabular-nums">
+            <span aria-hidden className="relative h-1.5 overflow-hidden rounded-full">
+              <span
+                className={cn(
+                  "absolute inset-0 opacity-20",
+                  FRANCHISE_META[f.franchise].colorClass,
+                )}
+              />
+              <span
+                className={cn(
+                  "absolute inset-y-0 left-0 transition-[width] duration-700",
+                  FRANCHISE_META[f.franchise].colorClass,
+                )}
+                style={{ width: `${share(f) * 100}%` }}
+              />
+            </span>
+            <span aria-hidden className="font-mono text-muted-foreground tabular-nums">
               {f.watched}/{f.total}
             </span>
           </li>

@@ -11,6 +11,7 @@ import {
   type WorkNode,
 } from "@/data/works";
 import type { Saga } from "@/lib/graph/relations";
+import { daysUntil, formatRelease } from "@/lib/release-date";
 
 export type Locale = "en" | "ja";
 export const LOCALES: Locale[] = ["en", "ja"];
@@ -109,12 +110,6 @@ const en = {
   displayTiles: "Tiles",
   displayCharacters: "Characters",
   displayPlaces: "Places",
-  recordsAll: (watched: number, total: number) => `Every work · ${watched} of ${total} watched`,
-  recordsMet: (n: number, total: number) => `Characters met · ${n} of ${total}`,
-  recordsVisited: (n: number) => `Places visited · ${n}`,
-  recordsOnGlobe: "See them on the globe",
-  recordsInSpace: (n: number) => `and ${n} ${n === 1 ? "world" : "worlds"} in space`,
-  recordsStartWith: (title: string) => `Start with ${title}`,
   // Home
   displayHome: "Home",
   displayWorks: "Works",
@@ -147,15 +142,6 @@ const en = {
   charactersEarths: "Every Earth, most people first",
   peopleCount: (n: number) => `${n} ${n === 1 ? "person" : "people"}`,
   peopleOn: (earth: string) => `The people of ${earth}`,
-  teamShort: {
-    avengers: "Avengers",
-    guardians: "Guardians",
-    "spider-man": "Spider-Man",
-    street: "The streets",
-    shield: "S.H.I.E.L.D.",
-    wakanda: "Wakanda",
-    eternals: "Eternals",
-  } as Record<Team, string>,
   threadLabel: (a: string, b: string, n: number, works: string) =>
     `${n} crossed between ${a} and ${b}, in ${works}`,
   placesHint: "Pick a pin for the works set there",
@@ -164,9 +150,33 @@ const en = {
   homeLeadsShort: (n: number) => `${n} after`,
   homeLeadsTo: (n: number) => `Leads into ${n} more ${n === 1 ? "work" : "works"}`,
   homeNext: "Up next",
+  firstTitle: "Getting started",
+  firstAsk: "How much Marvel have you seen?",
+  firstWhy: "Mark what you've seen, and Up next and your progress follow from where you are.",
+  firstNew: "Hardly any",
+  firstNewHint: "Start with a route",
+  firstSome: "Some",
+  firstSomeHint: "Pick the ones you've seen",
+  firstMost: "Most of the MCU",
+  firstMostHint: "Mark it all, then take off what you missed",
+  firstBack: "Back",
+  firstRoutes: "Start with a route: a short path to one film or one story",
+  firstPick: "Tap what you've seen. Each phase's or franchise's button marks it all.",
+  firstAll: "Nearly everything",
+  firstAllHint: "Mark everything out, then take off what you missed",
+  firstBeyond: "Beyond the MCU",
+  firstGroupAll: "All",
+  firstGroupNone: "None",
+  oneShots: "One-Shots",
+  comingBefore: (n: number, time: string) => `Before it's out: ${n} to watch · ${time}`,
+  comingRoute: (n: number, time: string) => `Its route: ${n} left to watch · ${time}`,
+  comingAllSet: "Before it's out: you've seen everything it builds on",
+  routeNext: (title: string) => `Next: ${title}`,
+  homeOpenCharacters: "Open the characters' map",
+  firstDone: "Done",
+  firstMarked: (n: number) => `${n} picked`,
   homeTimeLeft: "Time left",
   homeCaughtUp: "You've seen everything that's out",
-  homeNextOut: "Out next",
   homeWatchedLately: "Watched, latest in the order first",
   homeOpen: "Open",
   homeDetails: "Details",
@@ -437,12 +447,6 @@ const ja: Messages = {
   displayTiles: "タイル",
   displayCharacters: "キャラクター",
   displayPlaces: "舞台",
-  recordsAll: (watched, total) => `すべての作品 · ${total}本中 ${watched}本 観た`,
-  recordsMet: (n, total) => `出会ったキャラクター · ${n} / ${total}`,
-  recordsVisited: (n) => `訪れた舞台 · ${n}か所`,
-  recordsOnGlobe: "地球儀で見る",
-  recordsInSpace: (n) => `宇宙の${n}か所も`,
-  recordsStartWith: (title) => `${title} から観はじめる`,
   displayHome: "ホーム",
   displayWorks: "作品",
   layoutLabel: "レイアウト",
@@ -469,15 +473,6 @@ const ja: Messages = {
   charactersEarths: "すべてのアース（人数の多い順）",
   peopleCount: (n) => `${n}人`,
   peopleOn: (earth) => `${earth}の人々`,
-  teamShort: {
-    avengers: "アベンジャーズ",
-    guardians: "ガーディアンズ",
-    "spider-man": "スパイダーマン",
-    street: "ストリート",
-    shield: "S.H.I.E.L.D.",
-    wakanda: "ワカンダ",
-    eternals: "エターナルズ",
-  },
   threadLabel: (a, b, n, works) => `${works}で${a}と${b}の間を${n}人が行き来`,
   placesHint: "ピンを選ぶと、そこが舞台の作品が出ます",
   placesIndex: "すべての舞台（作品の多い順）",
@@ -485,9 +480,33 @@ const ja: Messages = {
   homeLeadsShort: (n) => `${n}作品へ`,
   homeLeadsTo: (n) => `この先 ${n}作品につながる`,
   homeNext: "次に観る",
+  firstTitle: "はじめに",
+  firstAsk: "マーベル作品、どれくらい観た？",
+  firstWhy: "観た作品を記録すると、次に観る作品と進み具合があなたに合わせて変わります。",
+  firstNew: "ほとんど観ていない",
+  firstNewHint: "視聴ルートから始める",
+  firstSome: "いくつか観た",
+  firstSomeHint: "観た作品を選ぶ",
+  firstMost: "MCU はだいたい観た",
+  firstMostHint: "まとめて記録して、観ていない作品を外す",
+  firstBack: "戻る",
+  firstRoutes: "まずはルートを1本。1つの作品や物語に向けた短い道のりです",
+  firstPick: "観た作品をタップ。フェーズやシリーズのボタンでまとめて記録できます。",
+  firstAll: "ほぼ全部観た",
+  firstAllHint: "公開済みをすべて記録して、観ていない作品を外す",
+  firstBeyond: "MCU 以外",
+  firstGroupAll: "全部",
+  firstGroupNone: "外す",
+  oneShots: "ワンショット",
+  comingBefore: (n, time) => `公開までに観ておきたい作品：あと${n}本・${time}`,
+  comingRoute: (n, time) => `直行ルートで公開までにあと${n}本・${time}`,
+  comingAllSet: "公開までに観ておきたい作品はすべて観ました",
+  routeNext: (title) => `次：${title}`,
+  homeOpenCharacters: "キャラクターマップを開く",
+  firstDone: "完了",
+  firstMarked: (n) => `${n}作品を選択中`,
   homeTimeLeft: "残り時間",
   homeCaughtUp: "公開済みの作品はすべて観ました",
-  homeNextOut: "次の公開",
   homeWatchedLately: "観た作品（順番の新しい方から）",
   homeOpen: "開く",
   homeDetails: "詳しく",
@@ -712,6 +731,9 @@ interface I18n {
   earthLabel: (earth: EarthId) => string;
   // A group card's label: a franchise or an Earth key.
   groupLabel: (by: "franchise" | "earth", key: string) => string;
+  // When a work comes out, as a countdown ("in 3 days"), or as its date
+  // where only the month or year is set.
+  releaseIn: (work: WorkNode) => string;
 }
 
 const I18nContext = createContext<I18n | null>(null);
@@ -745,6 +767,11 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     earthLabel,
     groupLabel: (by, key) =>
       by === "franchise" ? franchiseLabel(key as Franchise) : earthLabel(key as EarthId),
+    releaseIn: (work) => {
+      const days = daysUntil(work);
+      const t = MESSAGES[locale];
+      return days === null ? formatRelease(work, locale) : days === 0 ? t.outToday : t.inDays(days);
+    },
   };
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }

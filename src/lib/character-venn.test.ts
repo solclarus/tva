@@ -4,14 +4,13 @@ import { APPEARANCES } from "@/data/appearances";
 import { CHARACTER_BY_ID, CHARACTERS } from "@/data/characters";
 import { CROSSINGS } from "@/data/crossings";
 import { earthsOf, WORKS } from "@/data/works";
+import { MAPPED } from "@/lib/characters";
 
 import {
   HUB,
   hollowLayout,
   standouts,
   earthThreads,
-  placeCharacters as placeForTeams,
-  teamAngles,
   CANVAS,
   CIRCLES,
   LABEL,
@@ -98,8 +97,13 @@ describe("the characters' Earths", () => {
 
   const placed = placeCharacters();
 
-  it("place every character with a circle in their own, and only there", () => {
-    const withCircle = CHARACTERS.filter((c) => CIRCLES.some((k) => k.earth === c.earth));
+  it("show everyone who crossed: a thread never counts someone left off the map", () => {
+    const mapped = new Set(MAPPED.map((c) => c.id));
+    expect(CROSSINGS.filter((c) => !mapped.has(c.character)).map((c) => c.character)).toEqual([]);
+  });
+
+  it("place every character with a circle in their own (the supporting cast left off), and only there", () => {
+    const withCircle = MAPPED.filter((c) => CIRCLES.some((k) => k.earth === c.earth));
     expect(placed).toHaveLength(withCircle.length);
     const wrong = placed.flatMap((p) =>
       CIRCLES.filter(
@@ -203,10 +207,5 @@ describe("threads between Earths", () => {
     expect(raimi.toward).toBe("616");
     const keys = threads.map((t) => `${t.a}|${t.b}`);
     expect(new Set(keys).size).toBe(keys.length);
-  });
-  it("names the MCU's teams round its circle, the Avengers being its middle", () => {
-    const teams = teamAngles(placeForTeams()).map((t) => t.team);
-    expect(teams).not.toContain("avengers");
-    expect(teams).toContain("guardians");
   });
 });

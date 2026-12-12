@@ -1,6 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
+import { seenBlade } from "./helpers";
+
+// Home opens on Up next: with nothing marked it asks first
+// (first-steps.e2e.ts).
+test.beforeEach(({ page }) => seenBlade(page));
+
 // Checks each main screen with axe (WCAG 2 A and AA).
 async function violations(page: Page) {
   const { violations } = await new AxeBuilder({ page })
@@ -69,13 +75,26 @@ test("home, and home with a work's card", async ({ page }) => {
   await expect(page.getByRole("main", { name: "Home" })).toContainText("Up next");
   await page.waitForTimeout(800);
   expect(await violations(page)).toEqual([]);
-  // The next work, the first out: its title opens its card.
+  // The next work, the MCU's first: its title opens its card.
   await page
     .getByRole("main", { name: "Home" })
-    .getByRole("button", { name: "Blade", exact: true })
+    .getByRole("button", { name: "Iron Man", exact: true })
     .first()
     .click();
-  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText("Blade");
+  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText("Iron Man");
+  await page.waitForTimeout(800);
+  expect(await violations(page)).toEqual([]);
+});
+
+test("home's first question, and picking what's been seen", async ({ page }) => {
+  // Nothing marked: it asks.
+  await page.addInitScript(() => localStorage.removeItem("marvel-timeline:watched"));
+  await page.goto("./");
+  const home = page.getByRole("main", { name: "Home" });
+  await expect(home).toContainText("How much Marvel have you seen?");
+  await page.waitForTimeout(800);
+  expect(await violations(page)).toEqual([]);
+  await home.getByRole("button", { name: /^Some/ }).click();
   await page.waitForTimeout(800);
   expect(await violations(page)).toEqual([]);
 });
