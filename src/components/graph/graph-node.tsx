@@ -10,7 +10,7 @@ import { useWatched } from "@/lib/watched";
 
 import { Logo } from "./logo";
 import { Poster } from "./poster";
-import { WatchedBar } from "./watched-mark";
+import { UNWATCHED_CLASS, useUnwatched } from "./watched-mark";
 
 export type NodeState = "selected" | "ancestor" | "dimmed" | "neutral";
 
@@ -78,6 +78,7 @@ export function GraphNode({
   const nubClass = NUB_CLASS[axis];
   const { t, titleOf, earthLabel } = useI18n();
   const watched = useWatched().has(work.id);
+  const unwatched = useUnwatched(work.id);
   const title = titleOf(work);
   const earths = earthsOf(work);
 
@@ -123,10 +124,9 @@ export function GraphNode({
     >
       {hasIncoming && <span aria-hidden className={nubClass.incoming} />}
       <div
-        className={`relative size-full overflow-hidden rounded-thumb border border-border/70 shadow-[0_4px_10px_rgba(0,0,0,0.45)] ${style.grayscale ? "grayscale" : ""}`}
+        className={`relative size-full overflow-hidden rounded-thumb border border-border/70 shadow-[0_4px_10px_rgba(0,0,0,0.45)] ${style.grayscale ? "grayscale" : unwatched ? UNWATCHED_CLASS : ""}`}
       >
         {art === "logo" ? <Logo work={work} /> : <Poster work={work} />}
-        {watched && <WatchedBar />}
       </div>
       {/* Selected: once the map has come to it, a ring of light spreads from the
           poster and fades, again every few seconds (see .select-ping). */}
