@@ -437,11 +437,3 @@ body[data-overlay] [data-slot="tooltip-content"] {
     --rail: 16rem;
   }
 }
-
-/* The strip of places drifting along the top of Places (places-view.tsx):
-   one whole length of it, then round again. */
-@keyframes place-drift {
-  to {
-    transform: translateX(-50%);
-  }
-}

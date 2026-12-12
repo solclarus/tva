@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   TransformComponent,
   TransformWrapper,
+  useTransformContext,
+  useTransformEffect,
   type ReactZoomPanPinchRef,
 } from "react-zoom-pan-pinch";
 
@@ -58,6 +60,21 @@ const SHOWN_FROM: [zoom: number, works: number][] = [
   [0.5, 5],
 ];
 const DOT = 12;
+// What a scale shows: whether every name, and who's a face rather than a dot.
+const levelOf = (zoom: number) => ({
+  named: zoom >= NAMES_FROM,
+  minWorks: SHOWN_FROM.find(([from]) => zoom >= from)?.[1] ?? Infinity,
+});
+// The labels' sizes at a scale, set straight on the page as it zooms.
+function setScales(el: HTMLElement, zoom: number) {
+  // Zoomed out, an Earth's name alone shows, and with each lead's name it
+  // keeps a readable size rather than shrinking with the diagram.
+  const grow = (most: number) => String(Math.min(most, Math.max(1, 1 / zoom)));
+  el.style.setProperty("--label-scale", zoom < 0.75 ? grow(1.6) : "1");
+  el.style.setProperty("--lead-scale", grow(1.5));
+  el.style.setProperty("--pin-scale", grow(2.4));
+  el.style.setProperty("--hub-scale", grow(1.25));
+}
 const faceOf = (works: number) =>
   Math.round(Math.min(FACE.quiet[1], FACE.quiet[0] + (works - 1) * 3));
 
@@ -114,17 +131,26 @@ export function EarthCircles({
   const openScale = Math.min(0.85, Math.max(scale, Math.min(width, height) / (home.r * 1.7)));
   const openX = room.left + width / 2 - home.x * openScale;
   const openY = room.top + height / 2 - home.y * openScale;
-  // The scale shown, in whole percent: set only when that changes, so a
-  // zoom doesn't redraw every icon on every frame. A refit starts again
+  // A zoom redraws nothing until it crosses into another level (more names,
+  // more faces): the labels' sizes are set straight on the page, and the
+  // scale shown by the zoom buttons alone. Redrawing on every step would
+  // have the zoom measure the page again each time. A refit starts again
   // from its own opening scale.
-  const [zoomed, setZoomed] = useState({ fitKey, zoom: openScale });
-  const zoom = zoomed.fitKey === fitKey ? zoomed.zoom : openScale;
-  const named = zoom >= NAMES_FROM;
-  const minWorks = SHOWN_FROM.find(([from]) => zoom >= from)?.[1] ?? Infinity;
-  // Zoomed out, an Earth's name alone shows, and with each lead's name it
-  // keeps a readable size rather than shrinking with the diagram.
-  const far = zoom < 0.75;
-  const grow = (most: number) => Math.min(most, Math.max(1, 1 / zoom));
+  const scales = useRef<HTMLDivElement>(null);
+  const [level, setLevel] = useState(() => ({ fitKey, ...levelOf(openScale) }));
+  const { named, minWorks } = level.fitKey === fitKey ? level : levelOf(openScale);
+  const onScale = (zoom: number) => {
+    if (scales.current) setScales(scales.current, zoom);
+    const next = levelOf(zoom);
+    setLevel((prev) =>
+      prev.fitKey === fitKey && prev.named === next.named && prev.minWorks === next.minWorks
+        ? prev
+        : { fitKey, ...next },
+    );
+  };
+  useLayoutEffect(() => {
+    if (scales.current) setScales(scales.current, openScale);
+  }, [fitKey, openScale]);
 
   // An Earth picked in the list comes to the middle, as large as it fits.
   const transform = useRef<ReactZoomPanPinchRef>(null);
@@ -174,16 +200,9 @@ export function EarthCircles({
 
   return (
     <div
+      ref={scales}
       className="contents"
-      style={
-        {
-          "--label-scale": far ? grow(1.6) : 1,
-          "--lead-scale": grow(1.5),
-          "--pin-scale": grow(2.4),
-          "--hub-scale": grow(1.25),
-          "--face-scale": named ? NAMED_FACE : 1,
-        } as React.CSSProperties
-      }
+      style={{ "--face-scale": named ? NAMED_FACE : 1 } as React.CSSProperties}
     >
       <TransformWrapper
         key={fitKey}
@@ -193,9 +212,7 @@ export function EarthCircles({
         initialPositionY={framed?.y ?? openY}
         minScale={MIN_ZOOM}
         maxScale={MAX_ZOOM}
-        onTransform={(_ref, state) =>
-          setZoomed({ fitKey, zoom: Math.round(state.scale * 100) / 100 })
-        }
+        onTransform={(_ref, state) => onScale(state.scale)}
         limitToBounds={false}
         doubleClick={{ step: 0.6, mode: "zoomIn" }}
         // Desktop wheel and trackpad input is handled by attachDesktopInput,
@@ -212,7 +229,7 @@ export function EarthCircles({
         onInit={(ref) => {
           attachDesktopInput(ref, { minScale: MIN_ZOOM, maxScale: MAX_ZOOM });
           // It may start framed on an Earth rather than at the opening scale.
-          setZoomed({ fitKey, zoom: Math.round(ref.instance.state.scale * 100) / 100 });
+          onScale(ref.instance.state.scale);
         }}
       >
         {(utils) => (
@@ -428,8 +445,7 @@ export function EarthCircles({
                 ))}
               </div>
             </TransformComponent>
-            <ZoomFab
-              zoom={zoom}
+            <LiveZoomFab
               minZoom={MIN_ZOOM}
               maxZoom={MAX_ZOOM}
               onZoomIn={() => utils.zoomIn(0.25, motionMs(200))}
@@ -441,6 +457,19 @@ export function EarthCircles({
       </TransformWrapper>
     </div>
   );
+}
+
+// The zoom buttons, showing the scale in whole percent: they alone redraw
+// as it changes.
+function LiveZoomFab(props: Omit<React.ComponentProps<typeof ZoomFab>, "zoom">) {
+  const context = useTransformContext();
+  const [zoom, setZoom] = useState(() => Math.round(context.state.scale * 100) / 100);
+  useTransformEffect(
+    useCallback(({ state }: { state: { scale: number } }) => {
+      setZoom(Math.round(state.scale * 100) / 100);
+    }, []),
+  );
+  return <ZoomFab zoom={zoom} {...props} />;
 }
 
 // The name a character goes by, short enough for an icon: the last of the
@@ -500,7 +529,7 @@ function Icon({
       tabIndex={dot ? -1 : undefined}
       title={name}
       className={cn(
-        "group absolute flex flex-col items-center gap-1 rounded-item transition-[opacity,top] duration-300 focus-visible:outline-none motion-reduce:transition-none",
+        "group absolute flex flex-col items-center gap-1 rounded-item transition-opacity focus-visible:outline-none motion-reduce:transition-none",
         dim && !current && "opacity-30",
         dot && "pointer-events-none",
         lead || current ? "z-3" : major ? "z-2" : "z-1 hover:z-4 focus-visible:z-4",
@@ -518,7 +547,7 @@ function Icon({
         <Portrait
           character={character}
           className={cn(
-            "shadow-sm transition-[scale,opacity,filter,width,height] duration-300 group-hover:scale-110 motion-reduce:transition-none group-focus-visible:ring-2 group-focus-visible:ring-marquee",
+            "shadow-sm transition-[scale,opacity,filter] group-hover:scale-110 motion-reduce:transition-none group-focus-visible:ring-2 group-focus-visible:ring-marquee",
             lead && !real && "shadow-md shadow-black/40",
             major && "shadow-md shadow-black/30",
             // A dot waits faint; everyone else a fine edge, in full color like the rest.

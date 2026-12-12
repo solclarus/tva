@@ -394,7 +394,7 @@ function PlaceStrip({
   label: string;
   ja: boolean;
 }) {
-  const drift = useDrift<HTMLUListElement>();
+  const drift = useDrift<HTMLElement>();
   const chip = (place: (typeof places)[number], copy: boolean) => {
     const { name, sub } = placeParts(
       { ...place, country: "country" in place ? place.country : undefined },
@@ -428,15 +428,13 @@ function PlaceStrip({
   };
   return (
     <nav
+      ref={drift}
       aria-label={label}
-      className="group/strip absolute inset-x-0 top-19 z-20 overflow-hidden mask-x-from-95% mask-x-to-100% motion-reduce:overflow-x-auto"
+      className="absolute inset-x-0 top-19 z-20 scrollbar-none overflow-x-auto overscroll-x-contain mask-x-from-95% mask-x-to-100%"
     >
       {/* Twice over, so the drift runs on without a seam; the copy is
           hidden from screen readers and the keyboard. */}
-      <ul
-        ref={drift}
-        className="flex w-max animate-[place-drift_90s_linear_infinite] gap-2 px-4 py-1 will-change-transform group-focus-within/strip:paused group-hover/strip:paused motion-reduce:animate-none"
-      >
+      <ul className="flex w-max gap-2 px-4 py-1">
         {places.map((place) => chip(place, false))}
         {places.map((place) => chip(place, true))}
       </ul>

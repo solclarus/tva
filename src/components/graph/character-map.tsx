@@ -44,7 +44,7 @@ export function CharacterMap({
   cardShown,
 }: Props) {
   const { t } = useI18n();
-  const drift = useDrift<HTMLUListElement>();
+  const drift = useDrift<HTMLElement>();
   const wide = useWide();
   // The view controls line the top from `xl`.
   const wider = useWider();
@@ -148,18 +148,16 @@ export function CharacterMap({
         // first, the map taking the whole screen under it; one picks its
         // Earth.
         <nav
+          ref={drift}
           aria-label={t.charactersEarths}
           className={cn(
-            "group/strip absolute inset-x-0 z-20 overflow-hidden mask-x-from-95% mask-x-to-100% motion-reduce:overflow-x-auto",
+            "absolute inset-x-0 z-20 scrollbar-none overflow-x-auto overscroll-x-contain mask-x-from-95% mask-x-to-100%",
             wider ? "top-19" : "top-4 pr-28",
           )}
         >
           {/* Twice over, so the drift runs on without a seam; the copy is
               hidden from screen readers and the keyboard. */}
-          <ul
-            ref={drift}
-            className="flex w-max animate-[place-drift_60s_linear_infinite] gap-2 px-4 py-1 will-change-transform group-focus-within/strip:paused group-hover/strip:paused motion-reduce:animate-none"
-          >
+          <ul className="flex w-max gap-2 px-4 py-1">
             {[false, true].flatMap((copy) =>
               earths.map(({ earth, people }) => {
                 const on = earth === pickedEarth;
