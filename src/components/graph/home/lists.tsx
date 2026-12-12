@@ -128,9 +128,10 @@ export function RouteRows({
           {title}
           <span className="sr-only">({t.routeWatched(seen, works.length)})</span>
         </span>
+        {/* On a pad of the ground's color, readable over any picture. */}
         <span
           aria-hidden
-          className="shrink-0 self-end font-mono text-xs text-muted-foreground tabular-nums"
+          className="shrink-0 rounded-item bg-background/80 px-1 font-mono text-xs text-foreground/85 tabular-nums backdrop-blur-sm"
         >
           {seen}/{works.length}
         </span>
