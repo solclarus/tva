@@ -99,8 +99,6 @@ const en = {
   artLogo: "Titles",
   show: "Groups",
   showAll: "Show all",
-  mcuPhases: "MCU phases",
-  showAllPhases: "Show all phases",
   groupsShown: (shown: number, total: number) => `${shown}/${total}`,
   showOnlyHint: "Long-press or right-click to show only that one",
   // List view
@@ -329,7 +327,7 @@ const en = {
     "Works and posters come from TMDB, streaming in Japan from JustWatch (via TMDB), and character pictures from the Marvel Database. Connections and Earth numbers are compiled by hand.",
   aboutOffMap: "Not on the map",
   aboutOffMapBody:
-    "Works outside the MCU appear only when tied to it, and announced works once they have a title and a year.",
+    "Works outside the MCU appear when their Earth is tied to it, and announced works once they have a title and a year.",
   offMapShow: (n: number) => `Show the ${n} left off`,
   offMapHide: "Hide the list",
   offMapReason: {
@@ -437,8 +435,6 @@ const ja: Messages = {
   artLogo: "タイトル",
   show: "グループ",
   showAll: "すべて表示",
-  mcuPhases: "MCU のフェーズ",
-  showAllPhases: "すべて表示（フェーズ）",
   groupsShown: (shown, total) => `${shown} / ${total}`,
   showOnlyHint: "長押し・右クリックでそれだけ表示",
   displayLabel: "見せ方",
@@ -652,7 +648,7 @@ const ja: Messages = {
     "作品データとポスターは TMDB、日本の配信情報は JustWatch（TMDB 経由）、キャラクター画像は Marvel Database から。作品のつながりとアース番号は手作業でまとめています。",
   aboutOffMap: "マップにない作品",
   aboutOffMapBody:
-    "MCU 以外の作品は MCU とつながる場合だけ、発表済みの作品はタイトルと公開年が決まってから載せます。",
+    "MCU 以外の作品はそのアースが MCU とつながる場合に、発表済みの作品はタイトルと公開年が決まってから載せます。",
   offMapShow: (n) => `${n}件を表示`,
   offMapHide: "一覧を閉じる",
   offMapReason: {

@@ -20,6 +20,8 @@ export const CROSSINGS: Crossing[] = [
   { character: "max-dillon", to: "616", work: "spider-man-no-way-home" },
   { character: "flint-marko", to: "616", work: "spider-man-no-way-home" },
   { character: "curt-connors", to: "616", work: "spider-man-no-way-home" },
+  // Falls through the multiverse with America Chavez, to Earth-838.
+  { character: "stephen-strange", to: "838", work: "doctor-strange-multiverse-of-madness" },
   // Arrested by the TVA, where he stays to the end.
   { character: "loki", to: "tva", work: "loki-s1" },
   // Sent to Morbius's Earth when No Way Home's spell ends.

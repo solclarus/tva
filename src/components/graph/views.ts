@@ -128,7 +128,6 @@ export const isFiltered = (media: MediaFilter, grouping: Grouping) => {
   const start = DEFAULT_VISIBLE_GROUPS[grouping.by];
   return (
     media.length < MEDIA.length ||
-    grouping.phases !== undefined ||
     grouping.visible.size !== start.length ||
     start.some((key) => !grouping.visible.has(key))
   );
@@ -143,7 +142,6 @@ export interface ViewControlsProps {
   onMediaChange: (media: MediaFilter) => void;
   grouping: Grouping;
   onVisibleChange: (visible: Set<string>) => void;
-  onPhasesChange: (phases: ReadonlySet<number>) => void;
   onGroupByChange: (by: GroupBy) => void;
   // Picking several works in the list or tiles, to mark them at once.
   selecting: boolean;

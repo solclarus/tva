@@ -368,19 +368,12 @@ test("on the widest screens the View controls stand down the sidebar", async ({ 
   await expect(page.getByRole("button", { name: "Filter (filtered)" })).toBeVisible();
 });
 
-test("the filter shows the MCU phase by phase, and the address keeps it", async ({ page }) => {
+test("the list heads the MCU's works phase by phase; an old link's phase filter is left out", async ({
+  page,
+}) => {
   await page.goto("./?view=list&phase=4");
   const list = page.getByRole("main");
   // Under the MCU's own section, each phase by its number alone.
   await expect(list.getByRole("heading", { name: "Phase 4", exact: true })).toBeVisible();
-  await expect(list.getByRole("heading", { name: "Phase 1", exact: true })).toHaveCount(0);
-  // A search for a work in a hidden phase brings that phase back.
-  await page.keyboard.press("/");
-  await page.keyboard.type("Iron Man 3");
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/phase=2(%2C|,)4/);
-  // Every phase on again is no filter at all.
-  await page.getByRole("button", { name: /^Filter/ }).click();
-  await page.getByRole("button", { name: "Show all phases" }).click();
-  await expect(page).not.toHaveURL(/phase=/);
+  await expect(list.getByRole("heading", { name: "Phase 1", exact: true })).toBeVisible();
 });

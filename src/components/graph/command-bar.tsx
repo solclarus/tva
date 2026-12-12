@@ -31,7 +31,6 @@ interface Props {
   onMediaChange: (media: MediaFilter) => void;
   grouping: Grouping;
   onVisibleGroupsChange: (visible: Set<string>) => void;
-  onPhasesChange: (phases: ReadonlySet<number>) => void;
   onGroupByChange: (by: GroupBy) => void;
   selecting: boolean;
   onSelectingChange: (on: boolean) => void;
@@ -51,7 +50,6 @@ export function CommandBar({
   onMediaChange,
   grouping,
   onVisibleGroupsChange,
-  onPhasesChange,
   onGroupByChange,
   selecting,
   onSelectingChange,
@@ -81,7 +79,6 @@ export function CommandBar({
     onMediaChange,
     grouping,
     onVisibleChange: onVisibleGroupsChange,
-    onPhasesChange,
     onGroupByChange,
     selecting,
     onSelectingChange,
@@ -128,7 +125,6 @@ export function CommandBar({
       onMediaChange,
       grouping,
       onVisibleChange: onVisibleGroupsChange,
-      onPhasesChange,
       onGroupByChange,
       selecting,
       onSelectingChange,
