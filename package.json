@@ -13,6 +13,7 @@
     "test": "vitest run",
     "check:tmdb": "op run --env-file .env.tpl -- node scripts/check-tmdb.ts",
     "check:new": "op run --env-file .env.tpl -- node scripts/check-new-works.ts",
+    "fetch:episodes": "op run --env-file .env.tpl -- node scripts/fetch-episodes.ts && oxfmt src/data/episodes.ts",
     "fetch:runtimes": "op run --env-file .env.tpl -- node scripts/fetch-runtimes.ts && oxfmt src/data/runtimes.ts",
     "fetch:logos": "op run --env-file .env.tpl -- node scripts/fetch-logos.ts && oxfmt src/data/logos.ts",
     "fetch:characters": "op run --env-file .env.tpl -- node scripts/fetch-characters.ts && oxfmt src/data/appearances.ts",

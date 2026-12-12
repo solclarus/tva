@@ -6,7 +6,7 @@ import type { ListFocus } from "@/lib/url-state";
 // What the card at the top shows: a work (with its watch-first list or its
 // characters folded out, or neither), a route or a character (their works
 // always listed). The viewer's progress is a page of its own (records).
-export type WorkPanel = "before" | "cast";
+export type WorkPanel = "before" | "cast" | "episodes";
 export type CardSize = "small" | "medium" | "large";
 export const CARD_SIZES: CardSize[] = ["small", "medium", "large"];
 export type CardView =
