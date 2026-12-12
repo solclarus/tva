@@ -529,7 +529,7 @@ function Icon({
       tabIndex={dot ? -1 : undefined}
       title={name}
       className={cn(
-        "group absolute flex flex-col items-center gap-1 rounded-item transition-opacity focus-visible:outline-none motion-reduce:transition-none",
+        "group absolute flex flex-col items-center gap-1 rounded-item transition-opacity focus-visible:outline-none",
         dim && !current && "opacity-30",
         dot && "pointer-events-none",
         lead || current ? "z-3" : major ? "z-2" : "z-1 hover:z-4 focus-visible:z-4",
@@ -547,7 +547,7 @@ function Icon({
         <Portrait
           character={character}
           className={cn(
-            "shadow-sm transition-[scale,opacity,filter] group-hover:scale-110 motion-reduce:transition-none group-focus-visible:ring-2 group-focus-visible:ring-marquee",
+            "shadow-sm transition-[scale,opacity,filter] group-hover:scale-110 group-focus-visible:ring-2 group-focus-visible:ring-marquee",
             lead && !real && "shadow-md shadow-black/40",
             major && "shadow-md shadow-black/30",
             // A dot waits faint; everyone else a fine edge, in full color like the rest.
