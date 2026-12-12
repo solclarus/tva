@@ -9,7 +9,7 @@ import { WatchedStatus } from "./card-buttons";
 import { Logo } from "./logo";
 import { EarthTag, FranchiseTag, MediumChip } from "./medium-badge";
 import { Poster } from "./poster";
-import { WatchedBar } from "./watched-mark";
+import { UNWATCHED_CLASS, useUnwatched } from "./watched-mark";
 
 // One work as a card-like row: poster, title, then kind, franchise, phase,
 // year and running time. Shared by
@@ -44,6 +44,7 @@ export function WorkRow({
   const home = earthsOf(work)[0];
   const runtime = runtimeOf(work);
   const watched = useWatched().has(work.id);
+  const unwatched = useUnwatched(work.id);
   const [art] = useNodeArt();
   return (
     <li id={id}>
@@ -66,6 +67,7 @@ export function WorkRow({
         <span
           className={cn(
             "relative block shrink-0 overflow-hidden rounded-thumb bg-muted",
+            unwatched && UNWATCHED_CLASS,
             brief
               ? art === "logo"
                 ? "h-8 w-14"
@@ -80,7 +82,6 @@ export function WorkRow({
           ) : (
             <Poster key={work.id} work={work} compact />
           )}
-          {watched && !check && <WatchedBar />}
         </span>
         {/* Every row one height, as tall as its picture: the title and the
             line under it on one line each, cropped when long (the full
@@ -155,6 +156,7 @@ export function WorkTile({
 }) {
   const { t, titleOf } = useI18n();
   const watched = useWatched().has(work.id);
+  const unwatched = useUnwatched(work.id);
   const [chosenArt] = useNodeArt();
   const art = poster ? "poster" : chosenArt;
   return (
@@ -175,6 +177,7 @@ export function WorkTile({
         <span
           className={cn(
             "relative block w-full overflow-hidden rounded-thumb bg-muted ring-1 ring-tint/10",
+            unwatched && UNWATCHED_CLASS,
             art === "logo" ? "aspect-5/3" : "aspect-2/3",
           )}
         >
@@ -183,7 +186,6 @@ export function WorkTile({
           ) : (
             <Poster key={work.id} work={work} />
           )}
-          {watched && !check && <WatchedBar />}
           {badge && (
             <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 to-transparent px-1 pt-3 pb-0.5 text-center font-mono text-xs whitespace-nowrap text-marquee tabular-nums">
               {badge}

@@ -1,9 +1,11 @@
-// A watched work's mark: a bar along the foot of its picture, as a
-// streaming app marks what's been watched to the end. Drawn inside the
-// picture's frame (which clips it to its corners), the same everywhere a
-// work's picture shows.
-export function WatchedBar() {
-  return (
-    <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-marquee" />
-  );
+import { useWatched } from "@/lib/watched";
+
+// What's not yet watched, once anything is: its picture a little darker
+// and its color drained, so what's been watched stands out as the lit
+// part of a collection. Before anything is watched, nothing is dimmed.
+export const UNWATCHED_CLASS = "brightness-[0.6] saturate-[0.3] transition-[filter] duration-300";
+
+export function useUnwatched(id: string): boolean {
+  const watched = useWatched();
+  return watched.size > 0 && !watched.has(id);
 }
