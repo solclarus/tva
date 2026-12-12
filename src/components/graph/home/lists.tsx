@@ -1,43 +1,80 @@
-import { useMemo } from "react";
-
 import { ROUTES } from "@/data/routes";
 import { isUpcoming, posterUrl } from "@/data/works";
 import { WORK_GRAPHS } from "@/lib/graph/relations";
-import { routeWorks } from "@/lib/graph/watch-order";
+import { routeWorks, watchFirst } from "@/lib/graph/watch-order";
 import { useI18n } from "@/lib/i18n";
 import { comingSoon } from "@/lib/next-up";
-import { daysUntil, formatRelease } from "@/lib/release-date";
 import { totalRuntime } from "@/lib/runtime";
 import { cn } from "@/lib/utils";
 import { useWatched } from "@/lib/watched";
 
-import { WorkTile } from "../work-row";
-import { FOCUS, POSTER_ROW, ROWS } from "./shared";
+import { Poster } from "../poster";
+import { FOCUS, ROWS } from "./shared";
 
+// Every work with its day set, soonest first. The soonest counts what's
+// left to watch before it by its route where one leads to it, so the count
+// matches the route's own. `skip`: the one Up next already shows.
 export function Coming({
   selectedId,
   onOpen,
+  onOpenRoute,
+  skip,
 }: {
   selectedId: string | null;
   onOpen: (id: string) => void;
+  onOpenRoute: (id: string) => void;
+  skip?: string;
 }) {
-  const { t, locale } = useI18n();
-  const works = useMemo(() => comingSoon(12), []);
+  const { t, titleOf, releaseIn } = useI18n();
+  const watched = useWatched();
+  const works = comingSoon(Infinity).filter((w) => !w.releasePrecision && w.id !== skip);
+  const soonest = works[0];
+  const route = soonest && ROUTES.find((r) => r.goal === soonest.id);
+  const before = !soonest
+    ? []
+    : route
+      ? routeWorks(route, WORK_GRAPHS.all)
+      : watchFirst(soonest.id, WORK_GRAPHS.all).map((step) => step.work);
+  const left = before.filter((w) => !watched.has(w.id) && !isUpcoming(w));
+  const { minutes } = totalRuntime(left);
   return (
-    <ol className={POSTER_ROW}>
-      {works.map((work) => {
-        const days = daysUntil(work);
+    <ol className="-mx-2 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+      {works.map((work, i) => {
+        const first = i === 0;
         return (
-          <WorkTile
-            key={work.id}
-            work={work}
-            poster
-            selected={work.id === selectedId}
-            onSelect={onOpen}
-            badge={
-              days === null ? formatRelease(work, locale) : days === 0 ? t.outToday : t.inDays(days)
-            }
-          />
+          <li key={work.id}>
+            <button
+              type="button"
+              onClick={() => (first && route ? onOpenRoute(route.id) : onOpen(work.id))}
+              className={cn(
+                "flex w-full items-center gap-3 rounded-item px-2 py-1.5 text-left transition-colors hover:bg-tint/10",
+                work.id === selectedId && "bg-marquee/10",
+                FOCUS,
+              )}
+            >
+              <span className="relative h-14 w-9.5 shrink-0 overflow-hidden rounded-thumb bg-muted ring-1 ring-tint/15">
+                <Poster work={work} compact />
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="truncate text-xs font-medium">{titleOf(work)}</span>
+                <span
+                  className={cn(
+                    "font-mono text-xs tabular-nums",
+                    first ? "text-marquee" : "text-muted-foreground",
+                  )}
+                >
+                  {releaseIn(work)}
+                </span>
+                {first && (
+                  <span className="line-clamp-2 text-xs text-muted-foreground">
+                    {left.length === 0
+                      ? t.comingAllSet
+                      : (route ? t.comingRoute : t.comingBefore)(left.length, t.duration(minutes))}
+                  </span>
+                )}
+              </span>
+            </button>
+          </li>
         );
       })}
     </ol>
@@ -73,23 +110,23 @@ export function Ring({ share, size = 28 }: { share: number; size?: number }) {
   );
 }
 
-// The routes, each a ring of how far through it the viewer is, its name,
-// and its works' posters in a row, those watched lit, so a route shows what
-// it holds. Home's narrow column takes them small; the records page large.
+// The routes, each over its goal's (or last work's) poster: a ring of how
+// far through it the viewer is, its name, and where it goes on from.
 export function RouteRows({
   onPick,
-  size = "small",
+  scroll = false,
 }: {
   onPick: (id: string) => void;
-  size?: "small" | "large";
+  // Every one, scrolling within its tile (on a computer).
+  scroll?: boolean;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, titleOf } = useI18n();
   const watched = useWatched();
-  const large = size === "large";
   const item = (route: (typeof ROUTES)[number]) => {
     // Routes span every kind of work, whatever the map's filters.
     const works = routeWorks(route, WORK_GRAPHS.all).filter((w) => !isUpcoming(w));
     const seen = works.filter((w) => watched.has(w.id)).length;
+    const next = works.find((w) => !watched.has(w.id));
     const { minutes } = totalRuntime(works);
     const title = locale === "ja" ? route.titleJa : route.title;
     // Set against its goal, or else where it ends: the work it builds to.
@@ -130,6 +167,12 @@ export function RouteRows({
           {minutes > 0 && (
             <span className="text-xs text-foreground/70 tabular-nums">{t.duration(minutes)}</span>
           )}
+          {/* Where it goes on from: its first work not yet watched. */}
+          {next && (
+            <span className="truncate text-xs text-foreground/70">
+              {t.routeNext(titleOf(next))}
+            </span>
+          )}
         </span>
         {/* At the right end, darkened as the left is, so it reads over any
             picture. */}
@@ -139,20 +182,15 @@ export function RouteRows({
       </button>
     );
   };
-  if (large) {
-    return (
-      <ul className="grid gap-2 md:grid-cols-2">
-        {ROUTES.map((route) => (
-          <li key={route.id} className="min-w-0">
-            {item(route)}
-          </li>
-        ))}
-      </ul>
-    );
-  }
   // One to a row, each named in full: home's column is narrow.
   return (
-    <ul className={cn(ROWS, "gap-2")}>
+    <ul
+      className={cn(
+        ROWS,
+        "gap-2",
+        scroll && "lg:-mx-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:px-1",
+      )}
+    >
       {ROUTES.map((route) => (
         <li key={route.id} className="w-full min-w-0">
           {item(route)}

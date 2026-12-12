@@ -26,15 +26,20 @@ export interface GroupMeta {
   cardClass: string;
 }
 
-const FRANCHISE_ORDER: Franchise[] = [
-  "legacy",
-  "x-men",
+// The MCU first, then the others by how closely they meet it: the
+// Defenders (on into Daredevil: Born Again) and Marvel Television's
+// tie-ins, Fox's X-Men (Deadpool & Wolverine), the earlier Spider-Men (No
+// Way Home), Sony's (Venom crosses over), the Spider-Verse; the legacy
+// films, which meet it least, last.
+export const FRANCHISE_ORDER: Franchise[] = [
   "mcu",
   "defenders",
   "marvel-tv",
+  "x-men",
   "spider-man-legacy",
   "ssu",
   "spider-verse",
+  "legacy",
 ];
 // Starts from 616, the Sacred Timeline, then goes outward by how directly
 // each Earth meets it: its variants, Earths that cross into it, Earths

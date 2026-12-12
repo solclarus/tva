@@ -21,8 +21,9 @@ export const ITEM = {
   shown: { opacity: 1, transition: { duration: 0.35 } },
 } as const;
 
-// One readout, straight on the ground: a heading with its links, a hairline
-// under it, then what it shows. No frame of its own.
+// One readout, a tile of home's bento: the same frame for every one, a
+// heading with its links along its top, then what it shows. Plain, no
+// blur behind it: the globe and the map move under none.
 export function Widget({
   icon: Icon,
   title,
@@ -43,7 +44,10 @@ export function Widget({
     <m.section
       variants={ITEM}
       aria-label={title}
-      className={cn("flex min-w-0 shrink-0 flex-col gap-head lg:min-h-0", className)}
+      className={cn(
+        "flex min-w-0 shrink-0 flex-col gap-head overflow-hidden rounded-surface border border-tint/10 bg-card/55 p-4 lg:min-h-0",
+        className,
+      )}
     >
       <header className="flex items-center gap-2">
         <Icon className="size-4 text-marquee" style={toneOf(Icon)} aria-hidden />
@@ -72,11 +76,13 @@ export function Widget({
 // What a preview on home opens, said loudly enough to be seen as a way
 // in: a lit pill that brightens, its arrow leaning on, while the preview
 // (a `group`) is pointed at or focused.
-// A row of posters on home, each as wide as the next (Up next and Coming
-// alike): four across a phone, as many as the width holds wider, the rest
-// left off rather than wrapping (one row; any further row is hidden).
+// Up next's row of posters, each as wide as the next: four across a phone,
+// as many as the width holds wider, the rest left off rather than wrapping
+// (one row; any further row is hidden). Wider, each stops growing at 6.5rem
+// and more fit instead, so the row never gets taller than its tile has room
+// for.
 export const POSTER_ROW =
-  "grid grid-cols-4 grid-rows-1 auto-rows-[0] gap-x-1 overflow-hidden sm:grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] [&>li]:min-h-0 [&>li]:overflow-hidden";
+  "grid grid-cols-4 grid-rows-1 auto-rows-[0] gap-x-1 overflow-hidden sm:grid-cols-[repeat(auto-fill,minmax(5.5rem,6.5rem))] sm:justify-between [&>li]:min-h-0 [&>li]:overflow-hidden";
 
 export function OpenCue({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) {
   return (

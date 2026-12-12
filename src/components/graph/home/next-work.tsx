@@ -7,7 +7,6 @@ import { WORK_GRAPHS } from "@/lib/graph/relations";
 import { watchFirst } from "@/lib/graph/watch-order";
 import { useI18n } from "@/lib/i18n";
 import { comingSoon, RECOMMENDED } from "@/lib/next-up";
-import { daysUntil } from "@/lib/release-date";
 import { cn } from "@/lib/utils";
 import { toggleWatched } from "@/lib/watched";
 
@@ -20,9 +19,19 @@ import { FOCUS, POSTER_ROW } from "./shared";
 
 // The next work, as its card shows it (the brief card): the poster over
 // its own blurred light, the title and what it is, then what to watch
-// first, its cast, and the watched switch. A tab opens the card.
-export function NextWork({ work, onOpen }: { work: WorkNode; onOpen: (id: string) => void }) {
-  const { t, titleOf } = useI18n();
+// first, its cast, and the watched switch. Anywhere on it but its own
+// buttons opens the work's card (by keyboard, its poster or title), and
+// it's framed while that card is open, as a poster is.
+export function NextWork({
+  work,
+  selected = false,
+  onOpen,
+}: {
+  work: WorkNode;
+  selected?: boolean;
+  onOpen: (id: string) => void;
+}) {
+  const { t, titleOf, releaseIn } = useI18n();
   const before = useMemo(() => watchFirst(work.id, WORK_GRAPHS.all).length, [work.id]);
   const castCount = useMemo(() => charactersIn(work.id).length, [work.id]);
   // The work just marked, for a moment, so a slip can be taken back: the
@@ -35,11 +44,25 @@ export function NextWork({ work, onOpen }: { work: WorkNode; onOpen: (id: string
   }, [marked]);
 
   return (
-    <div className="relative isolate shrink-0 overflow-hidden rounded-surface hud-glass px-4 py-3">
+    <div
+      className={cn(
+        "relative isolate shrink-0 cursor-pointer overflow-hidden rounded-surface hud-glass px-4 py-3 transition-shadow hover:ring-1 hover:ring-tint/30",
+        selected && "ring-2 ring-marquee hover:ring-2 hover:ring-marquee",
+      )}
+    >
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <PosterWash work={work} />
       </div>
-      <div className="flex items-stretch gap-3 sm:gap-4">
+      {/* The whole card, under its own buttons, opens the work: for a
+          pointer only (the keyboard has its poster and title). */}
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden
+        onClick={() => onOpen(work.id)}
+        className="absolute inset-0 cursor-pointer"
+      />
+      <div className="pointer-events-none relative flex items-stretch gap-3 sm:gap-4 [&_button]:pointer-events-auto">
         <button
           type="button"
           onClick={() => onOpen(work.id)}
@@ -114,8 +137,15 @@ export function NextWork({ work, onOpen }: { work: WorkNode; onOpen: (id: string
                 )}
               </span>
             )}
-            {/* The card's own switch: marking it moves home on to the next. */}
-            <WatchedToggle work={work} labeled onToggled={(on) => on && setMarked(work)} />
+            {/* The card's own switch: marking it moves home on to the next.
+                Not out yet (everything out watched), how long until it is. */}
+            {isUpcoming(work) ? (
+              <span className="shrink-0 font-mono text-sm text-marquee tabular-nums">
+                {releaseIn(work)}
+              </span>
+            ) : (
+              <WatchedToggle work={work} labeled onToggled={(on) => on && setMarked(work)} />
+            )}
           </span>
         </span>
       </div>
@@ -123,38 +153,16 @@ export function NextWork({ work, onOpen }: { work: WorkNode; onOpen: (id: string
   );
 }
 
-// Everything out watched: the next work's card keeps its place and size,
-// saying so, with what comes out next, a way into its card.
-export function CaughtUp({ onOpen }: { onOpen: (id: string) => void }) {
-  const { t, titleOf } = useI18n();
-  const [coming] = comingSoon(1);
-  const days = coming ? daysUntil(coming) : null;
+// Everything out watched, and nothing more announced: the next work's
+// card keeps its place and size, saying so.
+export function CaughtUp() {
+  const { t } = useI18n();
   return (
-    <div className="relative isolate flex shrink-0 items-stretch gap-3 overflow-hidden rounded-surface hud-glass px-4 py-3 sm:gap-4">
+    <div className="relative isolate flex shrink-0 items-center gap-3 overflow-hidden rounded-surface hud-glass px-4 py-3 sm:gap-4">
       <span className="grid h-28 w-[4.7rem] shrink-0 place-items-center rounded-thumb bg-marquee/8 ring-1 ring-marquee/30">
         <CheckCheck className="size-6 text-marquee" aria-hidden />
       </span>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-base/snug font-semibold text-balance">{t.homeCaughtUp}</span>
-        {coming && (
-          <button
-            type="button"
-            onClick={() => onOpen(coming.id)}
-            className={cn(
-              "mt-auto flex min-w-0 items-center gap-2 rounded-item py-1 text-left text-xs text-muted-foreground transition-colors hover:text-foreground",
-              FOCUS,
-            )}
-          >
-            <span className="shrink-0">{t.homeNextOut}</span>
-            <span className="min-w-0 truncate font-medium text-foreground">{titleOf(coming)}</span>
-            {days !== null && days >= 0 && (
-              <span className="shrink-0 font-mono text-marquee tabular-nums">
-                {days === 0 ? t.outToday : t.inDays(days)}
-              </span>
-            )}
-          </button>
-        )}
-      </span>
+      <span className="text-base/snug font-semibold text-balance">{t.homeCaughtUp}</span>
     </div>
   );
 }
@@ -170,30 +178,41 @@ export function UpNext({
   selectedId: string | null;
   onOpen: (id: string) => void;
 }) {
-  const { t } = useI18n();
-  // What's left to watch after the next, as many as fit and as large as
-  // what's coming: what's already watched is skipped.
-  const ahead = RECOMMENDED.slice(index + 1)
-    .filter((work) => !watched.has(work.id))
-    .slice(0, 12);
-  // Nothing left ahead: what's been watched, so the row never empties.
-  const lately = ahead.length === 0;
-  const works = lately
-    ? RECOMMENDED.filter((work) => watched.has(work.id))
-        .slice(-12)
-        .reverse()
-    : ahead;
+  const { t, releaseIn } = useI18n();
+  const caughtUp = index >= RECOMMENDED.length;
+  // Everything out watched, the card shows the soonest to come: then what
+  // comes out after it. Else what's left after the next. Neither, what's
+  // been watched, so the row never empties.
+  const coming = caughtUp ? comingSoon(13).slice(1) : [];
+  const ahead = caughtUp
+    ? []
+    : RECOMMENDED.slice(index + 1)
+        .filter((work) => !watched.has(work.id) && !isUpcoming(work))
+        .slice(0, 12);
+  const lately = coming.length === 0 && ahead.length === 0;
+  const works =
+    coming.length > 0
+      ? coming
+      : ahead.length > 0
+        ? ahead
+        : RECOMMENDED.filter((work) => watched.has(work.id))
+            .slice(-12)
+            .reverse();
   if (works.length === 0) return null;
   return (
-    <ol aria-label={lately ? t.homeWatchedLately : t.homeThen} className={POSTER_ROW}>
+    <ol
+      aria-label={coming.length > 0 ? t.upcoming : lately ? t.homeWatchedLately : t.homeThen}
+      className={POSTER_ROW}
+    >
       {works.map((work) => (
         <WorkTile
           key={work.id}
           work={work}
           poster
           selected={work.id === selectedId}
-          dimmed={isUpcoming(work)}
+          dimmed={isUpcoming(work) && coming.length === 0}
           onSelect={onOpen}
+          badge={coming.length > 0 ? releaseIn(work) : undefined}
         />
       ))}
     </ol>

@@ -8,6 +8,7 @@ import {
   type WorkNode,
 } from "@/data/works";
 import { useBulkMark } from "@/lib/bulk-mark";
+import { useFolded } from "@/lib/folded";
 import type { Grouping } from "@/lib/graph/groups";
 import { timelineYear, type ViewMode } from "@/lib/graph/layout";
 import { listPhaseOf, listSections, runKey, type ListSection } from "@/lib/graph/list";
@@ -16,7 +17,8 @@ import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 import { CardShade } from "./card-parts";
-import { EarthTag, FranchiseTag } from "./medium-badge";
+import { FOLD_AREA, FoldButton, useFoldClicks } from "./fold";
+import { EarthTag, FranchiseTag, GROUP_TAG } from "./medium-badge";
 import { SelectionBar } from "./selection-bar";
 import { WorkRow, WorkTile } from "./work-row";
 
@@ -50,6 +52,8 @@ export function ListView({
   tiles = false,
 }: Props) {
   const { t, groupLabel } = useI18n();
+  const folded = useFolded();
+  const foldArea = useFoldClicks<HTMLDivElement>(folded.toggle);
   const sectionLabel = (section: ListSection) =>
     section.kind === "group" ? groupLabel(section.by, section.key) : t.decade(section.decade);
   // The sections and their runs depend only on the order, filters and
@@ -172,112 +176,149 @@ export function ListView({
         "pt-4 lg:pt-20 xl:pt-[calc(var(--top)+2rem)] xl:pl-6",
       )}
     >
-      <div className="@container mx-auto flex w-full max-w-7xl flex-col gap-section">
-        {sections.map((section) => (
-          <section
-            key={section.kind === "group" ? section.key : section.decade}
-            // Picking: a section picked whole is framed, and so, dashed, is
-            // the one its Select all would take.
-            className={cn(
-              "rounded-surface outline-offset-2 transition-[outline-color,background-color] duration-200 sm:outline-offset-8",
-              selecting &&
-                "has-[[data-select-all]:hover]:outline-2 has-[[data-select-all]:hover]:outline-marquee/50 has-[[data-select-all]:hover]:outline-dashed",
-              selecting &&
-                wholeOn(section.works, bulk.isOn) &&
-                "bg-marquee/5 outline-2 outline-marquee/70 outline-solid",
-            )}
-          >
-            <div className="mb-head flex items-center justify-between gap-2 px-2">
-              <h2 className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                {section.kind !== "group" ? (
-                  sectionLabel(section)
-                ) : section.by === "franchise" ? (
-                  <FranchiseTag franchise={section.key as Franchise} />
-                ) : (
-                  <EarthTag earth={section.key as EarthId} />
-                )}
-                <span className="font-normal tabular-nums">
-                  {t.workCount(section.works.length)}
-                </span>
-              </h2>
-              {/* Its room kept while not marking (hidden), so the
+      {/* Sections close together, an open one's room after its works: a
+          folded one is its heading alone, close under the last. */}
+      <div ref={foldArea} className="@container mx-auto flex w-full max-w-7xl flex-col gap-3">
+        {sections.map((section) => {
+          const key = `works:${section.kind === "group" ? section.key : section.decade}`;
+          const shut = folded.isFolded(key);
+          return (
+            <section
+              key={key}
+              data-fold={key}
+              // Its frame drawn inside its edge: sections sit close.
+              className={cn(
+                FOLD_AREA,
+                "-outline-offset-2 transition-[outline-color,background-color] duration-200",
+                selecting && PICK_FRAME.section,
+                selecting && wholeOn(section.works, bulk.isOn) && PICKED,
+              )}
+            >
+              <div className={cn("flex items-center justify-between gap-2", !shut && "mb-head")}>
+                <h2 className="min-w-0 flex-1 text-sm font-medium text-muted-foreground">
+                  <FoldButton open={!shut} onToggle={() => folded.toggle(key)}>
+                    {section.kind !== "group" ? (
+                      sectionLabel(section)
+                    ) : section.by === "franchise" ? (
+                      <FranchiseTag franchise={section.key as Franchise} className={GROUP_TAG} />
+                    ) : (
+                      <EarthTag earth={section.key as EarthId} className={GROUP_TAG} />
+                    )}
+                    <span className="font-normal tabular-nums">
+                      {t.workCount(section.works.length)}
+                    </span>
+                  </FoldButton>
+                </h2>
+                {/* Its room kept while not marking (hidden), so the
                   heading doesn't grow, and the list doesn't move, as marking
                   starts. */}
-              <span className={cn(!selecting && "invisible")} aria-hidden={!selecting || undefined}>
-                <SelectAll
-                  works={section.works}
-                  isOn={bulk.isOn}
-                  onChange={bulk.setMany}
-                  label={sectionLabel(section)}
-                  disabled={!selecting}
-                />
-              </span>
-            </div>
-            <div className="flex flex-col gap-block">
-              {section.runs.map((run) => (
-                <div key={run.works[0].id}>
-                  {/* A franchise's own run under its own section needs no
-                      heading of its own. */}
-                  {!(
-                    section.kind === "group" &&
-                    section.by === "franchise" &&
-                    run.kind === "franchise"
-                  ) && (
-                    <h3 className="mb-2 flex items-center gap-2 px-2 text-xs font-medium text-muted-foreground">
-                      {run.kind === "phase" ? (
-                        // Named with its franchise's tag where nothing above names it.
-                        <>
-                          {/* Under its franchise's own section, the phase
-                              alone: the tag above already names it. */}
-                          {!(section.kind === "group" && section.by === "franchise") && (
-                            <FranchiseTag franchise={run.works[0].franchise} small />
-                          )}
-                          {t.phase(run.phase)}
-                        </>
-                      ) : run.kind === "franchise" ? (
-                        <FranchiseTag franchise={run.franchise} small />
-                      ) : (
-                        run.year
+                <span
+                  className={cn(!selecting && "invisible")}
+                  aria-hidden={!selecting || undefined}
+                >
+                  <SelectAll
+                    works={section.works}
+                    isOn={bulk.isOn}
+                    onChange={bulk.setMany}
+                    label={sectionLabel(section)}
+                    disabled={!selecting}
+                    scope="section"
+                  />
+                </span>
+              </div>
+              {!shut && (
+                <div className="flex flex-col gap-block pb-section">
+                  {section.runs.map((run) => (
+                    <div
+                      key={run.works[0].id}
+                      className={cn(
+                        run.kind === "phase" &&
+                          selecting && [
+                            "-m-1 rounded-item p-1 -outline-offset-1 transition-[outline-color,background-color] duration-200",
+                            PICK_FRAME.run,
+                            wholeOn(run.works, bulk.isOn) && PICKED,
+                          ],
                       )}
-                    </h3>
-                  )}
-                  <ol
-                    // No text selection or phone menu under a long press:
-                    // the app's own rule (globals.css).
-                    className={cn(
-                      tiles
-                        ? "grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2 @3xl:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))]"
-                        : "grid grid-cols-1 gap-1 @3xl:grid-cols-2 @6xl:grid-cols-3",
-                    )}
-                  >
-                    {run.works.map((work) => {
-                      const Item = tiles ? WorkTile : WorkRow;
-                      return (
-                        <Item
-                          key={work.id}
-                          id={`list-${work.id}`}
-                          work={work}
-                          selected={work.id === selectedId}
-                          dimmed={activeSet !== null && !activeSet.has(work.id)}
-                          check={
-                            selecting
-                              ? {
-                                  checked: bulk.isOn(work.id),
-                                  changed: bulk.changed(work.id),
-                                  disabled: isUpcoming(work),
-                                }
-                              : undefined
-                          }
-                          onSelect={selecting ? pick : onSelect}
-                        />
-                      );
-                    })}
-                  </ol>
+                    >
+                      {/* A franchise's own run under its own section needs no
+                      heading of its own. */}
+                      {!(
+                        section.kind === "group" &&
+                        section.by === "franchise" &&
+                        run.kind === "franchise"
+                      ) && (
+                        <h3 className="mb-2 flex items-center gap-2 px-2 text-xs font-medium text-muted-foreground">
+                          {run.kind === "phase" ? (
+                            // Named with its franchise's tag where nothing above names it.
+                            <>
+                              {/* Under its franchise's own section, the phase
+                              alone: the tag above already names it. */}
+                              {!(section.kind === "group" && section.by === "franchise") && (
+                                <FranchiseTag franchise={run.works[0].franchise} small />
+                              )}
+                              {t.phase(run.phase)}
+                              {/* A phase picked whole at once, too; its room kept while not
+                                  marking. */}
+                              <span
+                                className={cn("ml-auto", !selecting && "invisible")}
+                                aria-hidden={!selecting || undefined}
+                              >
+                                <SelectAll
+                                  works={run.works}
+                                  isOn={bulk.isOn}
+                                  onChange={bulk.setMany}
+                                  label={t.phase(run.phase)}
+                                  disabled={!selecting}
+                                  scope="run"
+                                />
+                              </span>
+                            </>
+                          ) : run.kind === "franchise" ? (
+                            <FranchiseTag franchise={run.franchise} small />
+                          ) : (
+                            run.year
+                          )}
+                        </h3>
+                      )}
+                      <ol
+                        // No text selection or phone menu under a long press:
+                        // the app's own rule (globals.css).
+                        className={cn(
+                          tiles
+                            ? "grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2 @3xl:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))]"
+                            : "grid grid-cols-1 gap-1 @3xl:grid-cols-2 @6xl:grid-cols-3",
+                        )}
+                      >
+                        {run.works.map((work) => {
+                          const Item = tiles ? WorkTile : WorkRow;
+                          return (
+                            <Item
+                              key={work.id}
+                              id={`list-${work.id}`}
+                              work={work}
+                              selected={work.id === selectedId}
+                              dimmed={activeSet !== null && !activeSet.has(work.id)}
+                              check={
+                                selecting
+                                  ? {
+                                      checked: bulk.isOn(work.id),
+                                      changed: bulk.changed(work.id),
+                                      disabled: isUpcoming(work),
+                                    }
+                                  : undefined
+                              }
+                              onSelect={selecting ? pick : onSelect}
+                            />
+                          );
+                        })}
+                      </ol>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </section>
-        ))}
+              )}
+            </section>
+          );
+        })}
       </div>
       {/* With a card open, the list behind it steps back under a light
           shade, staying where it was. */}
@@ -288,6 +329,15 @@ export function ListView({
     </main>
   );
 }
+
+// Picking, a section or an MCU phase is framed: dashed while its own Select
+// all is pointed at (each kept to its own scope), solid once it's all picked.
+const PICK_FRAME = {
+  section:
+    "has-[[data-select-all=section]:hover]:outline-2 has-[[data-select-all=section]:hover]:outline-marquee/50 has-[[data-select-all=section]:hover]:outline-dashed",
+  run: "has-[[data-select-all=run]:hover]:outline-2 has-[[data-select-all=run]:hover]:outline-marquee/50 has-[[data-select-all=run]:hover]:outline-dashed",
+};
+const PICKED = "bg-marquee/5 outline-2 outline-marquee/70 outline-solid";
 
 // Whether every work that can be marked in a section stands watched.
 function wholeOn(works: WorkNode[], isOn: (id: string) => boolean): boolean {
@@ -302,12 +352,16 @@ function SelectAll({
   onChange,
   label,
   disabled = false,
+  scope,
 }: {
   works: WorkNode[];
   isOn: (id: string) => boolean;
   onChange: (ids: readonly string[], on: boolean) => void;
   label: string;
   disabled?: boolean;
+  // What it takes, for the frame shown while it's pointed at: a section, or
+  // an MCU phase in one.
+  scope: "section" | "run";
 }) {
   const { t } = useI18n();
   const ids = works.filter((w) => !isUpcoming(w)).map((w) => w.id);
@@ -321,7 +375,7 @@ function SelectAll({
       disabled={disabled}
       tabIndex={disabled ? -1 : undefined}
       aria-label={`${text}: ${label}`}
-      data-select-all
+      data-select-all={scope}
       className="shrink-0 rounded-full px-2 py-0.5 text-xs whitespace-nowrap text-muted-foreground transition-colors hover:bg-tint/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none"
     >
       {text}

@@ -42,3 +42,14 @@ export const mapScale = (page: Page) =>
   page
     .locator(".react-transform-component")
     .evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).a);
+
+// One work marked (Blade, a legacy film, near the order's end), so home
+// opens on Up next, still at Iron Man: with nothing marked it asks first
+// how much has been seen (first-steps.e2e.ts). Set once, so marks made in
+// the test stay.
+export const seenBlade = (page: Page) =>
+  page.addInitScript(() => {
+    if (!localStorage.getItem("marvel-timeline:watched")) {
+      localStorage.setItem("marvel-timeline:watched", JSON.stringify(["blade"]));
+    }
+  });

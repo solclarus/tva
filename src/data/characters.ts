@@ -2734,3 +2734,94 @@ export const CHARACTERS: Character[] = [
 ];
 
 export const CHARACTER_BY_ID = new Map(CHARACTERS.map((c) => [c.id, c]));
+
+// Those around the heroes rather than at the story's heart: family and
+// friends, agents, lawyers and reporters, on every Earth. The works' casts
+// name them; the characters' map, tiles and list leave them out (see
+// `MAPPED`). A team stays whole (the Eternals, the Thunderbolts, the
+// Guardians, the Dora Milaje). Nick Fury, Wong and Peggy Carter stay: the
+// stories turn on them.
+export const SUPPORTING: ReadonlySet<string> = new Set([
+  // Around the Avengers.
+  "pepper-potts",
+  "happy-hogan",
+  "howard-stark",
+  "edwin-jarvis",
+  "maria-hill",
+  "sharon-carter",
+  "dum-dum-dugan",
+  "laura-barton",
+  "christine-palmer",
+  "jimmy-woo",
+  "trevor-slattery",
+  "darcy-lewis",
+  "erik-selvig",
+  "korg",
+  "pip",
+  // Around Spider-Man.
+  "may-parker",
+  "mj",
+  "ned-leeds",
+  "flash-thompson",
+  "betty-brant",
+  "roger-harrington",
+  "j-jonah-jameson",
+  // Wakanda.
+  "ramonda",
+  "everett-ross",
+  "nakia",
+  // S.H.I.E.L.D.'s agents.
+  "phil-coulson",
+  "jemma-simmons",
+  "leo-fitz",
+  "melinda-may",
+  "alphonso-mackenzie",
+  "jasper-sitwell",
+  "daniel-sousa",
+  "glenn-talbot",
+  // The streets.
+  "karen-page",
+  "foggy-nelson",
+  "claire-temple",
+  "turk-barrett",
+  "brett-mahoney",
+  "jeri-hogarth",
+  "vanessa-fisk",
+  "malcolm-ducasse",
+  "father-lantom",
+  "stick-616",
+  // The other Earths' families, friends, reporters and sidekicks.
+  "george-stacy-65",
+  "anne-weying",
+  "mrs-chen",
+  "detective-mulligan",
+  "calypso",
+  "lyla",
+  "jeff-morales",
+  "rio-morales",
+  "may-parker-1610",
+  "mary-jane-1610",
+  "vanessa",
+  "blind-al",
+  "dopinder",
+  "moira-mactaggert",
+  "weasel",
+  "whistler",
+  "may-parker-86445",
+  "harry-osborn-86445",
+  "lonnie-lincoln",
+  "pearl-pangan",
+  "mary-jane-watson",
+  "may-parker-raimi",
+  "ben-parker-raimi",
+  "j-jonah-jameson-raimi",
+  "gwen-stacy-raimi",
+  "gwen-stacy-webb",
+  "may-parker-webb",
+  "ben-parker-webb",
+  "george-stacy-webb",
+  "alicia-masters",
+  "foggy-nelson-2003",
+  "karen-page-2003",
+  "stick",
+]);

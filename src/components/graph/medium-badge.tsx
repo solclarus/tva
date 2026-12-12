@@ -58,6 +58,10 @@ export function MediumChip({
 // its colored dot; its Earth a squarer tag with a ring, its world.
 const TAG = "inline-flex shrink-0 items-center whitespace-nowrap border border-tint/12 bg-tint/6";
 
+// A group's tag in its heading (the lists and tiles), a size up from the
+// tags on the works.
+export const GROUP_TAG = "gap-1.5 px-3 text-sm/7";
+
 export function FranchiseTag({
   franchise,
   small = false,

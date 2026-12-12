@@ -30,8 +30,17 @@ What a work builds on is only certain once it's out, so a release is worth a pas
 2. **What builds on it.** Works announced after it (the next Avengers film, a sequel) may now take it as a prerequisite.
 3. **Story placement.** `setYear` and `chronologyOrder` for the chronology, `recommendedOrder` for the map, `earths` for any Earth it visits.
 4. **TMDB.** `pnpm check:tmdb` for the final date and poster, then `pnpm fetch:runtimes` once TMDB has its running time, and `pnpm fetch:characters` once it has the cast.
-5. **Routes.** A route whose goal it is (`doomsday-direct`) picks up new ties on its own; a listed route may want it added or a goal moved on to the next work.
-6. `pnpm test`: every work outside the MCU must still tie into it, itself or through its Earth.
+   <<<<<<< HEAD
+5. **Routes.** A route with a goal and no works listed picks up the goal's new ties on its own; a listed route (`doomsday-direct` lists what the guides to it agree on, and names it as its goal) may want it added or a goal moved on to the next work.
+6. `pnpm test`: every work outside the MCU must still tie into it.
+   ||||||| 8dfd362
+7. **Routes.** A route whose goal it is (`doomsday-direct`) picks up new ties on its own; a listed route may want it added or a goal moved on to the next work.
+8. `pnpm test`: every work outside the MCU must still tie into it.
+   \=======
+9. **Routes.** A route whose goal it is (`doomsday-direct`) picks up new ties on its own; a listed route may want it added or a goal moved on to the next work.
+10. `pnpm test`: every work outside the MCU must still tie into it, itself or through its Earth.
+
+> > > > > > > origin/main
 
 ## Scripts
 

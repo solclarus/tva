@@ -1,11 +1,19 @@
-import { CalendarClock, ChartColumnBig, Earth, Play, Route as RouteIcon } from "lucide-react";
+import {
+  CalendarClock,
+  ChartColumnBig,
+  Earth,
+  Footprints,
+  Play,
+  Route as RouteIcon,
+  Users,
+} from "lucide-react";
 import * as m from "motion/react-m";
 import { useMemo, useState } from "react";
 
 import type { WorkNode } from "@/data/works";
 import type { ViewMode } from "@/lib/graph/layout";
 import { useI18n } from "@/lib/i18n";
-import { journeyIndex, RECOMMENDED } from "@/lib/next-up";
+import { comingSoon, journeyIndex, RECOMMENDED } from "@/lib/next-up";
 import { progressOf } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 import { useWatched } from "@/lib/watched";
@@ -15,6 +23,8 @@ import { ShareProgress } from "../card-buttons";
 import { CardShade } from "../card-parts";
 import { ICON } from "../icons";
 import type { DisplayTarget } from "../views";
+import { Cast } from "./cast";
+import { FirstSteps } from "./first-steps";
 import { Horizon } from "./horizon";
 import { Coming, RouteRows } from "./lists";
 import { MiniMap } from "./mini-map";
@@ -53,6 +63,12 @@ export function HomeView({
   // The work home's map is showing, which the globe beneath follows.
   const [showing, setShowing] = useState<string | null>(null);
   const next: WorkNode | undefined = RECOMMENDED[index];
+  // With nothing marked there's no next work to show: home asks instead.
+  const asking = watched.size === 0;
+  const [picking, setPicking] = useState(false);
+  // Everything out watched: Up next shows what comes out next.
+  const soon = next ? undefined : comingSoon(1)[0];
+  const shown = next ?? soon;
 
   return (
     <main
@@ -69,95 +85,132 @@ export function HomeView({
       <header className="mb-section lg:mb-block xl:hidden">
         <Brand tagline />
       </header>
-      {/* Home in three columns, each one thing (on a phone, what it has
-          room for, stacked, the next work first): what to watch (the next
-          work and those after it, then what's coming); the views to explore
-          (the connections map over the places' globe); and your watching
-          (progress over the routes). A computer's fits its screen: home
-          never scrolls there. */}
+      {/* A bento of tiles on a computer, two rows split differently so it
+          doesn't read as columns; the top row as tall as Up next needs,
+          the bottom taking the rest. It fits the screen: home never
+          scrolls there. A phone stacks the tiles, Up next first. */}
       <m.div
         variants={{ shown: { transition: { staggerChildren: 0.05 } } }}
         initial="hidden"
         animate="shown"
-        className="mx-auto flex max-w-[110rem] flex-col gap-section lg:grid lg:min-h-0 lg:w-full lg:flex-1 lg:grid-cols-12 lg:gap-block"
+        className="mx-auto flex max-w-[110rem] flex-col gap-3 lg:grid lg:max-h-224 lg:min-h-0 lg:w-full lg:flex-1 lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)]"
       >
-        <Column className="lg:col-span-5">
+        {asking ? (
+          <Widget
+            icon={Footprints}
+            title={t.firstTitle}
+            // Picking wants room: it opens out over the tiles beside it, your
+            // progress and the routes left in view. Else as tall as Up next.
+            className={cn(
+              "order-1 lg:order-0",
+              picking ? "lg:col-span-9 lg:row-span-2" : "lg:col-span-5 lg:h-112",
+            )}
+          >
+            <FirstSteps onOpenRoute={onOpenRoute} onPicking={setPicking} />
+          </Widget>
+        ) : (
           <Widget
             icon={Play}
             title={t.homeNext}
             actions={[{ label: t.homeMarkMany, onClick: onMarkInList }]}
-            className="order-1 lg:order-0"
+            className="order-1 lg:order-0 lg:col-span-5"
           >
             <p className="-mt-1 font-mono text-xs text-muted-foreground tabular-nums">
-              {t.homeRailCount(Math.min(index + 1, RECOMMENDED.length), RECOMMENDED.length)}
+              {next ? t.homeRailCount(index + 1, RECOMMENDED.length) : t.homeCaughtUp}
             </p>
-            {next ? <NextWork work={next} onOpen={onOpenWork} /> : <CaughtUp onOpen={onOpenWork} />}
+            {shown ? (
+              <NextWork work={shown} selected={shown.id === selectedId} onOpen={onOpenWork} />
+            ) : (
+              <CaughtUp />
+            )}
             <UpNext index={index} watched={watched} selectedId={selectedId} onOpen={onOpenWork} />
           </Widget>
-          <Widget
-            icon={CalendarClock}
-            title={t.upcoming}
-            className="order-2 lg:order-0 lg:overflow-hidden"
-          >
-            <Coming selectedId={selectedId} onOpen={onOpenWork} />
-          </Widget>
-        </Column>
+        )}
 
         {/* The two views as pictures that move on their own, ways into the
             real ones: a computer's alone. The timelines are a link away. */}
-        <Column className="hidden lg:col-span-4 lg:flex">
-          <Widget
-            icon={ICON.connections}
-            title={t.connectionsMap}
-            className="lg:flex-3"
-            actions={[
-              { label: t.modeRelease, onClick: () => onExplore("works", "release") },
-              { label: t.modeChronology, onClick: () => onExplore("works", "chronology") },
-            ]}
-          >
-            <MiniMap
-              watched={watched}
-              selectedId={selectedId}
-              onOpen={onOpenMap}
-              onShowing={setShowing}
-            />
-          </Widget>
-          <Widget icon={Earth} title={t.displayPlaces} className="lg:flex-2 lg:overflow-hidden">
-            <Horizon
-              selectedId={selectedId}
-              followId={showing}
-              onOpenPlaces={() => onExplore("places")}
-            />
-          </Widget>
-        </Column>
+        <Widget
+          icon={ICON.connections}
+          title={t.connectionsMap}
+          className={cn(
+            "hidden lg:col-span-4 lg:col-start-6 lg:row-start-1 lg:flex",
+            picking && asking && "lg:hidden",
+          )}
+          actions={[
+            { label: t.modeRelease, onClick: () => onExplore("works", "release") },
+            { label: t.modeChronology, onClick: () => onExplore("works", "chronology") },
+          ]}
+        >
+          <MiniMap
+            watched={watched}
+            selectedId={selectedId}
+            onOpen={onOpenMap}
+            onShowing={setShowing}
+          />
+        </Widget>
 
-        <Column className="lg:col-span-3">
-          <Widget
-            icon={ChartColumnBig}
-            title={t.progress}
-            // Your watching lives here: share it from its heading.
-            tool={progress.works.watched > 0 && <ShareProgress progress={progress} />}
-            className="order-3 lg:order-0"
-          >
-            <Gauge works={progress.works} minutes={progress.minutes} />
-            <FranchiseBars franchises={progress.franchises} />
-          </Widget>
-          <Widget icon={RouteIcon} title={t.routes} className="order-4 lg:order-0">
-            <RouteRows onPick={onOpenRoute} />
-          </Widget>
-        </Column>
+        <Widget
+          icon={ChartColumnBig}
+          title={t.progress}
+          // Your watching lives here: share it from its heading.
+          tool={progress.works.watched > 0 && <ShareProgress progress={progress} />}
+          className="order-3 lg:order-0 lg:col-span-3 lg:col-start-10 lg:row-start-1"
+        >
+          <Gauge works={progress.works} minutes={progress.minutes} />
+          <FranchiseBars franchises={progress.franchises} />
+        </Widget>
+
+        <Widget
+          icon={CalendarClock}
+          title={t.upcoming}
+          className={cn(
+            "order-2 lg:order-0 lg:col-span-3 lg:row-start-2 lg:overflow-hidden",
+            picking && asking && "lg:hidden",
+          )}
+        >
+          <Coming
+            selectedId={selectedId}
+            onOpen={onOpenWork}
+            onOpenRoute={onOpenRoute}
+            skip={soon?.id}
+          />
+        </Widget>
+
+        <Widget
+          icon={Users}
+          title={t.displayCharacters}
+          className={cn(
+            "hidden lg:col-span-3 lg:col-start-4 lg:row-start-2 lg:flex lg:overflow-hidden",
+            picking && asking && "lg:hidden",
+          )}
+        >
+          <Cast onOpenCharacters={() => onExplore("characters")} />
+        </Widget>
+
+        <Widget
+          icon={Earth}
+          title={t.displayPlaces}
+          className={cn(
+            "hidden lg:col-span-3 lg:col-start-7 lg:row-start-2 lg:flex lg:overflow-hidden",
+            picking && asking && "lg:hidden",
+          )}
+        >
+          <Horizon
+            selectedId={selectedId}
+            followId={showing}
+            onOpenPlaces={() => onExplore("places")}
+          />
+        </Widget>
+
+        <Widget
+          icon={RouteIcon}
+          title={t.routes}
+          className="order-4 lg:order-0 lg:col-span-3 lg:col-start-10 lg:row-start-2 lg:overflow-hidden"
+        >
+          <RouteRows onPick={onOpenRoute} scroll />
+        </Widget>
       </m.div>
       {cardShown && <CardShade />}
     </main>
-  );
-}
-
-// One column of home on a computer, its blocks a block apart; on a phone
-// its blocks join the page's own order.
-function Column({ className, children }: { className?: string; children: React.ReactNode }) {
-  return (
-    <div className={cn("contents lg:flex lg:min-h-0 lg:flex-col lg:gap-block", className)}>
-      {children}
-    </div>
   );
 }

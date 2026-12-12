@@ -6,12 +6,14 @@ import {
 } from "react-zoom-pan-pinch";
 
 import { ROUTES } from "@/data/routes";
-import { mediumOf, WORKS } from "@/data/works";
+import { MEDIA, mediumOf, WORKS } from "@/data/works";
 import { characterWorks } from "@/lib/characters";
+import { unfoldAll } from "@/lib/folded";
 import { computeActiveSet, edgesToDraw } from "@/lib/graph/focus";
 import {
   groupKeyOf,
   isWorkVisible,
+  GROUPS,
   regroup,
   type GroupBy,
   type Grouping,
@@ -40,7 +42,7 @@ import {
 import { routeWorks, watchFirst } from "@/lib/graph/watch-order";
 import { useI18n } from "@/lib/i18n";
 import { motionMs } from "@/lib/motion";
-import { useNodeArt } from "@/lib/node-art";
+import { setArt, useNodeArt } from "@/lib/node-art";
 import { closeOverlays } from "@/lib/overlay";
 import { pageOf, parseUrlState, withMedium } from "@/lib/url-state";
 import { cn } from "@/lib/utils";
@@ -511,6 +513,16 @@ export function Graph() {
               if (id) handleSearchSelect(id);
             }}
             onMarkInList={() => {
+              // Marking several from home: every work out, in the list, as
+              // posters, in the recommended order, nothing folded away.
+              setMode("recommended");
+              setGrouping({
+                by: "franchise",
+                visible: new Set(GROUPS.franchise.map((g) => g.key)),
+              });
+              setMedia(MEDIA);
+              setArt("poster");
+              unfoldAll("works:");
               showDisplay("list");
               setListSelecting(true);
             }}

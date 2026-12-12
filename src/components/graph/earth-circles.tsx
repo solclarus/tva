@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   TransformComponent,
   TransformWrapper,
@@ -14,10 +14,10 @@ import {
   CIRCLES,
   crossingPath,
   earthThreads,
+  faceOf,
   labelAnchor,
   type Placed,
   SPACING,
-  teamAngles,
   threadPath,
 } from "@/lib/character-venn";
 import { worksCount } from "@/lib/characters";
@@ -40,48 +40,29 @@ const THREADS = earthThreads();
 // where posters stay posters.
 const MIN_ZOOM = 0.35;
 const MAX_ZOOM = 2.5;
-// Below this scale only the faces that stand out are named; the rest show
-// their names when pointed at, or closer up.
+// Below this scale faces show their names only when pointed at (but on an
+// Earth of a few).
 const NAMES_FROM = 0.9;
 // Close in, where every name shows, the faces shrink to this share of their
 // size, leaving the names room between them; zoomed out they fill the grid.
 const NAMED_FACE = 0.65;
 // An Earth with this few people names them all at any scale.
 const FEW = 6;
-// Faces in pixels: a lead, a major figure, and Stan Lee; anyone else by
-// how many works they're in, between the two quiet sizes.
-const FACE = { lead: 80, major: 68, real: 92, quiet: [44, 64] as const };
-// Zoomed out only the faces that stand out show; zooming in brings in the
-// rest, those in more works first: from each scale, anyone in at least this
-// many works. The others wait as a faint dot.
-const SHOWN_FROM: [zoom: number, works: number][] = [
-  [NAMES_FROM, 0],
-  [0.7, 3],
-  [0.5, 5],
-];
-const DOT = 12;
-// What a scale shows: whether every name, and who's a face rather than a dot.
-const levelOf = (zoom: number) => ({
-  named: zoom >= NAMES_FROM,
-  minWorks: SHOWN_FROM.find(([from]) => zoom >= from)?.[1] ?? Infinity,
-});
+// What a scale shows: whether every name.
+const levelOf = (zoom: number) => ({ named: zoom >= NAMES_FROM });
 // The labels' sizes at a scale, set straight on the page as it zooms.
 function setScales(el: HTMLElement, zoom: number) {
-  // Zoomed out, an Earth's name alone shows, and with each lead's name it
-  // keeps a readable size rather than shrinking with the diagram.
+  // Zoomed out, the Earths' names keep a readable size rather than shrink
+  // with the diagram.
   const grow = (most: number) => String(Math.min(most, Math.max(1, 1 / zoom)));
   el.style.setProperty("--label-scale", zoom < 0.75 ? grow(1.6) : "1");
-  el.style.setProperty("--lead-scale", grow(1.5));
   el.style.setProperty("--pin-scale", grow(2.4));
   el.style.setProperty("--hub-scale", grow(1.25));
 }
-const faceOf = (works: number) =>
-  Math.round(Math.min(FACE.quiet[1], FACE.quiet[0] + (works - 1) * 3));
 
 export function EarthCircles({
   room,
   placed,
-  standing,
   counts,
   currentId,
   pickedEarth,
@@ -92,7 +73,6 @@ export function EarthCircles({
 }: {
   room: Room;
   placed: Placed[];
-  standing: Map<string, "lead" | "major">;
   counts: Map<string, number>;
   currentId: string | null;
   pickedEarth: EarthId | null;
@@ -117,7 +97,6 @@ export function EarthCircles({
         ),
     [placed, currentId],
   );
-  const teams = useMemo(() => teamAngles(placed), [placed]);
 
   const width = window.innerWidth - room.left - room.right;
   const height = window.innerHeight - room.top - room.bottom;
@@ -138,14 +117,12 @@ export function EarthCircles({
   // from its own opening scale.
   const scales = useRef<HTMLDivElement>(null);
   const [level, setLevel] = useState(() => ({ fitKey, ...levelOf(openScale) }));
-  const { named, minWorks } = level.fitKey === fitKey ? level : levelOf(openScale);
+  const { named } = level.fitKey === fitKey ? level : levelOf(openScale);
   const onScale = (zoom: number) => {
     if (scales.current) setScales(scales.current, zoom);
     const next = levelOf(zoom);
     setLevel((prev) =>
-      prev.fitKey === fitKey && prev.named === next.named && prev.minWorks === next.minWorks
-        ? prev
-        : { fitKey, ...next },
+      prev.fitKey === fitKey && prev.named === next.named ? prev : { fitKey, ...next },
     );
   };
   useLayoutEffect(() => {
@@ -340,35 +317,6 @@ export function EarthCircles({
                       </g>
                     );
                   })}
-                  {/* The MCU's teams, named along the inside of its rim:
-                      upright whichever side they're on. */}
-                  {teams.map(({ team, angle }) => {
-                    const r = home.r - (Math.sin(angle) > 0 ? 8 : 24);
-                    const half = 0.45;
-                    const below = Math.sin(angle) > 0;
-                    const [a0, a1] = below
-                      ? [angle + half, angle - half]
-                      : [angle - half, angle + half];
-                    const at = (a: number) =>
-                      `${home.x + Math.cos(a) * r} ${home.y + Math.sin(a) * r}`;
-                    return (
-                      <g key={team} className="opacity-85">
-                        <path
-                          id={`team-${team}`}
-                          d={`M ${at(a0)} A ${r} ${r} 0 0 ${below ? 0 : 1} ${at(a1)}`}
-                          fill="none"
-                        />
-                        <text
-                          className="fill-current font-mono text-base font-medium tracking-[0.25em]"
-                          textAnchor="middle"
-                        >
-                          <textPath href={`#team-${team}`} startOffset="50%">
-                            {t.teamShort[team]}
-                          </textPath>
-                        </text>
-                      </g>
-                    );
-                  })}
                   {crossings.map(({ crossing, d }) => (
                     <path
                       key={crossing.to}
@@ -434,10 +382,7 @@ export function EarthCircles({
                     character={p.character}
                     x={p.x}
                     y={p.y}
-                    standing={standing.get(p.character.id)}
                     named={named || (counts.get(p.character.earth) ?? 0) <= FEW}
-                    // An Earth of few shows them all at any scale.
-                    minWorks={(counts.get(p.character.earth) ?? 0) <= FEW ? 0 : minWorks}
                     current={p.character.id === currentId}
                     dim={!!pickedEarth && p.character.earth !== pickedEarth}
                     onPick={onPick}
@@ -464,11 +409,9 @@ export function EarthCircles({
 function LiveZoomFab(props: Omit<React.ComponentProps<typeof ZoomFab>, "zoom">) {
   const context = useTransformContext();
   const [zoom, setZoom] = useState(() => Math.round(context.state.scale * 100) / 100);
-  useTransformEffect(
-    useCallback(({ state }: { state: { scale: number } }) => {
-      setZoom(Math.round(state.scale * 100) / 100);
-    }, []),
-  );
+  useTransformEffect(({ state }) => {
+    setZoom(Math.round(state.scale * 100) / 100);
+  });
   return <ZoomFab zoom={zoom} {...props} />;
 }
 
@@ -482,9 +425,7 @@ function Icon({
   character,
   x,
   y,
-  standing,
   named,
-  minWorks,
   current,
   dim,
   onPick,
@@ -492,13 +433,8 @@ function Icon({
   character: Character;
   x: number;
   y: number;
-  // An Earth's lead is largest and keeps its name readable at any scale;
-  // a major figure is larger; anyone else is quiet.
-  standing: "lead" | "major" | undefined;
   // Named at this scale; otherwise only when pointed at or focused.
   named: boolean;
-  // Anyone quiet in fewer works than this is a dot at this scale.
-  minWorks: number;
   current: boolean;
   // Another Earth is picked in the list.
   dim: boolean;
@@ -507,15 +443,10 @@ function Icon({
 }) {
   const { t, locale, earthLabel } = useI18n();
   const name = locale === "ja" ? character.nameJa : character.name;
+  // Everyone alike: a face as large as the works they're in, named close in.
   const real = character.earth === "1218";
-  const lead = standing === "lead" || real;
-  const major = standing === "major";
-  const works = worksCount(character.id);
-  const dot = !lead && !major && !current && works < minWorks;
-  const face = dot ? DOT : real ? FACE.real : lead ? FACE.lead : major ? FACE.major : faceOf(works);
-  // A major figure's name joins the lead's only closer in, where they no
-  // longer crowd it.
-  const shown = lead || named || current;
+  const face = faceOf(worksCount(character.id));
+  const shown = named || current;
   return (
     <button
       type="button"
@@ -524,15 +455,11 @@ function Icon({
         onPick(character.id);
       }}
       aria-pressed={current}
-      // A dot is passed over until zoomed in on.
-      aria-hidden={dot || undefined}
-      tabIndex={dot ? -1 : undefined}
       title={name}
       className={cn(
         "group absolute flex flex-col items-center gap-1 rounded-item transition-opacity focus-visible:outline-none",
         dim && !current && "opacity-30",
-        dot && "pointer-events-none",
-        lead || current ? "z-3" : major ? "z-2" : "z-1 hover:z-4 focus-visible:z-4",
+        current ? "z-3" : "z-1 hover:z-4 focus-visible:z-4",
       )}
       style={{
         left: x - SPACING / 2,
@@ -548,11 +475,7 @@ function Icon({
           character={character}
           className={cn(
             "shadow-sm transition-[scale,opacity,filter] group-hover:scale-110 group-focus-visible:ring-2 group-focus-visible:ring-marquee",
-            lead && !real && "shadow-md shadow-black/40",
-            major && "shadow-md shadow-black/30",
-            // A dot waits faint; everyone else a fine edge, in full color like the rest.
-            dot && "opacity-40",
-            !lead && !major && !current && !dot && "border",
+            !current && !real && "border",
             real &&
               "border-marquee shadow-lg shadow-marquee/30 ring-2 ring-marquee/40 ring-offset-2 ring-offset-canvas",
             current && "ring-3 ring-marquee",
@@ -565,17 +488,9 @@ function Icon({
       </span>
       <span
         className={cn(
-          "text-center [word-break:auto-phrase] transition-opacity",
-          lead
-            ? // Grows as the diagram zooms out, from its top, so it stays readable.
-              "origin-top rounded-full bg-background/70 px-2 text-xs/tight font-medium whitespace-nowrap backdrop-blur"
-            : "line-clamp-2 w-full",
-          major && "text-xs/tight font-medium",
-          !lead && !major && "text-xs/tight",
-          dot && "hidden",
+          "line-clamp-2 w-full text-center text-xs/tight [word-break:auto-phrase] transition-opacity",
           !shown && "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100",
         )}
-        style={lead ? { scale: "var(--lead-scale)" } : undefined}
       >
         {/* Read out in full; shown by the name they go by. */}
         <span aria-hidden className={cn(real && "font-semibold")}>

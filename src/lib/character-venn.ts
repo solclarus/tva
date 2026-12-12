@@ -1,7 +1,8 @@
-import { BILLING, LEADS } from "@/data/appearances";
-import { CHARACTER_BY_ID, CHARACTERS, type Character, type Team } from "@/data/characters";
+import { APPEARANCES, BILLING, LEADS } from "@/data/appearances";
+import { CHARACTER_BY_ID, type Character, type Team } from "@/data/characters";
 import { CROSSINGS, type Crossing } from "@/data/crossings";
 import type { EarthId } from "@/data/works";
+import { MAPPED } from "@/lib/characters";
 
 // The characters view: each Earth a circle, apart from the others, with
 // its characters inside: the MCU's large in the middle, the rest around it.
@@ -13,6 +14,8 @@ import type { EarthId } from "@/data/works";
 // far from its neighbours every way, wide enough for their names below.
 export const ICON = 64;
 export const SPACING = 76;
+// A face's size on the map, in its pixels: larger the more works they're in.
+export const faceOf = (works: number) => Math.round(Math.min(64, 44 + (works - 1) * 3));
 // How far inside its circle an icon's centre must sit: its radius and a
 // band along the rim, which carries the MCU's team names.
 const INSIDE = ICON / 2 + 20;
@@ -167,7 +170,7 @@ const labelBox = (c: Circle): Box => {
 // round. Then all is moved so the diagram, names and all, starts at the
 // canvas's corner.
 function layOut(): { circles: Circle[]; canvas: { width: number; height: number } } {
-  const count = (earth: EarthId) => CHARACTERS.filter((c) => c.earth === earth).length;
+  const count = (earth: EarthId) => MAPPED.filter((c) => c.earth === earth).length;
   const mcu: Circle = { earth: "616", x: 0, y: 0, r: radiusFor(count("616")), label: 90 };
   const circles: Circle[] = [mcu];
   const parentOf = new Map<EarthId, Circle>();
@@ -345,8 +348,8 @@ function weight(character: Character): number {
 const MCU_MAJORS = 6;
 export function standouts(): Map<string, "lead" | "major"> {
   const by = new Map<string, "lead" | "major">();
-  for (const earth of new Set(CHARACTERS.map((c) => c.earth))) {
-    const ranked = CHARACTERS.filter((c) => c.earth === earth).sort(
+  for (const earth of new Set(MAPPED.map((c) => c.earth))) {
+    const ranked = MAPPED.filter((c) => c.earth === earth).sort(
       (a, b) => weight(b) - weight(a) || a.id.localeCompare(b.id),
     );
     ranked.slice(0, earth === "616" ? MCU_MAJORS + 1 : 1).forEach((c, i) => {
@@ -373,20 +376,39 @@ export function evenSlots(circle: Circle, count: number): { x: number; y: number
   return hollowLayout(count).map((p) => ({ x: circle.x + p.x, y: circle.y + p.y }));
 }
 
+// How closely two characters' stories run together: of the works the one
+// with fewer leads in, the share they lead in together (0 to 1).
+const MAIN_WORKS = new Map(
+  Object.entries(APPEARANCES).map(([id, { main = [] }]) => [id, new Set(main)]),
+);
+function together(a: Character, b: Character) {
+  const one = MAIN_WORKS.get(a.id) ?? new Set<string>();
+  const other = MAIN_WORKS.get(b.id) ?? new Set<string>();
+  const fewer = Math.min(one.size, other.size);
+  if (fewer === 0) return 0;
+  let shared = 0;
+  for (const work of one) if (other.has(work)) shared++;
+  return shared / fewer;
+}
+// How far off a seat's neighbours count, and how much sitting by those
+// one shares stories with outweighs sitting further in.
+const NEAR = SPACING * 1.6;
+const PULL = 0.8;
+
 // Places every character with a circle on its slots (see evenSlots). The
 // Earth's lead, the top-billed, takes the slot nearest the middle (the
-// middle itself when alone). Those who crossed to
-// another Earth go next, each taking the free slot nearest
-// the side facing where they went (the slots turning about the circle's
-// middle to whichever angle suits them best). Then the rest, the most
-// central first (see weight), each taking the free slot nearest the middle,
-// and, on the MCU's Earth, leaning further toward their team's side the
-// further out they sit.
+// middle itself when alone). Those who crossed to another Earth go next,
+// each taking the free slot nearest the side facing where they went (the
+// slots turning about the circle's middle to whichever angle suits them
+// best). Then the rest, the most central first (see weight), each taking
+// the free slot nearest the middle and nearest those they share stories
+// with (see together), and, on the MCU's Earth, leaning further toward
+// their team's side the further out they sit.
 export function placeCharacters(): Placed[] {
   const crossingsOf = (id: string) => CROSSINGS.filter((c) => c.character === id);
   const placed: Placed[] = [];
   for (const circle of CIRCLES) {
-    const here = CHARACTERS.filter((c) => c.earth === circle.earth);
+    const here = MAPPED.filter((c) => c.earth === circle.earth);
     const facing = (character: Character) => {
       // Toward the first Earth they went to.
       const target = crossingsOf(character.id)
@@ -437,7 +459,14 @@ export function placeCharacters(): Placed[] {
         const slot = take(character, (s) => distance(s.x, s.y, toward));
         cost += distance(slot.x, slot.y, toward);
       }
-      for (const character of rest) take(character, (s) => fit(character, s));
+      for (const character of rest) {
+        const pull = (s: { x: number; y: number }) =>
+          seats.reduce((sum, seat) => {
+            const d = distance(s.x, s.y, seat);
+            return d >= NEAR ? sum : sum + together(character, seat.character) * (1 - d / NEAR);
+          }, 0);
+        take(character, (s) => fit(character, s) - PULL * pull(s));
+      }
       return { seats, cost };
     };
     const turn = (degrees: number) => {
@@ -554,20 +583,4 @@ export function threadPath(a: Circle, b: Circle) {
     "Z",
   ].join(" ");
   return { bridge, d: `M ${p(rimA)} L ${p(rimB)}`, back: `M ${p(rimB)} L ${p(rimA)}` };
-}
-
-// Where each of the MCU's teams (but the Avengers, its middle) sits round
-// its circle: the angle of its people's middle, in radians.
-export function teamAngles(placed: Placed[]): { team: Team; angle: number }[] {
-  const by = new Map<Team, { x: number; y: number }>();
-  const mcu = CIRCLE_BY_EARTH.get("616")!;
-  for (const p of placed) {
-    const team = p.character.earth === "616" ? p.character.team : undefined;
-    if (!team || team === "avengers") continue;
-    const sum = by.get(team) ?? { x: 0, y: 0 };
-    sum.x += p.x - mcu.x;
-    sum.y += p.y - mcu.y;
-    by.set(team, sum);
-  }
-  return [...by].map(([team, { x, y }]) => ({ team, angle: Math.atan2(y, x) }));
 }

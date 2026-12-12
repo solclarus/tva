@@ -1,13 +1,19 @@
 import { expect, test } from "@playwright/test";
 
+import { seenBlade } from "./helpers";
+
+// Home opens on Up next: with nothing marked it asks first
+// (first-steps.e2e.ts).
+test.beforeEach(({ page }) => seenBlade(page));
+
 test("the bare address opens home, and a work opens its card right there", async ({ page }) => {
   await page.goto("./");
   const home = page.getByRole("main", { name: "Home" });
   await expect(home).toContainText("Up next");
-  // The next work is the first out, of every franchise: its title opens it.
-  await home.getByRole("button", { name: "Blade", exact: true }).first().click();
-  await expect(page).toHaveURL(/work=blade(&|$)/);
-  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText("Blade");
+  // The next work, the MCU's first: its title opens it.
+  await home.getByRole("button", { name: "Iron Man", exact: true }).first().click();
+  await expect(page).toHaveURL(/work=iron-man(&|$)/);
+  await expect(page.locator("[data-slot=detail-title]").first()).toHaveText("Iron Man");
   // Still home: going elsewhere is the bar's.
   await expect(home).toBeVisible();
   await expect(page).toHaveURL(/view=home/);
@@ -36,6 +42,9 @@ test("home's map and globe are pictures: they name what they show, and each open
   await page.goto("./");
   await page.getByRole("button", { name: "Open the places globe" }).click();
   await expect(page).toHaveURL(/\/places(\?|$)/);
+  await page.goto("./");
+  await page.getByRole("button", { name: "Open the characters' map" }).click();
+  await expect(page).toHaveURL(/\/characters(\?|$)/);
 });
 
 test.describe("with motion", () => {
@@ -67,9 +76,11 @@ test("on a computer, home fits the screen without scrolling", async ({ page }) =
 test("marking the next work watched moves on to the one after", async ({ page }) => {
   await page.goto("./");
   const home = page.getByRole("main", { name: "Home" });
-  await home.getByRole("button", { name: "Mark Blade as watched" }).click();
-  await expect(home.getByRole("button", { name: "X-Men", exact: true }).first()).toBeVisible();
-  await expect(home).toContainText("1 of");
+  await home.getByRole("button", { name: "Mark Iron Man as watched" }).click();
+  await expect(
+    home.getByRole("button", { name: "Mark The Incredible Hulk as watched" }),
+  ).toBeVisible();
+  await expect(home).toContainText("2 of");
 });
 
 test("search opens from its button or /, and a pick from home opens its card there", async ({
@@ -94,11 +105,11 @@ test("search opens from its button or /, and a pick from home opens its card the
 test("a slip marking the next work watched can be undone", async ({ page }) => {
   await page.goto("./");
   const home = page.getByRole("main", { name: "Home" });
-  await home.getByRole("button", { name: "Mark Blade as watched" }).click();
-  await expect(home).toContainText("Marked Blade as watched");
+  await home.getByRole("button", { name: "Mark Iron Man as watched" }).click();
+  await expect(home).toContainText("Marked Iron Man as watched");
   await home.getByRole("button", { name: "Undo" }).click();
-  await expect(home.getByRole("button", { name: "Mark Blade as watched" })).toBeVisible();
-  await expect(home).toContainText("0 of");
+  await expect(home.getByRole("button", { name: "Mark Iron Man as watched" })).toBeVisible();
+  await expect(home).toContainText("1 of");
 });
 
 test("home leads into the views: the story calendar, and the list to mark several", async ({

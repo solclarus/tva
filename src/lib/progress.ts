@@ -1,5 +1,5 @@
-import { EARTH, SPACE, SPOTS } from "@/data/locations";
-import { FRANCHISE_META, isUpcoming, WORKS, type Franchise, type WorkNode } from "@/data/works";
+import { isUpcoming, WORKS, type WorkNode, type Franchise } from "@/data/works";
+import { FRANCHISE_ORDER } from "@/lib/graph/groups";
 import { runtimeOf } from "@/lib/runtime";
 
 // How far the viewer is through what's out. Works still to come aren't
@@ -44,29 +44,14 @@ export function progressOf(watched: ReadonlySet<string>, today = new Date()): Pr
       ),
     }));
 
-  const franchises = (Object.keys(FRANCHISE_META) as Franchise[])
-    .map((franchise) => ({
-      franchise,
-      ...tally(
-        out.filter((w) => w.franchise === franchise),
-        watched,
-      ),
-    }))
-    .filter((t) => t.total > 0);
+  // In the lists' order: the MCU first, the legacy films last.
+  const franchises = FRANCHISE_ORDER.map((franchise) => ({
+    franchise,
+    ...tally(
+      out.filter((w) => w.franchise === franchise),
+      watched,
+    ),
+  })).filter((t) => t.total > 0);
 
   return { works: tally(out, watched), minutes, phases, franchises };
-}
-
-// The places the works watched are set in, busiest first, and how many
-// worlds off Earth.
-export function visitedPlaces(watched: ReadonlySet<string>) {
-  const earth = SPOTS.filter((spot) => spot.works.some((id) => watched.has(id))).sort(
-    (a, b) =>
-      b.works.filter((id) => watched.has(id)).length -
-      a.works.filter((id) => watched.has(id)).length,
-  );
-  const space = SPACE.filter(
-    (world) => world.key !== EARTH && world.works.some((id) => watched.has(id)),
-  ).length;
-  return { earth, space };
 }
