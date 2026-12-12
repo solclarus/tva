@@ -731,20 +731,31 @@ function EpisodeList({ episodes, label }: { episodes: Episode[]; label: string }
       className="mt-3 flex max-h-[min(52dvh,26rem)] min-h-0 flex-col overflow-y-auto overscroll-contain px-1 pb-1"
     >
       {episodes.map((e) => {
-        const title = (locale === "ja" && e.titleJa) || e.title || t.episodeNumber(e.n);
+        // In Japanese, its Japanese title over its original one, as a
+        // work's title is shown; where TMDB has none, the original alone.
+        const ja = locale === "ja";
+        const title = (ja && e.titleJa) || e.title || t.episodeNumber(e.n);
+        const original = ja && e.title && e.title !== title ? e.title : null;
         const ahead = !!e.date && e.date > today;
         return (
           <li
             key={e.n}
             className={cn(
-              "flex min-h-10 items-center gap-3 rounded-item px-2 text-xs",
+              "flex min-h-10 items-center gap-3 rounded-item px-2 py-1 text-xs",
               ahead && "text-muted-foreground",
             )}
           >
             <span className="w-6 shrink-0 text-right font-mono text-muted-foreground tabular-nums">
               {e.n}
             </span>
-            <span className="min-w-0 flex-1 truncate">{title}</span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate">{title}</span>
+              {original && (
+                <span lang="en" className="truncate text-muted-foreground">
+                  {original}
+                </span>
+              )}
+            </span>
             <span className="shrink-0 text-muted-foreground tabular-nums">
               {e.date && formatDate(e.date, locale)}
               {e.minutes ? ` · ${t.duration(e.minutes)}` : ""}
