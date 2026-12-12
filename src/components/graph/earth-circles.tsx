@@ -507,11 +507,8 @@ function Icon({
             "shadow-sm transition-[scale,opacity,filter] group-hover:scale-110 group-focus-visible:ring-2 group-focus-visible:ring-marquee",
             lead && !real && "shadow-md shadow-black/40",
             major && "shadow-md shadow-black/30",
-            // Everyone else stays quiet, a fine edge and muted, until looked at.
-            !lead &&
-              !major &&
-              !current &&
-              "border opacity-75 saturate-[0.6] group-hover:opacity-100 group-hover:saturate-100 group-focus-visible:saturate-100",
+            // Everyone else a fine edge, in full color like the rest.
+            !lead && !major && !current && "border",
             real &&
               "border-marquee shadow-lg shadow-marquee/30 ring-2 ring-marquee/40 ring-offset-2 ring-offset-canvas",
             current && "ring-3 ring-marquee",

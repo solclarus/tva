@@ -19,6 +19,7 @@ import { Logo } from "./logo";
 import { Poster } from "./poster";
 import { rightRoom, SIDE_ROW, SideCount, SideList } from "./side-list";
 import { SpaceMap } from "./space-map";
+import { useDrift } from "./use-drift";
 import { useOutsideClose } from "./use-outside-close";
 import { useTapAway } from "./use-tap-away";
 import { WorkTile } from "./work-row";
@@ -393,6 +394,7 @@ function PlaceStrip({
   label: string;
   ja: boolean;
 }) {
+  const drift = useDrift<HTMLUListElement>();
   const chip = (place: (typeof places)[number], copy: boolean) => {
     const { name, sub } = placeParts(
       { ...place, country: "country" in place ? place.country : undefined },
@@ -431,7 +433,10 @@ function PlaceStrip({
     >
       {/* Twice over, so the drift runs on without a seam; the copy is
           hidden from screen readers and the keyboard. */}
-      <ul className="flex w-max animate-[place-drift_90s_linear_infinite] gap-2 px-4 py-1 will-change-transform group-focus-within/strip:paused group-hover/strip:paused motion-reduce:animate-none">
+      <ul
+        ref={drift}
+        className="flex w-max animate-[place-drift_90s_linear_infinite] gap-2 px-4 py-1 will-change-transform group-focus-within/strip:paused group-hover/strip:paused motion-reduce:animate-none"
+      >
         {places.map((place) => chip(place, false))}
         {places.map((place) => chip(place, true))}
       </ul>
