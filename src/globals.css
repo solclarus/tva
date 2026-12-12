@@ -78,8 +78,10 @@
      the dark to glow in. */
   color-scheme: dark;
   --marquee: #5cd6ff;
-  /* The one warm light left: the watch-first lines, after Miss Minutes. */
-  --ember: #f08a24;
+  /* The one warm light left: the watch-first lines, after Miss Minutes,
+     but a quiet amber, set apart from the cyan of the frames and the
+     selection without shouting over them. */
+  --ember: #e8b45e;
   /* The map's and the list's ground, under the cards and posters. */
   --canvas: oklch(0.16 0.025 240);
   /* Faint washes and hairlines over any surface, a pale cyan. Always used
@@ -133,7 +135,7 @@
 :root.light {
   color-scheme: light;
   --marquee: #066790;
-  --ember: #e0700e;
+  --ember: #a8701b;
   --canvas: oklch(0.905 0.016 232);
   --tint: oklch(0.32 0.05 245);
   --nub: oklch(0.55 0.07 230);

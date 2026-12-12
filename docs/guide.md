@@ -31,3 +31,5 @@ The view is kept in the URL, so any state can be shared as a link. The path is t
 It reads as an app, not a document: dragging never selects text, and pictures neither drag away nor open a phone's menu under a long press; fields, and the How to use, Settings and About pages, can still be selected and copied.
 
 The hand-kept data is checked against itself on every test run (`src/data/integrity.test.ts`): every id it names exists (routes, runtimes, providers, logos, characters, their appearances, pictures and crossings), no list repeats itself, no two works share a TMDB entry or a place in the story's order, and the prerequisites never loop.
+
+On the connections map a work's watch-first lines are a quiet amber (after Miss Minutes, the TVA's own warm light), set apart from the cyan of the frames and the selection; reference lines are slate, dashed.
