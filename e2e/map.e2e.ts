@@ -290,13 +290,13 @@ test("the bar keeps moving between screens apart from laying out the works", asy
   expect(await cursor(page.locator('button[aria-label="Iron Man"]'))).toBe("pointer");
   await page.keyboard.press("Escape");
 
-  // How to use, from the menu, is a page of its own: the views, the lines,
-  // routes to try and tips, together.
+  // How to use, from the menu, is a page of its own: the views, the lines
+  // and tips, together.
   await page.getByRole("button", { name: /^Menu$/ }).click();
   await panel.getByRole("button", { name: "How to use" }).click();
   const help = page.getByRole("main", { name: "How to use" });
   await expect(help).toContainText("Reference only");
-  await expect(help).toContainText("Routes to try");
+  await expect(help).toContainText("Tips");
 });
 
 test("the command palette runs commands and opens works from the keyboard", async ({ page }) => {

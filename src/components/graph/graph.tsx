@@ -533,7 +533,7 @@ export function Graph() {
             {mode === "recommended" && card.current === null && <MapLegend />}
           </>
         ) : display === "help" ? (
-          <HelpPage onRoute={(id) => card.openRoute(id)} />
+          <HelpPage />
         ) : display === "about" ? (
           <AboutPage />
         ) : display === "settings" ? (

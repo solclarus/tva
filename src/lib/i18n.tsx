@@ -62,7 +62,6 @@ const en = {
     characters: "Who lives on which Earth; pick one to follow their works.",
     places: "Where the stories take place, on a globe; pick a place for its works.",
   } as Partial<Record<View, string>>,
-  howRoutes: "Routes to try",
   howTips: "Tips",
   howTipList: [
     "Press / to search, or ⌘K (Ctrl+K) for every command.",
@@ -311,7 +310,6 @@ const en = {
   markWatched: (title: string) => `Mark ${title} as watched`,
   watchedSuffix: " (watched)",
   routes: "Routes",
-  routesIntro: "Short paths through one storyline, in watch order.",
   routeCount: (n: number) => `${n} ${n === 1 ? "work" : "works"}`,
   zoomIn: "Zoom in",
   zoomOut: "Zoom out",
@@ -398,7 +396,6 @@ const ja: Messages = {
     characters: "どのアースに誰がいるか。選ぶとその人の出演作をたどれます。",
     places: "物語の舞台を地球儀で。場所を選ぶと、そこが舞台の作品が分かります。",
   },
-  howRoutes: "おすすめのルート",
   howTips: "ヒント",
   howTipList: [
     "/ で検索、⌘K（Ctrl+K）ですべてのコマンドを呼び出せます。",
@@ -633,7 +630,6 @@ const ja: Messages = {
   markWatched: (title) => `${title} を観たことにする`,
   watchedSuffix: "（観た）",
   routes: "視聴ルート",
-  routesIntro: "ひとつの物語だけを追う、短めのルート。観る順に並んでいます。",
   routeCount: (n) => `${n}作品`,
   zoomIn: "拡大",
   zoomOut: "縮小",
