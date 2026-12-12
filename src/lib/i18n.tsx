@@ -98,8 +98,6 @@ const en = {
   artLogo: "Titles",
   show: "Groups",
   showAll: "Show all",
-  mcuPhases: "MCU phases",
-  showAllPhases: "Show all phases",
   groupsShown: (shown: number, total: number) => `${shown}/${total}`,
   showOnlyHint: "Long-press or right-click to show only that one",
   // List view
@@ -427,8 +425,6 @@ const ja: Messages = {
   artLogo: "タイトル",
   show: "グループ",
   showAll: "すべて表示",
-  mcuPhases: "MCU のフェーズ",
-  showAllPhases: "すべて表示（フェーズ）",
   groupsShown: (shown, total) => `${shown} / ${total}`,
   showOnlyHint: "長押し・右クリックでそれだけ表示",
   displayLabel: "見せ方",

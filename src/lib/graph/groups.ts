@@ -15,8 +15,6 @@ export type GroupBy = "franchise" | "earth";
 export interface Grouping {
   by: GroupBy;
   visible: Set<string>;
-  // The MCU phases shown; unset, every one.
-  phases?: ReadonlySet<number>;
 }
 
 export interface GroupMeta {
@@ -97,13 +95,8 @@ export function listPhaseOf(work: WorkNode): number | undefined {
   return PHASED.filter((w) => w.releaseDate <= work.releaseDate).at(-1)?.phase;
 }
 
-// Every MCU phase, in order.
-export const PHASES = [...new Set(PHASED.map((w) => w.phase!))].sort((a, b) => a - b);
-
 export function isWorkVisible(work: WorkNode, grouping: Grouping): boolean {
-  if (!grouping.visible.has(groupKeyOf(work, grouping.by))) return false;
-  const phase = grouping.phases && listPhaseOf(work);
-  return phase === undefined || !grouping.phases || grouping.phases.has(phase);
+  return grouping.visible.has(groupKeyOf(work, grouping.by));
 }
 
 // Switching what to group by keeps the same works on screen: the new
@@ -116,6 +109,5 @@ export function regroup(grouping: Grouping, by: GroupBy, works: WorkNode[]): Gro
   return {
     by,
     visible: visible.size > 0 ? visible : new Set(DEFAULT_VISIBLE_GROUPS[by]),
-    phases: grouping.phases,
   };
 }
