@@ -26,6 +26,7 @@ import {
   LayoutGrid,
   Library,
   ListOrdered,
+  ListVideo,
   MapPin,
   Map as MapIcon,
   MonitorPlay,
@@ -57,6 +58,7 @@ const TONES = new Map<LucideIcon, string>([
   [MapIcon, BLUE],
   // People.
   [Users, ROSE],
+  [ListVideo, SKY],
   // Places and Earths.
   [Earth, TEAL],
   [Globe2, TEAL],

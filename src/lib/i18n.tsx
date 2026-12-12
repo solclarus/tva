@@ -263,6 +263,11 @@ const en = {
   watchFirstDirect: "Direct only",
   routeWithAll: "With all before",
   tabCast: "Cast",
+  tabEpisodes: "Episodes",
+  showEpisodes: (title: string) => `Show the episodes of ${title}`,
+  hideEpisodes: "Hide the episodes",
+  episodesOf: (title: string) => `Episodes of ${title}`,
+  episodeNumber: (n: number) => `Episode ${n}`,
   watchFirstCount: (n: number) => `${n} ${n === 1 ? "work" : "works"}, in order`,
   startHere: "Start here",
   duration: (minutes: number) => {
@@ -577,6 +582,11 @@ const ja: Messages = {
   watchFirstDirect: "直接の前提だけ",
   routeWithAll: "前提も含める",
   tabCast: "出演",
+  tabEpisodes: "エピソード",
+  showEpisodes: (title) => `${title} のエピソードを表示`,
+  hideEpisodes: "エピソードを閉じる",
+  episodesOf: (title) => `${title} のエピソード`,
+  episodeNumber: (n) => `第${n}話`,
   watchFirstCount: (n) => `観る順に ${n} 作品`,
   startHere: "ここから観られます",
   duration: (minutes) => {

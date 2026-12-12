@@ -8,6 +8,7 @@ import {
   Earth,
   Library,
   ListOrdered,
+  ListVideo,
   MoveRight,
   MonitorPlay,
   Shapes,
@@ -21,6 +22,7 @@ import { useRef, useState } from "react";
 
 import { CHARACTER_BY_ID, type Character } from "@/data/characters";
 import { CROSSINGS } from "@/data/crossings";
+import { EPISODES, type Episode } from "@/data/episodes";
 import { PROVIDER_INFO, PROVIDERS } from "@/data/providers";
 import { ROUTES } from "@/data/routes";
 import {
@@ -135,6 +137,9 @@ export function DetailPanel({
       : view?.kind === "work" && view.panel === "before"
         ? steps
         : null;
+  // A series' episodes (folded out).
+  const episodes =
+    work && view?.kind === "work" && view.panel === "episodes" ? (EPISODES[work.id] ?? null) : null;
   // Who's in a work (folded out), or everyone on an Earth.
   const cast = earth
     ? peopleOf(earth).map((c) => ({ character: c, appearance: "main" as const }))
@@ -302,65 +307,70 @@ export function DetailPanel({
                 </div>
 
                 <AnimatePresence initial={false}>
-                  {!brief && ((items && items.length > 0) || (cast && cast.length > 0)) && (
-                    <m.div
-                      // Switching tabs replays the fold.
-                      key={`${cardKey}:${cast ? "cast" : "list"}`}
-                      // A list of a few keeps at least 10rem as the card
-                      // shortens, so it never folds to nothing; closing takes
-                      // that floor down with it, at once.
-                      initial={{ height: 0, minHeight: 0, opacity: 0 }}
-                      animate={{
-                        height: "auto",
-                        minHeight: (cast ?? items ?? []).length > 2 ? 160 : 0,
-                        opacity: 1,
-                      }}
-                      exit={{
-                        height: 0,
-                        minHeight: 0,
-                        opacity: 0,
-                        transition: { duration: 0.2, ease: "easeIn" },
-                      }}
-                      transition={{ ...FLOAT, opacity: { duration: 0.2 } }}
-                      className="relative -mx-2 flex flex-col overflow-hidden"
-                    >
-                      {cast ? (
-                        <CastList
-                          cast={cast}
-                          label={work ? t.charactersIn(titleOf(work)) : labelOf(view)}
-                          onPick={onCharacter}
-                        />
-                      ) : (
-                        <CardList
-                          items={items!}
-                          tool={
-                            // Only where there's more than the work's or
-                            // route's own.
-                            route
-                              ? routeOwn.length < routeAll.length && (
-                                  <ScopeSwitch
-                                    label={t.routeWithAll}
-                                    on={routeScope === "all"}
-                                    onChange={(on) => setRouteScope(on ? "all" : "direct")}
-                                  />
-                                )
-                              : view?.kind === "work" &&
-                                view.panel === "before" &&
-                                directCount < allSteps.length && (
-                                  <ScopeSwitch
-                                    label={t.watchFirstDirect}
-                                    on={scope === "direct"}
-                                    onChange={(on) => setScope(on ? "direct" : "all")}
-                                  />
-                                )
-                          }
-                          label={work ? t.watchBefore(titleOf(work)) : labelOf(view)}
-                          showTotal={!!work || !!character}
-                          onPick={onPick}
-                        />
-                      )}
-                    </m.div>
-                  )}
+                  {!brief &&
+                    ((items && items.length > 0) ||
+                      (cast && cast.length > 0) ||
+                      (episodes && episodes.length > 0)) && (
+                      <m.div
+                        // Switching tabs replays the fold.
+                        key={`${cardKey}:${cast ? "cast" : episodes ? "episodes" : "list"}`}
+                        // A list of a few keeps at least 10rem as the card
+                        // shortens, so it never folds to nothing; closing takes
+                        // that floor down with it, at once.
+                        initial={{ height: 0, minHeight: 0, opacity: 0 }}
+                        animate={{
+                          height: "auto",
+                          minHeight: (cast ?? episodes ?? items ?? []).length > 2 ? 160 : 0,
+                          opacity: 1,
+                        }}
+                        exit={{
+                          height: 0,
+                          minHeight: 0,
+                          opacity: 0,
+                          transition: { duration: 0.2, ease: "easeIn" },
+                        }}
+                        transition={{ ...FLOAT, opacity: { duration: 0.2 } }}
+                        className="relative -mx-2 flex flex-col overflow-hidden"
+                      >
+                        {episodes ? (
+                          <EpisodeList episodes={episodes} label={t.episodesOf(titleOf(work!))} />
+                        ) : cast ? (
+                          <CastList
+                            cast={cast}
+                            label={work ? t.charactersIn(titleOf(work)) : labelOf(view)}
+                            onPick={onCharacter}
+                          />
+                        ) : (
+                          <CardList
+                            items={items!}
+                            tool={
+                              // Only where there's more than the work's or
+                              // route's own.
+                              route
+                                ? routeOwn.length < routeAll.length && (
+                                    <ScopeSwitch
+                                      label={t.routeWithAll}
+                                      on={routeScope === "all"}
+                                      onChange={(on) => setRouteScope(on ? "all" : "direct")}
+                                    />
+                                  )
+                                : view?.kind === "work" &&
+                                  view.panel === "before" &&
+                                  directCount < allSteps.length && (
+                                    <ScopeSwitch
+                                      label={t.watchFirstDirect}
+                                      on={scope === "direct"}
+                                      onChange={(on) => setScope(on ? "direct" : "all")}
+                                    />
+                                  )
+                            }
+                            label={work ? t.watchBefore(titleOf(work)) : labelOf(view)}
+                            showTotal={!!work || !!character}
+                            onPick={onPick}
+                          />
+                        )}
+                      </m.div>
+                    )}
                 </AnimatePresence>
               </div>
             )}
@@ -512,6 +522,7 @@ function WorkTabs({
   const { t, titleOf } = useI18n();
   const open = panel === "before";
   const castCount = charactersIn(work.id).length;
+  const episodeCount = EPISODES[work.id]?.length ?? 0;
   return (
     <span className="flex min-w-0 items-center gap-2">
       {before > 0 ? (
@@ -527,7 +538,7 @@ function WorkTabs({
           <ListOrdered className="size-4" style={toneOf(ListOrdered)} aria-hidden />
           {/* One run of text, "Watch first 21", as its name begins. */}
           {/* "Watch first 5" as one run of text, as its name begins. */}
-          {labeled && `${t.tabWatchFirst} `}
+          {labeled && <span className="max-sm:sr-only">{`${t.tabWatchFirst} `}</span>}
           <span className={TAB_COUNT}>{before}</span>
         </button>
       ) : (
@@ -547,8 +558,22 @@ function WorkTabs({
         >
           <Users className="size-4" style={toneOf(Users)} aria-hidden />
           {/* One run of text, "Watch first 21", as its name begins. */}
-          {labeled && `${t.tabCast} `}
+          {labeled && <span className="max-sm:sr-only">{`${t.tabCast} `}</span>}
           <span className={TAB_COUNT}>{castCount}</span>
+        </button>
+      )}
+      {episodeCount > 0 && (
+        <button
+          type="button"
+          onClick={() => onTogglePanel("episodes")}
+          aria-expanded={panel === "episodes"}
+          aria-label={`${labeled ? `${t.tabEpisodes} ${episodeCount}: ` : ""}${panel === "episodes" ? t.hideEpisodes : t.showEpisodes(titleOf(work))}: ${episodeCount}`}
+          title={`${t.tabEpisodes} · ${episodeCount}`}
+          className={TAB}
+        >
+          <ListVideo className="size-4" style={toneOf(ListVideo)} aria-hidden />
+          {labeled && <span className="max-sm:sr-only">{`${t.tabEpisodes} `}</span>}
+          <span className={TAB_COUNT}>{episodeCount}</span>
         </button>
       )}
     </span>
@@ -730,6 +755,43 @@ function RouteHeader({ route, all }: { route: (typeof ROUTES)[number]; all: bool
 interface CardItem {
   work: WorkNode;
   note?: string;
+}
+
+// A series' episodes, one a row: its number, its title (Japanese where
+// TMDB has one), and when it aired and how long it runs. One still to air
+// is quieter.
+function EpisodeList({ episodes, label }: { episodes: Episode[]; label: string }) {
+  const { t, locale } = useI18n();
+  const today = new Date().toISOString().slice(0, 10);
+  return (
+    <ol
+      aria-label={label}
+      className="mt-3 flex max-h-[min(52dvh,26rem)] min-h-0 flex-col overflow-y-auto overscroll-contain px-1 pb-1"
+    >
+      {episodes.map((e) => {
+        const title = (locale === "ja" && e.titleJa) || e.title || t.episodeNumber(e.n);
+        const ahead = !!e.date && e.date > today;
+        return (
+          <li
+            key={e.n}
+            className={cn(
+              "flex min-h-10 items-center gap-3 rounded-item px-2 text-xs",
+              ahead && "text-muted-foreground",
+            )}
+          >
+            <span className="w-6 shrink-0 text-right font-mono text-muted-foreground tabular-nums">
+              {e.n}
+            </span>
+            <span className="min-w-0 flex-1 truncate">{title}</span>
+            <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
+              {e.date?.replaceAll("-", ".")}
+              {e.minutes ? ` · ${t.duration(e.minutes)}` : ""}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
 }
 
 // A fold-out's tab: quiet text with its count in a small badge, lit only
