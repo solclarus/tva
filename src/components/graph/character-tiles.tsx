@@ -60,10 +60,11 @@ export function CharacterTiles({
             key={earth}
             data-fold={`characters:${earth}`}
             aria-label={earthLabel(earth)}
-            className={cn("max-w-full", FOLD_AREA)}
+            // As wide as the row and the fold area's reach past it either side.
+            className={cn("max-w-[calc(100%+1rem)]", FOLD_AREA)}
             style={
               earth === "616" || rows
-                ? { flexBasis: "100%" }
+                ? { flexBasis: "calc(100% + 1rem)" }
                 : { flexGrow: people.length, flexBasis: `${people.length * 6.25}rem` }
             }
           >
