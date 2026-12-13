@@ -1,12 +1,17 @@
+import { ListOrdered, ListVideo, Users } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 
+import { EPISODES } from "@/data/episodes";
 import { FRANCHISE_META, posterUrl, releaseYear, type WorkNode } from "@/data/works";
+import { charactersIn } from "@/lib/characters";
 import { useI18n } from "@/lib/i18n";
 import { runtimeOf } from "@/lib/runtime";
 import { cn } from "@/lib/utils";
 
+import { toneOf } from "./icon-tones";
 import { FranchiseTag } from "./medium-badge";
+import type { WorkPanel } from "./use-card";
 
 // What a work's card is built from, shared with what shows a work the way
 // its card does (home's next work).
@@ -69,6 +74,89 @@ export function WorkMeta({ work, className }: { work: WorkNode; className?: stri
     </span>
   );
 }
+
+// The tabs along a work card's foot: what to watch first, who's in it and,
+// for a series, its episodes, each with its count; each folds its list out.
+export function WorkTabs({
+  work,
+  before,
+  panel,
+  onTogglePanel,
+  labeled = false,
+}: {
+  work: WorkNode;
+  before: number;
+  panel: WorkPanel | null;
+  onTogglePanel: (panel: WorkPanel) => void;
+  labeled?: boolean;
+}) {
+  const { t, titleOf } = useI18n();
+  const open = panel === "before";
+  const castCount = charactersIn(work.id).length;
+  const episodeCount = EPISODES[work.id]?.length ?? 0;
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      {before > 0 ? (
+        <button
+          type="button"
+          onClick={() => onTogglePanel("before")}
+          aria-expanded={open}
+          // The name starts with what the button shows, for voice control.
+          aria-label={`${labeled ? `${t.tabWatchFirst} ${before}: ` : ""}${open ? t.hideWatchFirst : t.showDetails(titleOf(work))}: ${t.watchFirstCount(before)}`}
+          title={`${t.watchFirst} · ${t.watchFirstCount(before)}`}
+          className={TAB}
+        >
+          <ListOrdered className="size-4" style={toneOf(ListOrdered)} aria-hidden />
+          {/* One run of text, "Watch first 21", as its name begins. */}
+          {/* "Watch first 5" as one run of text, as its name begins. */}
+          {labeled && <span className="max-sm:sr-only">{`${t.tabWatchFirst} `}</span>}
+          <span className={TAB_COUNT}>{before}</span>
+        </button>
+      ) : (
+        <span className="inline-flex h-7 items-center gap-2 px-2 text-xs text-muted-foreground">
+          <ListOrdered className="size-4" aria-hidden />
+          {t.startHere}
+        </span>
+      )}
+      {castCount > 0 && (
+        <button
+          type="button"
+          onClick={() => onTogglePanel("cast")}
+          aria-expanded={panel === "cast"}
+          aria-label={`${labeled ? `${t.tabCast} ${castCount}: ` : ""}${panel === "cast" ? t.hideCast : t.showCast(titleOf(work))}: ${castCount}`}
+          title={`${t.characters} · ${castCount}`}
+          className={TAB}
+        >
+          <Users className="size-4" style={toneOf(Users)} aria-hidden />
+          {/* One run of text, "Watch first 21", as its name begins. */}
+          {labeled && <span className="max-sm:sr-only">{`${t.tabCast} `}</span>}
+          <span className={TAB_COUNT}>{castCount}</span>
+        </button>
+      )}
+      {episodeCount > 0 && (
+        <button
+          type="button"
+          onClick={() => onTogglePanel("episodes")}
+          aria-expanded={panel === "episodes"}
+          aria-label={`${labeled ? `${t.tabEpisodes} ${episodeCount}: ` : ""}${panel === "episodes" ? t.hideEpisodes : t.showEpisodes(titleOf(work))}: ${episodeCount}`}
+          title={`${t.tabEpisodes} · ${episodeCount}`}
+          className={TAB}
+        >
+          <ListVideo className="size-4" style={toneOf(ListVideo)} aria-hidden />
+          {labeled && <span className="max-sm:sr-only">{`${t.tabEpisodes} `}</span>}
+          <span className={TAB_COUNT}>{episodeCount}</span>
+        </button>
+      )}
+    </span>
+  );
+}
+
+// The brief card (a work's card folded to as tall as its poster), and home's
+// next work, which shows a work as it does.
+export const BRIEF_POSTER =
+  "h-28 w-[4.7rem] shrink-0 overflow-hidden rounded-thumb bg-muted shadow-lg ring-1 shadow-black/50 ring-tint/15";
+export const BRIEF_TITLE = "line-clamp-2 text-base/snug font-semibold";
+export const BRIEF_FOOT = "mt-auto flex items-center justify-between gap-2 pt-2";
 
 // The light shade over a screen while a card stands over it, so the card
 // reads first; the screen stays where it was under it.

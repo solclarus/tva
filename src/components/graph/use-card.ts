@@ -43,8 +43,10 @@ export function useCard(initial: { selectedId: string | null; listFocus: ListFoc
     current,
     selectedId,
     previous: history.at(-1) ?? null,
-    // From the map, the list or search: a fresh card, or none.
-    select: (id: string | null) => startOver(id ? { kind: "work", id, panel: null } : null),
+    // From the map, the list or search: a fresh card, or none; from home's
+    // next work, perhaps with one of its lists out.
+    select: (id: string | null, panel: WorkPanel | null = null) =>
+      startOver(id ? { kind: "work", id, panel } : null),
     openRoute: (id: string) => startOver({ kind: "route", id }),
     openEarth: (id: EarthId) => startOver({ kind: "earth", id }),
     // From search, a fresh card; from a work's card, one ‹ leads back from.
