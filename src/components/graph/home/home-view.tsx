@@ -94,8 +94,9 @@ export function HomeView({
       {/* A bento of tiles on a computer, two rows split differently so it
           doesn't read as columns; the top row as tall as Up next needs,
           the bottom taking the rest. It fits the screen: home never
-          scrolls there. A phone stacks the tiles, Up next first, then the
-          previews as ways into the other screens. */}
+          scrolls there. A phone stacks the tiles, Up next first and how far
+          along you are under it, then the previews as ways into the other
+          screens. */}
       <m.div
         variants={{ shown: { transition: { staggerChildren: 0.05 } } }}
         initial="hidden"
@@ -141,7 +142,7 @@ export function HomeView({
           icon={ICON.connections}
           title={t.connectionsMap}
           className={cn(
-            "order-2 h-80 lg:order-0 lg:col-span-4 lg:col-start-6 lg:row-start-1 lg:h-auto",
+            "order-3 h-80 lg:order-0 lg:col-span-4 lg:col-start-6 lg:row-start-1 lg:h-auto",
             picking && asking && "lg:hidden",
           )}
           actions={[
@@ -162,7 +163,7 @@ export function HomeView({
           title={t.progress}
           // Your watching lives here: share it from its heading.
           tool={progress.works.watched > 0 && <ShareProgress progress={progress} />}
-          className="order-6 lg:order-0 lg:col-span-3 lg:col-start-10 lg:row-start-1"
+          className="order-2 lg:order-0 lg:col-span-3 lg:col-start-10 lg:row-start-1"
         >
           <Gauge works={progress.works} minutes={progress.minutes} />
           <FranchiseBars franchises={progress.franchises} />
@@ -172,7 +173,7 @@ export function HomeView({
           icon={CalendarClock}
           title={t.upcoming}
           className={cn(
-            "order-5 lg:order-0 lg:col-span-3 lg:row-start-2 lg:overflow-hidden",
+            "order-6 lg:order-0 lg:col-span-3 lg:row-start-2 lg:overflow-hidden",
             picking && asking && "lg:hidden",
           )}
         >
@@ -188,7 +189,7 @@ export function HomeView({
           icon={Users}
           title={t.displayCharacters}
           className={cn(
-            "order-3 h-80 lg:order-0 lg:col-span-3 lg:col-start-4 lg:row-start-2 lg:h-auto",
+            "order-4 h-80 lg:order-0 lg:col-span-3 lg:col-start-4 lg:row-start-2 lg:h-auto",
             picking && asking && "lg:hidden",
           )}
         >
@@ -199,7 +200,7 @@ export function HomeView({
           icon={Earth}
           title={t.displayPlaces}
           className={cn(
-            "order-4 h-80 lg:order-0 lg:col-span-3 lg:col-start-7 lg:row-start-2 lg:h-auto",
+            "order-5 h-80 lg:order-0 lg:col-span-3 lg:col-start-7 lg:row-start-2 lg:h-auto",
             picking && asking && "lg:hidden",
           )}
         >

@@ -4,16 +4,17 @@ import { seenBlade } from "./helpers";
 
 test.beforeEach(({ page }) => seenBlade(page));
 
-test("on a phone home has the map, the characters and the globe after Up next, each opening its screen", async ({
+test("on a phone home has your watching under Up next, then the map, the characters and the globe, each opening its screen", async ({
   page,
 }) => {
   await page.goto("./");
   const home = page.getByRole("main", { name: "Home" });
   const top = async (name: string) =>
     (await home.getByRole("region", { name, exact: true }).boundingBox())!.y;
-  // Up next first, then the previews, then what's coming.
+  // Up next first, how far along under it, then the previews, then what's coming.
   const order = [
     await top("Up next"),
+    await top("Your watching"),
     await top("Connections map"),
     await top("Characters"),
     await top("Places"),
