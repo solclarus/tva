@@ -30,13 +30,15 @@ export function FabDivider({ vertical = false }: { vertical?: boolean }) {
 }
 
 // A control's name, shown on hover or keyboard focus beside the bar's icon
-// (above the bottom bar, left of the side one, under the top one), and
+// (above the bottom bar, left of the side one, under the top one, right of
+// the folded sidebar), and
 // hidden while the control's own panel is open.
-export type TipSide = "top" | "left" | "bottom";
+export type TipSide = "top" | "left" | "bottom" | "right";
 const TIP_SIDE: Record<TipSide, string> = {
   top: "bottom-full left-1/2 mb-3 -translate-x-1/2",
   left: "top-1/2 right-full mr-4 -translate-y-1/2",
   bottom: "top-full left-1/2 mt-3 -translate-x-1/2",
+  right: "top-1/2 left-full ml-4 -translate-y-1/2",
 };
 
 export function BarTip({
@@ -66,6 +68,30 @@ export function BarTip({
   );
 }
 
-// A row down the sidebar on the widest screens: an icon and its name.
+// A row down the sidebar on the widest screens: an icon and its name, or in
+// the folded sidebar (`group/rail` with `data-collapsed`) the icon alone.
 export const SIDEBAR_ROW =
-  "flex h-8 w-full items-center gap-3 rounded-item px-3 text-xs text-muted-foreground transition-colors hover:bg-tint/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-[current=page]:bg-tint/10 aria-[current=page]:text-foreground data-pressed:bg-tint/10 data-pressed:text-foreground";
+  "flex h-8 w-full items-center gap-3 rounded-item px-3 group-data-collapsed/rail:justify-center group-data-collapsed/rail:px-0 text-xs text-muted-foreground transition-colors hover:bg-tint/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-[current=page]:bg-tint/10 aria-[current=page]:text-foreground data-pressed:bg-tint/10 data-pressed:text-foreground";
+
+// A sidebar row's name: beside its icon, or in the folded sidebar kept for
+// screen readers alone.
+export const SIDEBAR_LABEL = "group-data-collapsed/rail:sr-only";
+
+// In the folded sidebar a row's name shows beside it on hover or focus.
+export function RowTip({
+  label,
+  show,
+  children,
+}: {
+  label: string;
+  show: boolean;
+  children: React.ReactNode;
+}) {
+  return show ? (
+    <BarTip label={label} side="right">
+      {children}
+    </BarTip>
+  ) : (
+    children
+  );
+}

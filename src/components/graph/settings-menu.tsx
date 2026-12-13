@@ -5,7 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useI18n } from "@/lib/i18n";
 import { useOverlay } from "@/lib/overlay";
 
-import { BarTip, SIDEBAR_ROW, type TipSide } from "./fab";
+import { BarTip, RowTip, SIDEBAR_LABEL, SIDEBAR_ROW, type TipSide } from "./fab";
 import { toneOf } from "./icon-tones";
 
 // The app's own pages: how to use it, its settings, and about it.
@@ -27,25 +27,35 @@ interface Props {
   tip: TipSide;
   // In the sidebar: the pages as rows at its foot, with no panel at all.
   row?: boolean;
+  // In the folded sidebar: the icons alone, each named on hover.
+  collapsed?: boolean;
 }
 
-export function SettingsMenu({ current, onOpen, side, tip, row = false }: Props) {
+export function SettingsMenu({
+  current,
+  onOpen,
+  side,
+  tip,
+  row = false,
+  collapsed = false,
+}: Props) {
   const { t } = useI18n();
   const [open, setOpen] = useOverlay("menu");
   const items = ITEMS.map(({ page, icon: Icon, label }) => (
-    <button
-      key={page}
-      type="button"
-      onClick={() => {
-        setOpen(false);
-        onOpen(page);
-      }}
-      aria-current={current === page ? "page" : undefined}
-      className={SIDEBAR_ROW}
-    >
-      <Icon className="size-4" style={toneOf(Icon)} aria-hidden />
-      {t[label]}
-    </button>
+    <RowTip key={page} label={t[label]} show={row && collapsed}>
+      <button
+        type="button"
+        onClick={() => {
+          setOpen(false);
+          onOpen(page);
+        }}
+        aria-current={current === page ? "page" : undefined}
+        className={SIDEBAR_ROW}
+      >
+        <Icon className="size-4 shrink-0" style={toneOf(Icon)} aria-hidden />
+        <span className={row ? SIDEBAR_LABEL : undefined}>{t[label]}</span>
+      </button>
+    </RowTip>
   ));
   if (row)
     return (

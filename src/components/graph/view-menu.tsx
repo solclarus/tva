@@ -10,7 +10,7 @@ import { useOverlay } from "@/lib/overlay";
 import { usePlacesScale } from "@/lib/places-scale";
 import { cn } from "@/lib/utils";
 
-import { BarTip, SIDEBAR_ROW, type TipSide } from "./fab";
+import { BarTip, RowTip, SIDEBAR_LABEL, SIDEBAR_ROW, type TipSide } from "./fab";
 import { FilterDot, FilterSection, PILL_CLASS, SectionLabel, Segmented } from "./filter-controls";
 import { toneOf } from "./icon-tones";
 import {
@@ -131,12 +131,15 @@ export function PageList({
   onDisplayChange,
   label,
   rows = false,
+  collapsed = false,
 }: {
   view: View;
   onDisplayChange: ViewControlsProps["onDisplayChange"];
   label: string;
   // Down the sidebar: quieter, tighter rows.
   rows?: boolean;
+  // In the folded sidebar: the icons alone, each named on hover.
+  collapsed?: boolean;
 }) {
   const { t } = useI18n();
   return (
@@ -149,18 +152,19 @@ export function PageList({
       className="flex flex-col gap-0.5"
     >
       {VIEWS.map(({ value, label, icon: Icon }) => (
-        <Toggle
-          key={value}
-          value={value}
-          className={
-            rows
-              ? SIDEBAR_ROW
-              : cn(PILL_CLASS, "min-h-10 justify-start gap-3 rounded-item px-3 text-xs")
-          }
-        >
-          <Icon className="size-4" style={toneOf(Icon)} />
-          {t[label]}
-        </Toggle>
+        <RowTip key={value} label={t[label]} show={collapsed}>
+          <Toggle
+            value={value}
+            className={
+              rows
+                ? SIDEBAR_ROW
+                : cn(PILL_CLASS, "min-h-10 justify-start gap-3 rounded-item px-3 text-xs")
+            }
+          >
+            <Icon className="size-4 shrink-0" style={toneOf(Icon)} />
+            <span className={rows ? SIDEBAR_LABEL : undefined}>{t[label]}</span>
+          </Toggle>
+        </RowTip>
       ))}
     </ToggleGroup>
   );
