@@ -334,6 +334,21 @@ export function Graph() {
     setDisplay(next);
   };
 
+  // Back (and Forward) between screens: each screen is a step in the
+  // history (see use-url-sync.ts); this shows the one the address now names.
+  useEffect(() => {
+    const onPop = () => {
+      const { pathname, search } = window.location;
+      const page = pageOf(pathname);
+      const target = parseUrlState(search, pathname).display;
+      // A path with no layout of its own: the works as last laid out, else
+      // the screen it names (the paths are the screens' names).
+      showDisplay(target ?? (page === null ? "home" : (page as DisplayTarget)));
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  });
+
   const visibleWorks = viewGraph.works.filter((w) => isWorkVisible(w, grouping));
   const visibleIds = new Set(visibleWorks.map((w) => w.id));
   const edges = edgesToDraw(mode, viewGraph.edges);

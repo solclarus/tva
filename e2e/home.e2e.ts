@@ -209,3 +209,27 @@ test("each screen has a path of its own, and a link from before still opens", as
   await expect(page).toHaveURL(/\/en\/places$/);
   await expect(page.getByRole("main", { name: "Places" })).toBeVisible();
 });
+
+test("Back returns to the screen before, not through each selection or layout", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const views = page.getByRole("group", { name: "Show" });
+  await views.getByRole("button", { name: "Works" }).click();
+  await expect(page).toHaveURL(/\/works\?/);
+  // A layout and a selection on the same screen are no steps of their own.
+  await page.getByRole("group", { name: "Layout" }).getByRole("button", { name: "List" }).click();
+  await page.locator("#list-iron-man button").click();
+  await expect(page).toHaveURL(/work=iron-man/);
+  await views.getByRole("button", { name: "Characters" }).click();
+  await expect(page.getByRole("main", { name: "Characters" })).toBeVisible();
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/works\?.*layout=list/);
+  await expect(page.locator("#list-iron-man")).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/en$/);
+  await expect(page.getByRole("main", { name: "Home" })).toBeVisible();
+  await page.goForward();
+  await expect(page).toHaveURL(/\/works\?/);
+});
