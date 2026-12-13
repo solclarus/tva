@@ -6,7 +6,7 @@ export const LOGOS: Record<string, string> = {
   "incredible-hulk": "/kwyyhOH6UT7Dq4yYVGUKk1irNT4.png",
   "iron-man-2": "/e7jxjQ7zFnCaTSMuZGlMXmmrmA1.png",
   thor: "/mhWN03HN4j9nSkomzDKZyl6xVuq.png",
-  "captain-america-first-avenger": "/1GPeoEcMOUvkgwRXY76s9zE57I9.png",
+  "captain-america-first-avenger": "/iwXPcfRBCuEbahCnPSrURqGdJLB.png",
   avengers: "/d0ZhbRKGj5gLKwJRD6aBEZ98boA.png",
   "iron-man-3": "/5hoZjBG0atD2L2olFjBGZu6siZC.png",
   "thor-dark-world": "/wPT7BCQH56zGfSNduDqY8EOoRVl.png",
