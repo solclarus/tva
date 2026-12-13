@@ -2,10 +2,19 @@ import { defineConfig, devices } from "@playwright/test";
 
 // End-to-end checks against the production build, served by `vite preview`.
 // Locally, PLAYWRIGHT_CHANNEL=chrome reuses an installed Chrome instead of
-// Playwright's own browser download, and E2E_PORT moves the server off 4173
-// (for a second checkout running at the same time).
+// Playwright's own browser download.
 const channel = process.env.PLAYWRIGHT_CHANNEL;
-const port = Number(process.env.E2E_PORT ?? 4173);
+
+// Each working copy (each git worktree) gets a port of its own, from its
+// path, so runs in two worktrees never meet; two runs in one working copy
+// share it and the second stops, which is wanted: they'd build over each
+// other's dist. CI keeps 4173; E2E_PORT overrides.
+function portOf(dir: string): number {
+  let hash = 0;
+  for (const char of dir) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return 4200 + (hash % 700);
+}
+const port = Number(process.env.E2E_PORT ?? (process.env.CI ? 4173 : portOf(process.cwd())));
 
 export default defineConfig({
   testDir: "e2e",

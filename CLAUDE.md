@@ -32,7 +32,7 @@ Per change: `pnpm exec tsc` and `pnpm test`. E2E only for the screen touched, on
 
 Nothing matching: skip e2e. Never run the whole suite locally: it rebuilds the app and draws WebGL in software, and pins the machine. CI's `e2e` job runs all of it on every pull request. A hook (`.claude/hooks/guard-e2e.sh`) blocks a run that names no spec; `E2E_ALL=1` gets past it only when the user asks for a full run.
 
-E2E runs with reduced motion (the globes' animation loops off) and two workers locally. A test about motion opts back in with `test.use({ reducedMotion: "no-preference" })`. A second checkout running e2e at the same time sets `E2E_PORT`.
+E2E runs with reduced motion (the globes' animation loops off) and two workers locally. A test about motion opts back in with `test.use({ reducedMotion: "no-preference" })`. Each working copy gets its own e2e port from its path (`playwright.config.ts`), so worktrees never collide; a second run in the same copy stops on the port, as it should (it would build over the first's `dist`).
 
 ## Code
 
@@ -50,4 +50,5 @@ Few, and only for what the code can't say: why it's done this way, a constraint,
 ## Git
 
 - Conventional prefixes, then a plain sentence about what the person sees: `fix: the globe arrives drawn, with no square where it will be`.
-- Stack commits on one branch; push and open a pull request only at a milestone.
+- One task, one worktree, one branch: start each piece of work (and each agent session) with `git worktree add ../tva-<topic> -b <type>/<topic> origin/main`, then `pnpm install` there. Never work in a copy another session is using: check `git status` first, and if it holds changes you didn't make, stop and ask.
+- A branch holds one theme. Stack commits on it; push and open a pull request when the theme is done, not per request. A request on another theme starts another worktree.
