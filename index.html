@@ -29,7 +29,8 @@
     </script>
     <style>
       /* The boot screen below, in the hologram's colors: a timeline drawn
-         across, its works lighting up in order. Styled here, inline: the stylesheet
+         across, a light running along it and its works lighting as it
+         passes. Styled here, inline: the stylesheet
          may not have loaded yet. The drawing's rules are on .tva-loader, so
          the app's own loader (screen-loader.tsx) is the same picture. */
       #boot {
@@ -42,7 +43,7 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 18px;
+        gap: 16px;
         background:
           radial-gradient(ellipse 60% 45% at 50% 45%, rgba(92, 214, 255, 0.08), transparent 70%),
           #060d17;
@@ -57,7 +58,7 @@
       #boot {
         transition: opacity 0.6s ease 0.35s;
       }
-      #boot.ready .work {
+      #boot.ready .work b {
         animation: none;
         opacity: 1;
         transition: opacity 0.2s;
@@ -80,8 +81,9 @@
       html.light #boot.ready .status {
         color: #0a86b8;
       }
-      html.light .tva-loader svg {
-        filter: drop-shadow(0 0 5px rgba(10, 140, 190, 0.35));
+      html.light .tva-loader .art {
+        --glow: rgba(10, 140, 190, 0.35);
+        --ground: #dfe6ec;
       }
       html.light .tva-loader .name {
         text-shadow: 0 0 10px rgba(10, 140, 190, 0.3);
@@ -92,24 +94,73 @@
       html.light .tva-loader .status {
         color: rgba(20, 40, 60, 0.55);
       }
-      /* The works' dots are hollowed in the ground's color. */
-      html.light .tva-loader g[fill] {
-        fill: #dfe6ec;
-      }
-      .tva-loader svg {
+      /* The drawing, 320 by 60. Everything in
+         it moves by transform and opacity alone, which the compositor runs:
+         the main thread is busy loading the app just when this shows, and
+         anything it had to repaint each frame would stutter. */
+      .tva-loader .art {
+        --glow: rgba(92, 214, 255, 0.55);
+        --ground: #060d17;
+        position: relative;
         width: min(360px, 80vw);
-        height: auto;
-        overflow: visible;
-        filter: drop-shadow(0 0 6px rgba(92, 214, 255, 0.55));
+        aspect-ratio: 320 / 60;
       }
       .tva-loader .axis {
-        stroke-dasharray: 300;
-        stroke-dashoffset: 300;
+        position: absolute;
+        top: calc(50% - 1px);
+        left: 3.125%;
+        width: 93.75%;
+        height: 2px;
+        border-radius: 1px;
+        background: currentColor;
+        box-shadow: 0 0 6px var(--glow);
+        transform: scaleX(0);
+        transform-origin: left;
         animation: boot-draw 1.6s ease-out forwards;
+        will-change: transform;
       }
+      /* A work: a disc in the ground's color, so the timeline stops at it,
+         and its ring over that, which alone dims. */
       .tva-loader .work {
+        position: absolute;
+        top: 50%;
+        width: 3.75%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--ground);
+        translate: -50% -50%;
+      }
+      .tva-loader .work b {
+        position: absolute;
+        inset: 0;
+        border: 2px solid currentColor;
+        border-radius: 50%;
+        box-shadow: 0 0 6px var(--glow);
         opacity: 0.2;
-        animation: boot-light 2.4s ease-in-out infinite;
+        animation: boot-pass 3.2s linear infinite;
+        animation-delay: var(--d, 0s);
+        will-change: opacity;
+      }
+      /* A light runs along the timeline, and each work lights as it
+         passes (`--d` is when). */
+      .tva-loader .run {
+        position: absolute;
+        top: 50%;
+        left: 3.125%;
+        width: 93.75%;
+        height: 0;
+        animation: boot-run 3.2s linear infinite;
+        will-change: transform;
+      }
+      .tva-loader .run i {
+        position: absolute;
+        top: -4px;
+        left: -4px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+        box-shadow: 0 0 10px 3px var(--glow);
       }
       .tva-loader .name {
         letter-spacing: 0.6em;
@@ -128,17 +179,24 @@
       }
       @keyframes boot-draw {
         to {
-          stroke-dashoffset: 0;
+          transform: scaleX(1);
         }
       }
-      @keyframes boot-light {
-        0%,
+      @keyframes boot-pass {
+        0% {
+          opacity: 1;
+        }
+        40%,
         100% {
           opacity: 0.2;
         }
-        30%,
-        60% {
-          opacity: 1;
+      }
+      @keyframes boot-run {
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(100%);
         }
       }
       @keyframes boot-pulse {
@@ -151,10 +209,12 @@
           animation: none !important;
         }
         .tva-loader .axis {
-          stroke-dashoffset: 0;
-          opacity: 0.6;
+          transform: none;
         }
-        .tva-loader .work {
+        .tva-loader .run {
+          display: none;
+        }
+        .tva-loader .work b {
           opacity: 0.8;
         }
       }
@@ -209,18 +269,17 @@
          ready (see src/lib/boot.ts). Styled inline in <head>: the
          stylesheet may not have loaded yet either. -->
     <div id="boot" class="tva-loader" role="status">
-      <svg viewBox="0 30 320 60" aria-hidden="true" fill="none" stroke="currentColor">
-        <path class="axis" d="M10 60H310" stroke-width="2" stroke-linecap="round" />
-        <g fill="#060d17" stroke-width="2">
-          <circle class="work" cx="40" cy="60" r="5" style="animation-delay: 0s" />
-          <circle class="work" cx="80" cy="60" r="5" style="animation-delay: 0.3s" />
-          <circle class="work" cx="120" cy="60" r="5" style="animation-delay: 0.6s" />
-          <circle class="work" cx="160" cy="60" r="5" style="animation-delay: 0.9s" />
-          <circle class="work" cx="200" cy="60" r="5" style="animation-delay: 1.2s" />
-          <circle class="work" cx="240" cy="60" r="5" style="animation-delay: 1.5s" />
-          <circle class="work" cx="280" cy="60" r="5" style="animation-delay: 1.8s" />
-        </g>
-      </svg>
+      <div class="art" aria-hidden="true">
+        <i class="axis"></i>
+        <i class="work" style="left: 12.5%; --d: 0.32s"><b></b></i>
+        <i class="work" style="left: 25%; --d: 0.75s"><b></b></i>
+        <i class="work" style="left: 37.5%; --d: 1.17s"><b></b></i>
+        <i class="work" style="left: 50%; --d: 1.6s"><b></b></i>
+        <i class="work" style="left: 62.5%; --d: 2.03s"><b></b></i>
+        <i class="work" style="left: 75%; --d: 2.45s"><b></b></i>
+        <i class="work" style="left: 87.5%; --d: 2.88s"><b></b></i>
+        <div class="run"><i></i></div>
+      </div>
       <div class="name">TVA</div>
       <div class="sub">TIMELINE VIEWING ASSISTANT</div>
       <div class="status" id="boot-status">Loading the timeline…</div>

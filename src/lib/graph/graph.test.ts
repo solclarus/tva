@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import { EARTH_META, earthsOf, EDGES, MEDIA, mediumOf, WORKS } from "@/data/works";
 
-import { elbowPath, elbowPieces, mergedPath } from "./edge-path";
+import { elbowPath, elbowPieces, mergedPath, passUnder, piecesPath, turnsEarly } from "./edge-path";
 import { computeActiveSet, edgesToDraw } from "./focus";
 import { GROUPS, groupKeyOf, isWorkVisible, PHASE_GROUP, regroup, type Grouping } from "./groups";
+import { partOfLine } from "./lanes";
 import {
   canvasSize,
+  computeEdgeGeometry,
   computeGroupCards,
   computeLayout,
   computePhaseBands,
@@ -193,6 +195,111 @@ describe("elbowPath", () => {
     expect(path.match(/A /g)).toHaveLength(2);
     expect(path.startsWith("M 10 0")).toBe(true);
     expect(path.endsWith("L 30 50")).toBe(true);
+  });
+});
+
+describe("the connections map's lines", () => {
+  it("turn out at once, to run down the other lane, when told to", () => {
+    const late = elbowPath({ x: 10, y: 0 }, { x: 30, y: 100 }, 1, 5, "y");
+    const early = elbowPath({ x: 10, y: 0 }, { x: 30, y: 100 }, 1, 5, "y", true);
+    expect(late).toContain("L 10 94");
+    expect(early).toContain("L 30 100");
+    expect(early).toContain("L 29 5");
+  });
+
+  it("pass under a line running down the lanes, broken either side of it", () => {
+    const across = elbowPieces({ x: 0, y: 0 }, { x: 100, y: 50 }, 1, 5, "y");
+    const upright = { edge: "other", at: 40, from: 0, to: 100 };
+    const path = piecesPath(passUnder(across, "mine", [upright], 6, "y"));
+    expect(path).toContain("L 34 45 M 46 45");
+    // Its own upright stretches, and ones that stop short, leave it whole.
+    const whole = piecesPath(across);
+    expect(piecesPath(passUnder(across, "other", [upright], 6, "y"))).toBe(whole);
+    expect(piecesPath(passUnder(across, "mine", [{ ...upright, to: 45 }], 6, "y"))).toBe(whole);
+    expect(whole).toBe(elbowPath({ x: 0, y: 0 }, { x: 100, y: 50 }, 1, 5, "y"));
+  });
+
+  it("turn early only when their own lane is blocked and the other is clear", () => {
+    const from = { x: 10, y: 0 };
+    const to = { x: 50, y: 100 };
+    expect(turnsEarly(from, to, [{ x: 10, y: 50 }], "y", 8)).toBe(true);
+    expect(turnsEarly(from, to, [], "y", 8)).toBe(false);
+    expect(turnsEarly(from, to, [{ x: 50, y: 50 }], "y", 8)).toBe(false);
+    expect(
+      turnsEarly(
+        from,
+        to,
+        [
+          { x: 10, y: 50 },
+          { x: 50, y: 40 },
+        ],
+        "y",
+        8,
+      ),
+    ).toBe(false);
+  });
+
+  for (const grouping of ALL) {
+    for (const art of ["poster", "logo"] as NodeArt[]) {
+      it(`never pass behind a work that isn't part of them (by ${grouping.by}, ${art})`, () => {
+        const graph = WORK_GRAPHS.all;
+        const layout = computeLayout("recommended", grouping, graph, art);
+        const canvas = canvasSize(layout);
+        const { node } = layout.metrics;
+        const center = new Map(
+          [...layout.positions].map(([id, p]) => [
+            id,
+            { x: (p.x / 100) * canvas.width, y: (p.y / 100) * canvas.height },
+          ]),
+        );
+        const { stubPercent } = computeEdgeGeometry(
+          canvas.height,
+          layout.rowCount,
+          node.height,
+          layout.headerPx,
+        );
+        const stub = (stubPercent / 100) * canvas.height;
+        const part = partOfLine(graph);
+        const behind = graph.edges.flatMap((edge) => {
+          const [a, b] = [center.get(edge.from)!, center.get(edge.to)!];
+          const from = { x: a.x, y: a.y + node.height / 2 };
+          const to = { x: b.x, y: b.y - node.height / 2 };
+          const others = [...center].filter(
+            ([id]) => id !== edge.from && id !== edge.to && !part(id, edge.from, edge.to),
+          );
+          const early = turnsEarly(
+            from,
+            to,
+            others.map(([, c]) => c),
+            "y",
+            node.width,
+          );
+          const lines = elbowPieces(from, to, 12, stub, "y", early).filter(
+            (piece) => piece.kind === "line",
+          );
+          return others
+            .filter(([, c]) =>
+              lines.some(
+                (line) =>
+                  Math.max(line.from.x, line.to.x) > c.x - node.width / 2 &&
+                  Math.min(line.from.x, line.to.x) < c.x + node.width / 2 &&
+                  Math.max(line.from.y, line.to.y) > c.y - node.height / 2 &&
+                  Math.min(line.from.y, line.to.y) < c.y + node.height / 2,
+              ),
+            )
+            .map(([id]) => `${edge.from} → ${edge.to} behind ${id}`);
+        });
+        expect(behind).toEqual([]);
+      });
+    }
+  }
+});
+
+describe("lanes", () => {
+  it("keep a thread moved off the middle lane together", () => {
+    const { positions } = computeLayout("recommended", ALL[0]);
+    const lanes = ["runaways-s1", "runaways-s2", "runaways-s3"].map((id) => positions.get(id)!.x);
+    expect(new Set(lanes).size).toBe(1);
   });
 });
 
@@ -601,7 +708,8 @@ describe("computeActiveSet", () => {
       focusedPhase: 3,
       focusedGroup: "x-men",
     });
-    expect([...set!].sort()).toEqual(["iron-man", "iron-man-2"]);
+    // Its own, the work that follows it, and the one that refers to it.
+    expect([...set!].sort()).toEqual(["incredible-hulk", "iron-man", "iron-man-2"]);
   });
 
   it("takes a phase's works from the phase group only", () => {

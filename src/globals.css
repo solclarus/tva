@@ -277,37 +277,29 @@
   }
 }
 
-/* A thread between Earths beats as a surge of light runs down it from where
-   people left, the next leaving as the last arrives. The surge keeps one
-   speed on every thread: earth-circles.tsx sets how long a run takes
-   (--thread-time) from the thread's length, and where the dash starts and
-   stops, out of sight off either end. */
-.thread-beat {
-  animation: thread-beat var(--thread-time, 2.4s) ease-in-out infinite;
+/* The light on a thread between Earths. Each thread says how far it goes
+   (--thread-dx, --thread-dy) and how long that takes at the one speed they
+   share (see earth-circles.tsx); it leaves again as it arrives. */
+.thread-run {
+  opacity: 0;
+  animation: thread-run linear infinite;
 }
-@keyframes thread-beat {
-  0%,
+@keyframes thread-run {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
   100% {
-    opacity: 0.4;
-  }
-  50% {
-    opacity: 0.9;
-  }
-}
-.thread-surge {
-  opacity: 0.8;
-  animation: thread-surge var(--thread-time, 2.4s) linear infinite;
-}
-@keyframes thread-surge {
-  from {
-    stroke-dashoffset: var(--surge-from);
-  }
-  to {
-    stroke-dashoffset: var(--surge-to);
+    opacity: 0;
+    transform: translate(var(--thread-dx), var(--thread-dy));
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .thread-surge {
+  .thread-run {
     display: none;
   }
 }

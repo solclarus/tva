@@ -13,12 +13,37 @@ export type EdgePiece =
   | { kind: "line"; from: Point; to: Point }
   | { kind: "arc"; from: Point; to: Point; r: number; sweep: 0 | 1 };
 
+// Whether an edge turns out of its own lane at once, to run down the lane
+// of the node it leads to: when a node sits in its own lane on the way and
+// none in the other. `between` are the middles of the nodes that aren't
+// part of the edge, `node` a node's size across the lanes.
+export function turnsEarly(
+  from: Point,
+  to: Point,
+  between: Iterable<Point>,
+  axis: Axis,
+  node: number,
+): boolean {
+  const cross = axis === "y" ? "x" : "y";
+  let [own, other] = [false, false];
+  for (const center of between) {
+    if (center[axis] <= from[axis] || center[axis] >= to[axis]) continue;
+    own ||= Math.abs(center[cross] - from[cross]) < node / 2;
+    other ||= Math.abs(center[cross] - to[cross]) < node / 2;
+  }
+  return own && !other;
+}
+
+// An edge from one node down to another: along its own lane to just short
+// of the other's row, across, and in; or, `early`, across at once and down
+// the other's lane (see `turnsEarly`).
 export function elbowPieces(
   from: Point,
   to: Point,
   cornerRadius: number,
   stubPercent: number,
   axis: Axis,
+  early = false,
 ): EdgePiece[] {
   const cross = axis === "y" ? "x" : "y";
   if (to[cross] === from[cross]) return [{ kind: "line", from, to }];
@@ -27,7 +52,9 @@ export function elbowPieces(
     axis === "y" ? { x: crossVal, y: primary } : { x: primary, y: crossVal };
 
   const stub = Math.min(stubPercent, Math.abs(to[axis] - from[axis]) / 2);
-  const mid = to[axis] - sign(to[axis] - from[axis]) * stub;
+  const mid = early
+    ? from[axis] + sign(to[axis] - from[axis]) * stub
+    : to[axis] - sign(to[axis] - from[axis]) * stub;
 
   const d1 = sign(mid - from[axis]);
   const dc = sign(to[cross] - from[cross]);
@@ -66,6 +93,88 @@ export function elbowPieces(
   ];
 }
 
+// A stretch of an edge that runs along the lanes, by which edge it is.
+export interface Upright {
+  edge: string;
+  // Where it is across the lanes, and what it spans along them.
+  at: number;
+  from: number;
+  to: number;
+}
+
+export function uprightsOf(pieces: EdgePiece[], edge: string, axis: Axis): Upright[] {
+  const cross = axis === "y" ? "x" : "y";
+  return pieces
+    .filter((piece) => piece.kind === "line" && piece.from[cross] === piece.to[cross])
+    .map((piece) => ({
+      edge,
+      at: piece.from[cross],
+      from: Math.min(piece.from[axis], piece.to[axis]),
+      to: Math.max(piece.from[axis], piece.to[axis]),
+    }));
+}
+
+// Where an edge runs across another's upright stretch, it's broken `gap`
+// either side, so it reads as passing under: the upright one stays whole.
+// Lines that join do so by their corners, which are left alone.
+export function passUnder(
+  pieces: EdgePiece[],
+  edge: string,
+  uprights: Upright[],
+  gap: number,
+  axis: Axis,
+): EdgePiece[] {
+  const cross = axis === "y" ? "x" : "y";
+  return pieces.flatMap((piece): EdgePiece[] => {
+    if (piece.kind !== "line" || piece.from[axis] !== piece.to[axis]) return [piece];
+    const level = piece.from[axis];
+    const forward = piece.to[cross] >= piece.from[cross];
+    const [low, high] = forward
+      ? [piece.from[cross], piece.to[cross]]
+      : [piece.to[cross], piece.from[cross]];
+    const breaks = uprights
+      .filter(
+        (u) =>
+          u.edge !== edge &&
+          u.at > low &&
+          u.at < high &&
+          u.from < level - 0.5 &&
+          u.to > level + 0.5,
+      )
+      .map((u) => u.at)
+      .sort((a, b) => a - b);
+    if (breaks.length === 0) return [piece];
+    const at = (crossVal: number): Point =>
+      axis === "y" ? { x: crossVal, y: level } : { x: level, y: crossVal };
+    const spans: [number, number][] = [];
+    let start = low;
+    for (const x of breaks) {
+      if (x - gap > start) spans.push([start, x - gap]);
+      start = Math.max(start, x + gap);
+    }
+    if (high > start) spans.push([start, high]);
+    const lines = spans.map(([a, b]): EdgePiece =>
+      forward ? { kind: "line", from: at(a), to: at(b) } : { kind: "line", from: at(b), to: at(a) },
+    );
+    return forward ? lines : lines.reverse();
+  });
+}
+
+// Pieces as one path, lifting the pen wherever one doesn't start where the
+// last ended.
+export function piecesPath(pieces: EdgePiece[]) {
+  const commands: string[] = [];
+  let pen: Point | undefined;
+  for (const piece of pieces) {
+    if (!pen || pen.x !== piece.from.x || pen.y !== piece.from.y) {
+      commands.push(`M ${piece.from.x} ${piece.from.y}`);
+    }
+    commands.push(pieceCommand(piece));
+    pen = piece.to;
+  }
+  return commands.join(" ");
+}
+
 function pieceCommand(piece: EdgePiece) {
   return piece.kind === "line"
     ? `L ${piece.to.x} ${piece.to.y}`
@@ -78,8 +187,9 @@ export function elbowPath(
   cornerRadius: number,
   stubPercent: number,
   axis: Axis,
+  early = false,
 ) {
-  const pieces = elbowPieces(from, to, cornerRadius, stubPercent, axis);
+  const pieces = elbowPieces(from, to, cornerRadius, stubPercent, axis, early);
   return [`M ${from.x} ${from.y}`, ...pieces.map(pieceCommand)].join(" ");
 }
 
