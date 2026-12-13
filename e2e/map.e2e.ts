@@ -318,9 +318,19 @@ test("the command palette runs commands and opens works from the keyboard", asyn
   const input = page.getByPlaceholder("Type a command or a title");
   await expect(input).toBeFocused();
 
+  // Commands stand in groups under headings, named without a prefix.
+  const palette = page.getByRole("listbox", { name: "Commands" });
+  await expect(
+    palette.getByRole("group", { name: "Layout" }).getByRole("option", { name: "Map" }),
+  ).toBeVisible();
+  await expect(
+    palette.getByRole("group", { name: "Go to" }).getByRole("option", { name: "Characters" }),
+  ).toBeVisible();
+
   // A command, by a word in either language.
   await page.keyboard.type("release");
-  await expect(page.getByRole("option").first()).toContainText("Order: Release");
+  await expect(palette.getByRole("group").first()).toHaveAccessibleName("Order");
+  await expect(page.getByRole("option").first()).toHaveText("Release");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/mode=release/);
 

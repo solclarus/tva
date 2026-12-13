@@ -12,7 +12,7 @@ How to read it: each promise ends with the test that pins it, as _spec › test 
 - The bar keeps moving between screens apart from laying out the works. → `map › the bar keeps moving between screens`
 - The sidebar folds to its icons and stays so; the View controls stand down it on the widest screens. → `map › the sidebar folds down to its icons`, `map › the View controls stand down the sidebar`
 
-**Search and the command palette.** `/` searches works, characters (by either name or an actor's) and routes, in both languages, and reveals a work that's filtered out. ⌘K / Ctrl+K finds commands too (layout, order, posters or titles, theme, language, About, watched for the selected work).
+**Search and the command palette.** `/` searches works, characters (by either name or an actor's) and routes, in both languages, and reveals a work that's filtered out. ⌘K / Ctrl+K finds commands too, grouped under headings: the selected work (watched), Go to (the screens, your progress, About), layout, order, routes, posters or titles, language.
 
 - → `map › search selects a work and puts it in the URL`, `map › media filter hides series and brings back a searched one`, `map › the command palette runs commands and opens works from the keyboard`, `characters › the command palette finds a character by an actor's name`, `i18n › starts in Japanese and finds works by Japanese title`, `search.test.ts`
 
