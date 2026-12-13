@@ -8,7 +8,6 @@ import {
   Languages,
   Lightbulb,
   Moon,
-  Route,
   Scale,
   ScrollText,
   Sun,
@@ -35,7 +34,6 @@ import { Section as Box, Segmented } from "./filter-controls";
 import { toneOf } from "./icon-tones";
 import { ICON } from "./icons";
 import { EDGE_LEGEND, LineSample } from "./map-legend";
-import { RouteList } from "./progress-card";
 import { VIEWS } from "./views";
 
 const REPO_URL = "https://github.com/solclarus/tva";
@@ -318,7 +316,7 @@ function OffMapList() {
 }
 
 // How to use: the screens, the lines, the routes and some tips.
-export function HelpPage({ onRoute }: { onRoute: (id: string) => void }) {
+export function HelpPage() {
   const { t } = useI18n();
   return (
     <PageShell label={t.howToUse}>
@@ -355,9 +353,6 @@ export function HelpPage({ onRoute }: { onRoute: (id: string) => void }) {
               </div>
             ))}
           </Box>
-        </PageSection>
-        <PageSection icon={Route} title={t.howRoutes}>
-          <RouteList onPick={onRoute} />
         </PageSection>
         <PageSection icon={Lightbulb} title={t.howTips}>
           <Box>

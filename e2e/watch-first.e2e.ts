@@ -39,8 +39,7 @@ test("a work with no prerequisites says you can start there", async ({ page }) =
 });
 
 test("a route opens as a card, and its works lead on from it", async ({ page }) => {
-  await page.goto("./en/help");
-  await page.getByRole("button", { name: /The MCU's Spider-Man/ }).click();
+  await page.goto("./en/help?list=route%3Amcu-spider-man");
   await expect(title(page)).toHaveText("The MCU's Spider-Man");
   await expect(page).toHaveURL(/list=route%3Amcu-spider-man/);
   const rows = page.getByRole("list", { name: "The MCU's Spider-Man" }).locator("li");
