@@ -23,6 +23,7 @@ import { ShareProgress } from "../card-buttons";
 import { CardShade } from "../card-parts";
 import { ICON } from "../icons";
 import { PhoneHeader } from "../phone-header";
+import type { WorkPanel } from "../use-card";
 import type { DisplayTarget } from "../views";
 import { Cast } from "./cast";
 import { FirstSteps } from "./first-steps";
@@ -40,7 +41,7 @@ interface Props {
   cardShown: boolean;
   // Each opens its card here, over home; only the links named for a view
   // (and the bar) move to it.
-  onOpenWork: (id: string) => void;
+  onOpenWork: (id: string, panel?: WorkPanel) => void;
   onOpenRoute: (id: string) => void;
   onExplore: (target: DisplayTarget, order?: ViewMode) => void;
   // The map, at the work its preview was showing (or the open card's).

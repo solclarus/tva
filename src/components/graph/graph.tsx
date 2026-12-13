@@ -517,7 +517,12 @@ export function Graph() {
           <HomeView
             selectedId={selectedId}
             cardShown={card.current !== null}
-            onOpenWork={(id) => handleSearchSelect(id)}
+            onOpenWork={(id, panel) => {
+              if (!reveal(id)) return;
+              card.select(id, panel);
+              // A list out wants the whole card, as from the card's own tabs.
+              if (panel) card.setSize("large");
+            }}
             onOpenRoute={(id) => card.openRoute(id)}
             onExplore={(target, order) => {
               if (order) setMode(order);

@@ -7,12 +7,9 @@ import {
   Clock,
   Earth,
   Library,
-  ListOrdered,
-  ListVideo,
   MoveRight,
   MonitorPlay,
   Shapes,
-  Users,
   X,
   Film,
 } from "lucide-react";
@@ -47,7 +44,14 @@ import { useRouteScope, useWatchFirstScope } from "@/lib/watch-first-scope";
 import { useWatched } from "@/lib/watched";
 
 import { ICON_BUTTON, WatchedToggle } from "./card-buttons";
-import { PosterWash, TAB, TAB_COUNT, WorkMeta } from "./card-parts";
+import {
+  BRIEF_FOOT,
+  BRIEF_POSTER,
+  BRIEF_TITLE,
+  PosterWash,
+  WorkMeta,
+  WorkTabs,
+} from "./card-parts";
 import { toneOf } from "./icon-tones";
 import { ICON } from "./icons";
 import { EarthTag, FranchiseTag, MediumChip } from "./medium-badge";
@@ -475,80 +479,6 @@ function WorkHeader({
 
 // The full card names each fold-out beside its count; beside a poster
 // there's room for the counts alone.
-function WorkTabs({
-  work,
-  before,
-  panel,
-  onTogglePanel,
-  labeled = false,
-}: {
-  work: WorkNode;
-  before: number;
-  panel: WorkPanel | null;
-  onTogglePanel: (panel: WorkPanel) => void;
-  labeled?: boolean;
-}) {
-  const { t, titleOf } = useI18n();
-  const open = panel === "before";
-  const castCount = charactersIn(work.id).length;
-  const episodeCount = EPISODES[work.id]?.length ?? 0;
-  return (
-    <span className="flex min-w-0 items-center gap-2">
-      {before > 0 ? (
-        <button
-          type="button"
-          onClick={() => onTogglePanel("before")}
-          aria-expanded={open}
-          // The name starts with what the button shows, for voice control.
-          aria-label={`${labeled ? `${t.tabWatchFirst} ${before}: ` : ""}${open ? t.hideWatchFirst : t.showDetails(titleOf(work))}: ${t.watchFirstCount(before)}`}
-          title={`${t.watchFirst} · ${t.watchFirstCount(before)}`}
-          className={TAB}
-        >
-          <ListOrdered className="size-4" style={toneOf(ListOrdered)} aria-hidden />
-          {/* One run of text, "Watch first 21", as its name begins. */}
-          {/* "Watch first 5" as one run of text, as its name begins. */}
-          {labeled && <span className="max-sm:sr-only">{`${t.tabWatchFirst} `}</span>}
-          <span className={TAB_COUNT}>{before}</span>
-        </button>
-      ) : (
-        <span className="inline-flex h-7 items-center gap-2 px-2 text-xs text-muted-foreground">
-          <ListOrdered className="size-4" aria-hidden />
-          {t.startHere}
-        </span>
-      )}
-      {castCount > 0 && (
-        <button
-          type="button"
-          onClick={() => onTogglePanel("cast")}
-          aria-expanded={panel === "cast"}
-          aria-label={`${labeled ? `${t.tabCast} ${castCount}: ` : ""}${panel === "cast" ? t.hideCast : t.showCast(titleOf(work))}: ${castCount}`}
-          title={`${t.characters} · ${castCount}`}
-          className={TAB}
-        >
-          <Users className="size-4" style={toneOf(Users)} aria-hidden />
-          {/* One run of text, "Watch first 21", as its name begins. */}
-          {labeled && <span className="max-sm:sr-only">{`${t.tabCast} `}</span>}
-          <span className={TAB_COUNT}>{castCount}</span>
-        </button>
-      )}
-      {episodeCount > 0 && (
-        <button
-          type="button"
-          onClick={() => onTogglePanel("episodes")}
-          aria-expanded={panel === "episodes"}
-          aria-label={`${labeled ? `${t.tabEpisodes} ${episodeCount}: ` : ""}${panel === "episodes" ? t.hideEpisodes : t.showEpisodes(titleOf(work))}: ${episodeCount}`}
-          title={`${t.tabEpisodes} · ${episodeCount}`}
-          className={TAB}
-        >
-          <ListVideo className="size-4" style={toneOf(ListVideo)} aria-hidden />
-          {labeled && <span className="max-sm:sr-only">{`${t.tabEpisodes} `}</span>}
-          <span className={TAB_COUNT}>{episodeCount}</span>
-        </button>
-      )}
-    </span>
-  );
-}
-
 function WorkBrief({
   work,
   before,
@@ -568,21 +498,17 @@ function WorkBrief({
       animate="shown"
       className="flex items-stretch gap-3 sm:gap-4"
     >
-      <span className="relative z-10 block h-28 w-[4.7rem] shrink-0 overflow-hidden rounded-thumb bg-muted shadow-lg ring-1 shadow-black/50 ring-tint/15">
+      <span className={cn("relative z-10 block", BRIEF_POSTER)}>
         <Poster key={work.id} work={work} loading="eager" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <m.span
-          variants={ITEM}
-          data-slot="detail-title"
-          className="line-clamp-2 pr-24 text-base/snug font-semibold"
-        >
+        <m.span variants={ITEM} data-slot="detail-title" className={cn(BRIEF_TITLE, "pr-24")}>
           {titleOf(work)}
         </m.span>
         <m.span variants={ITEM} className="mt-1">
           <WorkMeta work={work} />
         </m.span>
-        <m.span variants={ITEM} className="mt-auto flex items-center justify-between gap-2 pt-2">
+        <m.span variants={ITEM} className={BRIEF_FOOT}>
           <WorkTabs work={work} before={before} panel={panel} onTogglePanel={onTogglePanel} />
           <WatchedToggle work={work} />
         </m.span>

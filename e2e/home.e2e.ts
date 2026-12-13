@@ -83,6 +83,14 @@ test("marking the next work watched moves on to the one after", async ({ page })
   await expect(home).toContainText("2 of");
 });
 
+test("the next work's tabs open its card with that list out", async ({ page }) => {
+  await page.goto("./");
+  const home = page.getByRole("main", { name: "Home" });
+  await home.getByRole("button", { name: "Show the characters in Iron Man" }).click();
+  await expect(page).toHaveURL(/work=iron-man/);
+  await expect(page.getByRole("list", { name: "The characters in Iron Man" })).toBeVisible();
+});
+
 test("search opens from its button or /, and a pick from home opens its card there", async ({
   page,
 }) => {
