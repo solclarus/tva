@@ -35,6 +35,11 @@ import { ZoomFab } from "./zoom-fab";
 
 const CIRCLE_BY_EARTH = new Map(CIRCLES.map((c) => [c.earth, c]));
 const THREADS = earthThreads();
+// The light along a thread: how long it is, how far off either end it starts
+// and stops (so its round ends are out of sight too), and how fast it runs,
+// in canvas pixels a second: the same on every thread, so a long one takes
+// longer.
+const SURGE = { long: 32, clear: 8, speed: 110 };
 
 // Zoomed out no further than faces stay faces, as the works map stops
 // where posters stay posters.
@@ -282,14 +287,24 @@ export function EarthCircles({
                       pickedEarth !== null &&
                       (thread.a === pickedEarth || thread.b === pickedEarth);
                     const faded = (pickedEarth !== null && !lit) || crossings.length > 0;
-                    // Not all at once: each starts a little after the last.
-                    const delay = `${(i * 0.37) % 2.4}s`;
-                    const { bridge, d, back } = threadPath(
+                    // Not all at once: each starts a little into its run.
+                    const delay = `${-((i * 0.37) % 2.4)}s`;
+                    const { bridge, d, back, length } = threadPath(
                       CIRCLE_BY_EARTH.get(thread.a)!,
                       CIRCLE_BY_EARTH.get(thread.b)!,
                     );
+                    const run = length + SURGE.long + SURGE.clear * 2;
                     return (
-                      <g key={key}>
+                      <g
+                        key={key}
+                        style={
+                          {
+                            "--thread-time": `${run / SURGE.speed}s`,
+                            "--surge-from": `${SURGE.long + SURGE.clear}px`,
+                            "--surge-to": `${-(length + SURGE.clear)}px`,
+                          } as React.CSSProperties
+                        }
+                      >
                         {/* The line itself beats, unless something else is
                             looked at. */}
                         <path
@@ -301,15 +316,16 @@ export function EarthCircles({
                           )}
                           style={faded ? undefined : { animationDelay: delay }}
                         />
-                        {/* With each beat a surge runs from where most left. */}
+                        {/* With each beat a surge runs from where most left,
+                            and the next leaves as it arrives. */}
                         {!faded && (
                           <path
                             d={thread.toward === thread.b ? d : back}
-                            pathLength={100}
                             fill="none"
                             stroke="currentColor"
                             strokeLinecap="round"
                             strokeWidth={7}
+                            strokeDasharray={`${SURGE.long} 100000`}
                             className="thread-surge blur-[2px]"
                             style={{ animationDelay: delay }}
                           />

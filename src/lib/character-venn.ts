@@ -118,7 +118,8 @@ const DIRECTIONS: [EarthId, number, EarthId?][] = [
   ["10005", -135],
   ["tva", -98],
   // The Spider-Verse: Miles' Earth, and round it, away from the MCU's, the
-  // Earths its spider-people come from.
+  // Earths its spider-people come from, in an order that keeps each thread
+  // to Miguel's (928) clear of the Earths between; a test checks that.
   ["1610", -58],
   ["928", -70, "1610"],
   ["65", -105, "1610"],
@@ -127,7 +128,7 @@ const DIRECTIONS: [EarthId, number, EarthId?][] = [
   ["14512", 15, "1610"],
   ["616B", -125, "1610"],
   ["8311", -20, "1610"],
-  ["138", -85, "1610"],
+  ["138", -48, "1610"],
   ["50101", -55, "1610"],
   ["96283", -18],
   ["86445", 6],
@@ -280,10 +281,26 @@ function overlap(a: Box, b: Box) {
   return (w * h) / ((a.right - a.left) * (a.bottom - a.top));
 }
 
+// Whether the line between two circles' rims runs through a box.
+function crossed(box: Box, a: Circle, b: Circle) {
+  const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  const pad = 4;
+  for (let along = a.r; along <= d - b.r; along += 4) {
+    const x = a.x + ((b.x - a.x) * along) / d;
+    const y = a.y + ((b.y - a.y) * along) / d;
+    if (x > box.left - pad && x < box.right + pad && y > box.top - pad && y < box.bottom + pad)
+      return true;
+  }
+  return false;
+}
+
 // Turns each Earth's name round its circle, the biggest circles first, to
-// where it covers the fewest other circles and names already placed,
-// keeping near its outward direction when that's as good.
+// where it covers the fewest other circles, names already placed and
+// threads between Earths, keeping near its outward direction when that's
+// as good.
 function placeLabels(circles: Circle[]) {
+  const at = (earth: EarthId) => circles.find((c) => c.earth === earth)!;
+  const threads = earthThreads().map((thread) => [at(thread.a), at(thread.b)] as const);
   const placed: Box[] = [];
   for (const c of [...circles].sort((a, b) => b.r - a.r)) {
     const outward = c.label;
@@ -295,6 +312,7 @@ function placeLabels(circles: Circle[]) {
       const cost =
         circles.filter((o) => o !== c).reduce((sum, o) => sum + covered(box, o), 0) * 10 +
         placed.reduce((sum, b) => sum + overlap(box, b), 0) * 20 +
+        threads.filter(([a, b]) => crossed(box, a, b)).length * 10 +
         away * 0.5;
       if (cost < best.cost) best = { cost, label };
     }
@@ -582,5 +600,10 @@ export function threadPath(a: Circle, b: Circle) {
     `Q ${p(at(rimA, 0, -half))} ${p(foot(a, 1, -1))}`,
     "Z",
   ].join(" ");
-  return { bridge, d: `M ${p(rimA)} L ${p(rimB)}`, back: `M ${p(rimB)} L ${p(rimA)}` };
+  return {
+    bridge,
+    d: `M ${p(rimA)} L ${p(rimB)}`,
+    back: `M ${p(rimB)} L ${p(rimA)}`,
+    length: gap,
+  };
 }

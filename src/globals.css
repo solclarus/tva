@@ -277,39 +277,33 @@
   }
 }
 
-/* A thread between Earths beats once and rests: it swells brighter as a
-   surge of light runs down it from where people left. The surge's path has
-   pathLength="100", and its dash starts hidden before the path and ends
-   past it, so it never wraps. */
+/* A thread between Earths beats as a surge of light runs down it from where
+   people left, the next leaving as the last arrives. The surge keeps one
+   speed on every thread: earth-circles.tsx sets how long a run takes
+   (--thread-time) from the thread's length, and where the dash starts and
+   stops, out of sight off either end. */
 .thread-beat {
-  animation: thread-beat 2.4s ease-in-out infinite;
+  animation: thread-beat var(--thread-time, 2.4s) ease-in-out infinite;
 }
 @keyframes thread-beat {
   0%,
-  50%,
   100% {
     opacity: 0.4;
   }
-  15% {
+  50% {
     opacity: 0.9;
   }
 }
 .thread-surge {
-  stroke-dasharray: 40 200;
-  animation: thread-surge 2.4s ease-in-out infinite;
+  opacity: 0.8;
+  animation: thread-surge var(--thread-time, 2.4s) linear infinite;
 }
 @keyframes thread-surge {
-  0% {
-    stroke-dashoffset: 40;
-    opacity: 0;
+  from {
+    stroke-dashoffset: var(--surge-from);
   }
-  10% {
-    opacity: 0.8;
-  }
-  50%,
-  100% {
-    stroke-dashoffset: -100;
-    opacity: 0;
+  to {
+    stroke-dashoffset: var(--surge-to);
   }
 }
 @media (prefers-reduced-motion: reduce) {
