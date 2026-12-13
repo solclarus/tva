@@ -1,16 +1,14 @@
-import { Check, Copy, Download, Image as ImageIcon, Share } from "lucide-react";
+import { Check, Download, Image as ImageIcon, Share } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import type { WorkNode } from "@/data/works";
-import { WORK_BY_ID } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
-import { RECOMMENDED } from "@/lib/next-up";
 import { useOverlay } from "@/lib/overlay";
 import type { Progress } from "@/lib/progress";
-import { progressImage } from "@/lib/progress-image";
+import { type ImageFormat, progressImage } from "@/lib/progress-image";
 import { shareName } from "@/lib/share-name";
 import { cn } from "@/lib/utils";
 import { toggleWatched, useWatched } from "@/lib/watched";
@@ -36,9 +34,10 @@ const SHARE_ACTION =
 export const ICON_BUTTON =
   "rounded-full p-1 text-muted-foreground transition-colors hover:bg-tint/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none";
 
-// Shares the viewer's progress as a picture (see progress-image.ts) with a
-// line of text and the site's address. Phones hand both to the share sheet;
-// elsewhere a preview opens to save or copy them.
+// Shares the viewer's progress as a picture (see progress-image.ts), wide
+// for X and link previews or tall for an Instagram story, with a line of
+// text and the site's address. A preview opens first to pick the shape;
+// where the device can, the share sheet takes it from there.
 export function ShareProgress({
   progress,
   prominent = false,
@@ -47,14 +46,22 @@ export function ShareProgress({
   // A named, lit button (the records page), rather than an icon.
   prominent?: boolean;
 }) {
-  const { t, locale } = useI18n();
-  const watchedIds = useWatched();
+  const { t, locale, franchiseLabel } = useI18n();
   const [open, setOpen] = useOverlay("share");
-  const [image, setImage] = useState<{ blob: Blob; url: string } | null>(null);
-  const [copied, setCopied] = useState<"image" | "text" | null>(null);
+  const [format, setFormat] = useState<ImageFormat>("wide");
+  const [image, setImage] = useState<{
+    file: File;
+    url: string;
+    format: ImageFormat;
+    // Whether this device's share sheet takes the picture.
+    sheet: boolean;
+  } | null>(null);
+  const [copied, setCopied] = useState(false);
+  // Only the shape asked for last is shown, however the drawing finishes.
+  const asked = useRef<ImageFormat>(format);
   useEffect(() => {
     if (!copied) return;
-    const timer = setTimeout(() => setCopied(null), 2000);
+    const timer = setTimeout(() => setCopied(false), 2000);
     return () => clearTimeout(timer);
   }, [copied]);
   // The preview's object URL lives as long as the preview.
@@ -74,38 +81,44 @@ export function ShareProgress({
     t.duration(minutes.watched),
   );
 
-  const share = async () => {
-    // In the recommended order, then the rest by release: when each was
-    // marked isn't a date worth showing.
-    const watched = [
-      ...RECOMMENDED.filter((w) => watchedIds.has(w.id)),
-      ...[...watchedIds]
-        .flatMap((id) => WORK_BY_ID.get(id) ?? [])
-        .filter((w) => !RECOMMENDED.includes(w))
-        .sort((a, b) => a.releaseDate.localeCompare(b.releaseDate)),
-    ];
-    const next = RECOMMENDED.filter((w) => !watchedIds.has(w.id));
-    const blob = await progressImage(progress, t, { watched, next }, shareName());
-    const file = new File([blob], "tva-progress.png", { type: "image/png" });
-    if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
-      // Dismissing the sheet rejects; nothing to do then.
-      await navigator.share({ files: [file], text, url: site }).catch(() => {});
-      return;
-    }
-    setImage({ blob, url: URL.createObjectURL(blob) });
-    setOpen(true);
+  const draw = async (next: ImageFormat) => {
+    asked.current = next;
+    setFormat(next);
+    const blob = await progressImage({
+      progress,
+      t,
+      franchiseLabel,
+      name: shareName(),
+      format: next,
+    });
+    if (asked.current !== next) return;
+    const name = next === "story" ? "tva-progress-story.png" : "tva-progress.png";
+    const file = new File([blob], name, { type: "image/png" });
+    setImage({
+      file,
+      url: URL.createObjectURL(blob),
+      format: next,
+      sheet: navigator.canShare?.({ files: [file] }) ?? false,
+    });
   };
 
+  const share = () => {
+    setOpen(true);
+    void draw(format);
+  };
+
+  const shareSheet = async () => {
+    if (!image) return;
+    // Dismissing the sheet rejects; nothing to do then.
+    await navigator.share({ files: [image.file], text, url: site }).catch(() => {});
+  };
   const copyImage = async () => {
     if (!image) return;
-    await navigator.clipboard.write([new ClipboardItem({ "image/png": image.blob })]);
-    setCopied("image");
-  };
-  const copyText = async () => {
-    await navigator.clipboard.writeText(`${text} ${site}`);
-    setCopied("text");
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": image.file })]);
+    setCopied(true);
   };
 
+  const ready = image?.format === format ? image : null;
   const action = SHARE_ACTION;
   return (
     <>
@@ -127,16 +140,42 @@ export function ShareProgress({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent closeLabel={t.close} className="max-w-2xl">
           <DialogTitle>{t.shareProgress}</DialogTitle>
-          {image && (
-            <img
-              src={image.url}
-              alt={text}
-              className="mt-4 aspect-1200/630 w-full rounded-item ring-1 ring-tint/10"
-            />
-          )}
+          <fieldset
+            aria-label={t.imageShape}
+            className="mt-4 inline-flex self-start rounded-full border border-tint/10 bg-tint/5 p-0.5 text-xs"
+          >
+            {(["wide", "story"] as const).map((shape) => (
+              <button
+                key={shape}
+                type="button"
+                aria-pressed={format === shape}
+                onClick={() => void draw(shape)}
+                className="rounded-full px-3 py-1.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-pressed:bg-tint/12 aria-pressed:text-foreground"
+              >
+                {shape === "wide" ? t.shapeWide : t.shapeStory}
+              </button>
+            ))}
+          </fieldset>
+          {/* Held at the picture's shape while it's drawn, so nothing jumps. */}
+          <div
+            className={cn(
+              "mt-3 overflow-hidden rounded-item ring-1 ring-tint/10",
+              format === "wide"
+                ? "aspect-1200/630 w-full"
+                : "mx-auto aspect-9/16 h-[min(55dvh,36rem)]",
+            )}
+          >
+            {ready && <img src={ready.url} alt={text} className="size-full" />}
+          </div>
           <p className="mt-3 text-xs text-muted-foreground">{text}</p>
-          {/* On a phone the four fit a row as icons, still named for screen readers. */}
+          {/* On a phone the actions fit a row as icons, still named for screen readers. */}
           <div className="mt-4 flex flex-wrap gap-2">
+            {ready?.sheet && (
+              <button type="button" onClick={shareSheet} className={action}>
+                <Share className="size-4" aria-hidden />
+                <span className="max-sm:sr-only">{t.share}</span>
+              </button>
+            )}
             {/* X takes no picture from a link: save or copy it to attach. */}
             <a
               href={xPostUrl(text, site, t.shareHashtags)}
@@ -147,26 +186,20 @@ export function ShareProgress({
               <XMark className="size-4" />
               <span className="max-sm:sr-only">{t.postOnX}</span>
             </a>
-            <a href={image?.url} download="tva-progress.png" className={action}>
+            <a href={ready?.url} download={ready?.file.name} className={action}>
               <Download className="size-4" aria-hidden />
               <span className="max-sm:sr-only">{t.saveImage}</span>
             </a>
-            <button type="button" onClick={copyImage} className={action}>
-              {copied === "image" ? (
-                <Check className="size-4 text-marquee" aria-hidden />
-              ) : (
-                <ImageIcon className="size-4" aria-hidden />
-              )}
-              <span className="max-sm:sr-only">{t.copyImage}</span>
-            </button>
-            <button type="button" onClick={copyText} className={action}>
-              {copied === "text" ? (
-                <Check className="size-4 text-marquee" aria-hidden />
-              ) : (
-                <Copy className="size-4" aria-hidden />
-              )}
-              <span className="max-sm:sr-only">{t.copyText}</span>
-            </button>
+            {"ClipboardItem" in window && (
+              <button type="button" onClick={copyImage} className={action}>
+                {copied ? (
+                  <Check className="size-4 text-marquee" aria-hidden />
+                ) : (
+                  <ImageIcon className="size-4" aria-hidden />
+                )}
+                <span className="max-sm:sr-only">{t.copyImage}</span>
+              </button>
+            )}
           </div>
           <output className="sr-only">{copied ? t.copied : ""}</output>
         </DialogContent>

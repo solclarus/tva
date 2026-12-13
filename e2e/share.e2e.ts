@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("home shares a picture of your progress, with a line and the site's address", async ({
+test("home shares a picture of your progress, wide or as a story, with a line and the site's address", async ({
   page,
   context,
 }) => {
@@ -11,7 +11,7 @@ test("home shares a picture of your progress, with a line and the site's address
   await page.goto("./?list=progress");
   await page.getByRole("button", { name: "Share your progress" }).click();
 
-  // On a computer, a preview to save or copy.
+  // A preview first, wide to start with.
   const dialog = page.getByRole("dialog", { name: "Share your progress" });
   const image = dialog.getByRole("img");
   await expect(image).toBeVisible();
@@ -23,10 +23,24 @@ test("home shares a picture of your progress, with a line and the site's address
     "tva-progress.png",
   );
 
-  await dialog.getByRole("button", { name: "Copy text" }).click();
+  await expect(dialog.getByRole("link", { name: "Post on X" })).toHaveAttribute(
+    "href",
+    /^https:\/\/x\.com\/intent\/post\?.*url=http%3A%2F%2Flocalhost%3A\d+%2Fen/,
+  );
+  await dialog.getByRole("button", { name: "Copy image" }).click();
   await expect(page.getByRole("status")).toHaveText("Copied");
-  const text = await page.evaluate(() => navigator.clipboard.readText());
-  expect(text).toMatch(
-    /^I've watched 2 of the \d+ Marvel works out so far \(\d+%, .+\)\. http:\/\/localhost:\d+\/en$/,
+
+  // Tall, for an Instagram story.
+  await dialog.getByRole("button", { name: "Story" }).click();
+  await expect(dialog.getByRole("button", { name: "Story" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect
+    .poll(() => image.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight]))
+    .toEqual([1080, 1920]);
+  await expect(dialog.getByRole("link", { name: "Save image" })).toHaveAttribute(
+    "download",
+    "tva-progress-story.png",
   );
 });
