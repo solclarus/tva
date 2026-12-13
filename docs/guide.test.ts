@@ -63,3 +63,21 @@ describe("guide.md", () => {
     },
   );
 });
+
+// A merge left its markers in data.md once, unseen: the formatter had
+// indented them. No document keeps one.
+describe("the documents", () => {
+  const docs = [
+    "README.md",
+    "CONTRIBUTING.md",
+    "CLAUDE.md",
+    "SECURITY.md",
+    ...readdirSync(join(ROOT, "docs"))
+      .filter((f) => f.endsWith(".md"))
+      .map((f) => `docs/${f}`),
+  ];
+  it.each(docs)("%s holds no merge conflict markers", (doc) => {
+    const text = readFileSync(join(ROOT, doc), "utf8");
+    expect(text).not.toMatch(/^\s*(<{7}|\|{7}|>{7}|\\?={7}$)|^(> ){7}/m);
+  });
+});
