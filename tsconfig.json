@@ -18,6 +18,7 @@
   },
   "include": [
     "cloudflare.config.ts",
+    "docs",
     "e2e",
     "page-meta.ts",
     "playwright.config.ts",
