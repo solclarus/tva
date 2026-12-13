@@ -7,7 +7,7 @@ test("with nothing marked, home asks every time how much has been seen", async (
   await expect(home).toContainText("How much Marvel have you seen?");
   await expect(upNext).toHaveCount(0);
   // What's coming shows all the same.
-  await expect(home.getByRole("region", { name: "Coming" })).toBeVisible();
+  await expect(home.getByRole("region", { name: "Coming up" })).toBeVisible();
   await page.reload();
   await expect(home).toContainText("How much Marvel have you seen?");
   // Done needs something marked: there's no next work to go on to before.
@@ -101,7 +101,7 @@ test("with everything out watched, Up next shows what comes out next", async ({ 
   await expect(upNext.getByRole("button", { name: /^Mark .+ as watched$/ })).toHaveCount(0);
   await expect(upNext).toContainText(/in \d+ days|tomorrow|out today/);
   // Under it, what comes out after it, soonest first.
-  await expect(upNext.getByRole("list", { name: "Coming" })).toBeVisible();
+  await expect(upNext.getByRole("list", { name: "Coming up" })).toBeVisible();
 });
 
 test("hardly any leads to the routes; picking one opens it", async ({ page }) => {
@@ -123,7 +123,7 @@ test("clearing every mark in Settings asks again", async ({ page }) => {
   await home.getByRole("button", { name: "Done" }).click();
   await expect(home.getByRole("region", { name: "Up next" })).toBeVisible();
   await page.goto("./en/settings");
-  await page.getByRole("button", { name: "Clear all watched" }).click();
+  await page.getByRole("button", { name: "Clear all watched marks" }).click();
   await page.getByRole("button", { name: "Clear them all?" }).click();
   await page.goto("./");
   await expect(page.getByRole("main", { name: "Home" })).toContainText(

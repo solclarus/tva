@@ -137,7 +137,7 @@ test("home leads into the views: the story calendar, and the list to mark severa
   await home.getByRole("button", { name: "Mark several" }).click();
   await expect(page).toHaveURL(/\/works\?.*layout=list/);
   // Already marking: its bar is up.
-  await expect(page.getByRole("toolbar", { name: /Tap works/ })).toBeVisible();
+  await expect(page.getByRole("toolbar", { name: /Tap a work/ })).toBeVisible();
 });
 
 test("a route shows how far through it the viewer is", async ({ page }) => {
