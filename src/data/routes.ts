@@ -109,7 +109,7 @@ export const ROUTES: Route[] = [
   {
     id: "fox-x-men",
     title: "Fox's X-Men",
-    titleJa: "FOXのX-MEN",
+    titleJa: "FOX版X-MEN",
     summary: "The X-Men films from 2000 on, through Deadpool & Wolverine.",
     summaryJa: "2000年からのX-MEN映画シリーズ。『デッドプール＆ウルヴァリン』まで。",
     works: [

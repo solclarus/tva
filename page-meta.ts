@@ -52,7 +52,7 @@ export const SCREENS = {
   works: { ja: "作品", en: "Works" },
   characters: { ja: "キャラクター", en: "Characters" },
   places: { ja: "舞台", en: "Places" },
-  watching: { ja: "視聴記録", en: "Your watching" },
+  watching: { ja: "視聴記録", en: "Your progress" },
   help: { ja: "使い方", en: "How to use" },
   about: { ja: "このサイトについて", en: "About" },
   settings: { ja: "設定", en: "Settings" },

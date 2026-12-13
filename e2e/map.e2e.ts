@@ -115,7 +115,7 @@ test("About lists the works left off the map", async ({ page }) => {
   await page.goto("./?view=map");
   await page.goto("./en/about");
   const about = page.getByRole("main", { name: "About" });
-  await about.getByRole("button", { name: /Show the \d+ left off/ }).click();
+  await about.getByRole("button", { name: /Show the \d+ not on the map/ }).click();
   await expect(about).toContainText("X-Men '97");
   await expect(about).toContainText("Was on the map");
 });

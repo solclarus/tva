@@ -91,10 +91,10 @@ test("a whole list is marked at once, and home counts it", async ({ page }) => {
   // Each is kept as it's tapped; Done ends the marking, keeping them.
   await expect(page.locator("#list-thor button")).toContainText("(watched)");
   await page
-    .getByRole("toolbar", { name: "5 switched" })
+    .getByRole("toolbar", { name: "5 changed" })
     .getByRole("button", { name: "Done" })
     .click();
-  await expect(page.getByRole("toolbar", { name: /switched$/ })).toHaveCount(0);
+  await expect(page.getByRole("toolbar", { name: /changed$/ })).toHaveCount(0);
   await expect(page.locator("#list-thor button")).toContainText("(watched)");
 
   // Home is where your watching shows: five works watched.
@@ -109,7 +109,7 @@ test("a whole list is marked at once, and home counts it", async ({ page }) => {
   await page.getByRole("button", { name: "Select all: MCU" }).click();
   await page.getByRole("button", { name: "Deselect all: MCU" }).click();
   await page
-    .getByRole("toolbar", { name: "5 switched" })
+    .getByRole("toolbar", { name: "5 changed" })
     .getByRole("button", { name: "Done" })
     .click();
   // An old link to Your watching opens home.
@@ -143,12 +143,12 @@ test("marking several works in the list keeps each as it's tapped", async ({ pag
   await expect(row("incredible-hulk")).toHaveAttribute("aria-pressed", "true");
   await row("avengers").click();
   await expect(page.locator("[data-slot=detail-title]")).toHaveCount(0);
-  const bar = page.getByRole("toolbar", { name: /switched$/ });
-  await expect(bar).toContainText("5 switched");
+  const bar = page.getByRole("toolbar", { name: /changed$/ });
+  await expect(bar).toContainText("5 changed");
   // Kept at once; a slip, tapped again, is undone and drops from the count.
   await expect(row("avengers")).toContainText("(watched)");
   await row("avengers").click();
-  await expect(bar).toContainText("4 switched");
+  await expect(bar).toContainText("4 changed");
   await expect(row("avengers")).not.toContainText("(watched)");
   // Done leaves them as they are.
   await bar.getByRole("button", { name: "Done" }).click();
@@ -176,6 +176,6 @@ test("a long press on a work in the list starts picking, with it checked", async
   await page.mouse.up();
   // The release doesn't open the card or undo the check.
   await expect(avengers).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("toolbar", { name: "1 switched" })).toBeVisible();
+  await expect(page.getByRole("toolbar", { name: "1 changed" })).toBeVisible();
   await expect(page).not.toHaveURL(/work=/);
 });

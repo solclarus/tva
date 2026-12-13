@@ -14,9 +14,9 @@ test("on a phone home stacks the tiles in the computer's order, the map, the cha
   // The computer's top row (Up next, your watching, routes), then its bottom row.
   const order = [
     await top("Up next"),
-    await top("Your watching"),
+    await top("Your progress"),
     await top("Routes"),
-    await top("Coming"),
+    await top("Coming up"),
     await top("Works"),
     await top("Characters"),
     await top("Places"),
