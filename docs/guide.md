@@ -26,13 +26,13 @@ How to read it: each promise ends with the test that pins it, as _spec › test 
 
 **Language and theme.**
 
-- English or Japanese: a link's `/ja` or `/en` first, else the browser's language; a pick in Settings is remembered and wins. → `i18n › switches to Japanese and remembers it`, `i18n › starts in Japanese`
-- Dark or Light: the device's setting until one is picked, then remembered; the first paint is already in it. → `i18n › the theme follows the system until picked in Settings, then stays`; first paint: **no check**
+- English or Japanese: a language picked in Settings, remembered; else a link's `/ja` or `/en`; else the browser's. → `preferences.test.ts › is the one picked in Settings`, `preferences.test.ts › else the link's /ja or /en`, `i18n › switches to Japanese and remembers it`, `i18n › starts in Japanese`
+- Dark or Light: the device's setting until one is picked, then remembered; the first paint is already in it. → `i18n › the theme follows the system until picked in Settings, then stays`, `preferences.test.ts › follows the app` (index.html's inline script, run against every case)
 
 **Loading and the edges.**
 
 - A boot screen draws a timeline with a light running along it, and stays until home's globe has painted; the same picture covers a screen loading inside the app. **No check**
-- An address that isn't a page gets the not-found page, in the language and theme picked in the app, with links to home and the works. → `i18n › the not-found page speaks the language picked in the app`
+- An address that isn't a page gets the not-found page, in the language and theme picked in the app, with links to home and the works. → `i18n › the not-found page speaks the language picked in the app`, `preferences.test.ts › follows the app` (its inline script, the app's rule for both)
 - It installs to a home screen; there's no service worker, so every visit loads the latest data. → `map › the app can be installed`
 - Dragging never selects text and pictures don't drag away, except on the reading pages. → `a11y › it reads as an app`
 - Every screen passes axe's checks for contrast, roles and labels. → `axe` (each screen and the card)
@@ -97,7 +97,7 @@ How the works are laid out: a **Map**, a **List** or **Tiles**, in one **Order**
 - Scroll or drag pans, pinch or ⌘/Ctrl + scroll zooms, and a manual zoom sticks after the selection fit; the map can't be dragged away. → `graph.test.ts` (the zoom and clamp tests), `map › manual zoom sticks after the selection fit`
 - Keyboard: Tab brings a poster into view, Enter picks it; reduced motion dims rather than shrinks. → `a11y › a poster reached by Tab`, `a11y › reduced motion dims the other posters`
 
-**The timelines** (release and in-story order) run left to right, a lane per franchise or Earth, the years along the top; only the selection lights, with no lines. → `map › release order runs left to right`, `map › timelines light only the selection, with no lines`
+**The timelines** (release and in-story order) run left to right, a lane per franchise or Earth, the years along the top; only the selection lights, with no lines. → `timeline-layout.test.ts`, `map › release order runs left to right`, `map › timelines light only the selection, with no lines`
 
 **The list and tiles.** A section per franchise (or Earth), the MCU's first and phase by phase, the One-Shots in the phase running when they came out; on the timelines a section per decade. Sections fold, remembered on the device.
 
@@ -143,7 +143,7 @@ Where the stories happen, on a globe (three.js, loaded when first shown), compil
 
 ## Share
 
-From Your progress: a picture of how much has been watched, **Landscape** (1200×630) or **Story** (1080×1920), with Share, Post on X, Save image and Copy image; the line and link carry the address, the picture doesn't. → `share › home shares a picture of your progress`
+From Your progress: a picture of how much has been watched, **Landscape** (1200×630) or **Story** (1080×1920), with Share, Post on X, Save image and Copy image; the line and link carry the address, the picture doesn't. → `progress-image.test.ts › keep the story clear of Instagram's controls`, `progress-image.test.ts › how many of the works out are watched`, `share › home shares a picture of your progress`
 
 ## The menu's pages
 
