@@ -73,7 +73,14 @@ The specs are named for the screen they cover (`home`, `map`, `characters`, `lis
 
 ## Pull requests
 
-Branch from `main` and open the pull request against it; the template lists what to check. Keep one pull request to one change. Commit messages start with a conventional prefix (`feat:`, `fix:`, `docs:`, `chore:`), then say in a plain sentence what a person sees: `fix: the globe arrives drawn, with no square where it will be`. CI checks the format, lint, unit tests, build and every e2e spec; once merged, `main` deploys to https://tva.solclarus.me.
+Work in a worktree of its own, on a branch of its own, one theme each:
+
+```sh
+git worktree add ../tva-<topic> -b fix/<topic> origin/main
+cd ../tva-<topic> && pnpm install
+```
+
+Each worktree gets its own e2e port, so two can run their specs at once. Open the pull request against `main` when the theme is done; the template lists what to check. Commit messages start with a conventional prefix (`feat:`, `fix:`, `docs:`, `chore:`), then say in a plain sentence what a person sees: `fix: the globe arrives drawn, with no square where it will be`. CI checks the format, lint, unit tests, build and every e2e spec; once merged, `main` deploys to https://tva.solclarus.me.
 
 ## 日本語
 
