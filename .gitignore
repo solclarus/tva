@@ -1,27 +1,29 @@
-# vscode
-.vscode
-
 # dependencies
 /node_modules
 
 # build
 /dist
-
-# misc
-.DS_Store
 *.tsbuildinfo
 
-# env files
+# env files: secrets stay out; .env.tpl holds only 1Password references
 .env*
-!.env.example
+!.env.tpl
 
-# playwright
-# The Playwright MCP browser's screenshots and logs, taken while working.
-/.playwright-mcp
+# tests
 /test-results
 /playwright-report
-.claude/worktrees
+/coverage
+# The Playwright MCP browser's screenshots and logs, taken while working.
+/.playwright-mcp
 
 # cloudflare
 /.cloudflare
-!.env.tpl
+
+# editors and agents: personal settings stay local
+.vscode
+.claude/settings.local.json
+.claude/worktrees
+
+# misc
+.DS_Store
+*.log
