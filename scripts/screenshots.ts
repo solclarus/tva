@@ -1,17 +1,15 @@
-// Takes the README's pictures (docs/images/*-ja.jpg, *-en.jpg) in the dark
-// theme, partway through the Infinity Saga: home, the map with Endgame's
-// card, the characters' Earths, the places' globe, and on a phone home and
-// the list with a card. Run against the app being served:
+// Takes the README's picture (docs/images/home-en.jpg) in the dark theme,
+// partway through the Infinity Saga. Run against the app being served:
 //
 //   pnpm dev &   (or pnpm build && pnpm preview &)
-//   node scripts/screenshots.ts [http://localhost:5173/]
+//   node scripts/screenshots.ts [http://localhost:5799/]
 //
 // It uses the e2e tests' Chromium.
 import { fileURLToPath } from "node:url";
 
 import { chromium, devices, type Page } from "@playwright/test";
 
-const BASE = new URL(process.argv[2] ?? "http://localhost:5173/");
+const BASE = new URL(process.argv[2] ?? "http://localhost:5799/");
 const OUT = fileURLToPath(new URL("../docs/images/", import.meta.url));
 
 // Up to Endgame watched, the One-Shots too, so home shows a journey under
@@ -54,20 +52,11 @@ interface Shot {
   wait?: number;
 }
 
-const SHOTS: Shot[] = [
-  { name: "home", path: "" },
-  { name: "map", path: "/works?layout=map&work=avengers-endgame" },
-  { name: "characters", path: "/characters" },
-  { name: "places", path: "/places", wait: 6000 },
-  { name: "phone-home", path: "", phone: true },
-  { name: "phone", path: "/works?layout=list&work=avengers-endgame", phone: true },
-];
+const SHOTS: Shot[] = [{ name: "home", path: "" }];
 
 const browser = await chromium.launch();
-// Names to take only some (`node scripts/screenshots.ts URL home phone-home`).
-const only = new Set(process.argv.slice(3));
-for (const locale of ["ja", "en"] as const) {
-  for (const shot of SHOTS.filter((s) => only.size === 0 || only.has(s.name))) {
+for (const locale of ["en"] as const) {
+  for (const shot of SHOTS) {
     const context = await browser.newContext(
       shot.phone
         ? { ...devices["iPhone 15"], colorScheme: "dark" }
