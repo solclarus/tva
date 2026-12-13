@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { opacityOf } from "./helpers";
+
 test("a poster reached by Tab is brought into view and selectable with Enter", async ({ page }) => {
   await page.goto("./?view=map");
   await expect(page.locator('button[aria-label="Iron Man"]')).toBeVisible();
@@ -50,7 +52,8 @@ test("reduced motion dims the other posters, keeping their size", async ({ page 
   await ironMan.evaluate((el) => (el as HTMLElement).click());
   const seen = await frames;
   expect(seen.every((f) => f.scale === 1)).toBe(true);
-  expect(seen.at(-1)!.opacity).toBe(0.15);
+  // The fade's end, however long a busy machine takes to reach it.
+  await expect.poll(() => opacityOf(page, "guardians-of-the-galaxy")).toBe(0.15);
 });
 
 test("it reads as an app: dragging selects no text, but the reading pages can be copied", async ({
