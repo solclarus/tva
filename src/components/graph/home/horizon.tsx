@@ -100,16 +100,16 @@ export function Horizon({
           {t.homeGlobeShows(placeLabel(spot, locale === "ja"), spot.works.length)}
         </p>
       )}
-      {/* The globe, as far as it shows, is one way into the places. */}
+      {/* The whole picture is one way into the places, its cue at the foot
+          where the map's and the characters' are. */}
       <button
         type="button"
         onClick={onOpenPlaces}
         aria-label={t.homeOpenPlaces}
         className={cn(
-          "group pointer-events-auto absolute top-1/2 left-1/2 flex -translate-1/2 cursor-pointer items-end justify-center rounded-full pb-3",
+          "group pointer-events-auto absolute inset-0 flex cursor-pointer items-end justify-center rounded-item",
           FOCUS,
         )}
-        style={{ width: size, height: size }}
       >
         <OpenCue icon={Earth}>{t.homeOpenPlaces}</OpenCue>
       </button>
