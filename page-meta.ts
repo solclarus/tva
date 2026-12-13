@@ -21,7 +21,7 @@ export const PAGES: Record<"root" | "ja" | "en", PageMeta> = {
   root: {
     lang: "en",
     path: "/",
-    title: "TVA — Unofficial Marvel watch order · マーベル作品の視聴順マップ",
+    title: "TVA — Marvel watch order · マーベル視聴順マップ",
     description:
       "Marvel: where to start? An unofficial, fan-made map of how the MCU, X-Men, every Spider-Man and the Defenders connect. マーベル、どれから観る？ 作品のつながりがひと目でわかる非公式マップ。",
     image: "og.png",
@@ -30,7 +30,7 @@ export const PAGES: Record<"root" | "ja" | "en", PageMeta> = {
   ja: {
     lang: "ja",
     path: "/ja",
-    title: "TVA — マーベル作品の視聴順マップ（非公式）",
+    title: "TVA — マーベル視聴順マップ",
     description:
       "マーベル、どれから観る？ MCU、X-MEN、スパイダーマン、ディフェンダーズまで、作品のつながりを一枚の地図に。観たい作品を選ぶと、その前に観ておきたい作品が順番にわかる、ファンによる非公式マップです。",
     image: "og-ja.png",
@@ -39,7 +39,7 @@ export const PAGES: Record<"root" | "ja" | "en", PageMeta> = {
   en: {
     lang: "en",
     path: "/en",
-    title: "TVA — Unofficial Marvel watch order map",
+    title: "TVA — Marvel watch order",
     description:
       "Marvel: where to start? The MCU, the X-Men, every Spider-Man and the Defenders on one map of how they connect. Pick a work to see what to watch first, in order. An unofficial fan project.",
     image: "og-en.png",
@@ -58,12 +58,16 @@ export const SCREENS = {
   settings: { ja: "設定", en: "Settings" },
 } as const;
 
+// A screen's title is its name and the app's, short enough for a tab.
+export const screenTitle = (lang: "ja" | "en", screen: keyof typeof SCREENS) =>
+  `${SCREENS[screen][lang]} · TVA`;
+
 export function screenPage(lang: "ja" | "en", screen: keyof typeof SCREENS): PageMeta {
   const home = PAGES[lang];
   return {
     ...home,
     path: `/${lang}/${screen}`,
-    title: `${SCREENS[screen][lang]} · ${home.title}`,
+    title: screenTitle(lang, screen),
     alternates: { ja: `/ja/${screen}`, en: `/en/${screen}`, root: "/" },
   };
 }

@@ -1,10 +1,13 @@
 import {
   ChevronDown,
+  CircleHelp,
+  Cog,
   Compass,
   Database,
   EyeOff,
   GitFork,
   Heart,
+  Info,
   Languages,
   Lightbulb,
   Moon,
@@ -34,6 +37,7 @@ import { Section as Box, Segmented } from "./filter-controls";
 import { toneOf } from "./icon-tones";
 import { ICON } from "./icons";
 import { EDGE_LEGEND, LineSample } from "./map-legend";
+import { PhoneHeader } from "./phone-header";
 import { VIEWS } from "./views";
 
 const REPO_URL = "https://github.com/solclarus/tva";
@@ -98,12 +102,25 @@ function GitHubMark({ className }: { className?: string }) {
 
 // The app's own pages, from the menu: a document down the middle of the
 // screen, as in a tracker's settings.
-function PageShell({ label, children }: { label: string; children: React.ReactNode }) {
+function PageShell({
+  label,
+  icon,
+  children,
+}: {
+  label: string;
+  icon: LucideIcon;
+  children: React.ReactNode;
+}) {
   return (
     <main
       aria-label={label}
       className="h-dvh overflow-y-auto overscroll-contain hud-ground px-5 pt-10 pb-32 sm:px-8 sm:pt-16 lg:pr-28 lg:pb-16 xl:pr-8"
     >
+      <PhoneHeader
+        icon={icon}
+        screen={label}
+        className="-top-10 -mx-5 -mt-10 mb-8 sm:-top-16 sm:-mx-8 sm:-mt-16 sm:mb-12"
+      />
       <div data-prose className="mx-auto max-w-3xl">
         {children}
       </div>
@@ -111,8 +128,10 @@ function PageShell({ label, children }: { label: string; children: React.ReactNo
   );
 }
 
+// On a phone the bar along the top names the page: the title is left to
+// screen readers there.
 function PageTitle({ children }: { children: React.ReactNode }) {
-  return <h1 className="text-2xl/tight font-semibold tracking-tight">{children}</h1>;
+  return <h1 className="text-2xl/tight font-semibold tracking-tight max-lg:sr-only">{children}</h1>;
 }
 
 // What TVA is, first: its mark over the hologram's light, the name and
@@ -168,7 +187,7 @@ function AboutHero() {
 export function AboutPage() {
   const { t, locale } = useI18n();
   return (
-    <PageShell label={t.about}>
+    <PageShell label={t.about} icon={Info}>
       <AboutHero />
 
       <div className="mt-section flex flex-col gap-section">
@@ -319,9 +338,9 @@ function OffMapList() {
 export function HelpPage() {
   const { t } = useI18n();
   return (
-    <PageShell label={t.howToUse}>
+    <PageShell label={t.howToUse} icon={CircleHelp}>
       <PageTitle>{t.howToUse}</PageTitle>
-      <div className="mt-block flex flex-col gap-section">
+      <div className="flex flex-col gap-section lg:mt-block">
         <PageSection icon={Compass} title={t.howViews}>
           <Box>
             {VIEWS.map(({ value, label, icon: Icon }) => (
@@ -377,9 +396,9 @@ export function SettingsPage() {
   const watched = useWatched();
   const [confirming, setConfirming] = useState(false);
   return (
-    <PageShell label={t.menuSettings}>
+    <PageShell label={t.menuSettings} icon={Cog}>
       <PageTitle>{t.menuSettings}</PageTitle>
-      <div className="mt-block divide-y divide-tint/10 border-y border-tint/10">
+      <div className="divide-y divide-tint/10 border-y border-tint/10 lg:mt-block">
         <div className="flex items-center justify-between gap-4 py-4">
           <span className="flex items-center gap-3 text-xs">
             <SunMoon className="size-4" style={toneOf(SunMoon)} aria-hidden />

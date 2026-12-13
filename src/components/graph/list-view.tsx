@@ -18,7 +18,9 @@ import { cn } from "@/lib/utils";
 
 import { CardShade } from "./card-parts";
 import { FOLD_AREA, FoldButton, useFoldClicks } from "./fold";
+import { ICON } from "./icons";
 import { EarthTag, FranchiseTag, GROUP_TAG } from "./medium-badge";
+import { PhoneHeader } from "./phone-header";
 import { SelectionBar } from "./selection-bar";
 import { WorkRow, WorkTile } from "./work-row";
 
@@ -176,6 +178,11 @@ export function ListView({
         "pt-4 lg:pt-20 xl:pt-[calc(var(--top)+2rem)] xl:pl-6",
       )}
     >
+      <PhoneHeader
+        icon={ICON.works}
+        screen={t.displayWorks}
+        className="-top-4 -mx-3 -mt-4 mb-3 sm:-mx-6"
+      />
       {/* Sections close together, an open one's room after its works: a
           folded one is its heading alone, close under the last. */}
       <div ref={foldArea} className="@container mx-auto flex w-full max-w-7xl flex-col gap-3">

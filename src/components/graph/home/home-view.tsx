@@ -22,6 +22,7 @@ import { Brand } from "../brand";
 import { ShareProgress } from "../card-buttons";
 import { CardShade } from "../card-parts";
 import { ICON } from "../icons";
+import { PhoneHeader } from "../phone-header";
 import type { DisplayTarget } from "../views";
 import { Cast } from "./cast";
 import { FirstSteps } from "./first-steps";
@@ -80,9 +81,14 @@ export function HomeView({
         "px-4 pt-5 pb-28 sm:px-6 lg:py-5 lg:pr-28 lg:pl-8 xl:pr-8",
       )}
     >
+      <PhoneHeader
+        icon={ICON.home}
+        screen={t.displayHome}
+        className="-top-5 -mx-4 -mt-5 mb-4 sm:-mx-6"
+      />
       {/* What this is, above everything; a computer wide enough has it in
-          the sidebar. */}
-      <header className="mb-section lg:mb-block xl:hidden">
+          the sidebar, a phone in its bar. */}
+      <header className="mb-block hidden lg:block xl:hidden">
         <Brand tagline />
       </header>
       {/* A bento of tiles on a computer, two rows split differently so it
