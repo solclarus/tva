@@ -11,7 +11,11 @@ export interface PageMeta {
   path: string;
   // The same screen in each language, for hreflang.
   alternates?: { ja: string; en: string; root: string };
+  // The tab's title.
   title: string;
+  // A shared link's card's title, where it says more than the tab; else the
+  // tab's.
+  shareTitle?: string;
   description: string;
   image: string;
   imageAlt: string;
@@ -21,7 +25,8 @@ export const PAGES: Record<"root" | "ja" | "en", PageMeta> = {
   root: {
     lang: "en",
     path: "/",
-    title: "TVA — Marvel watch order · マーベル視聴順マップ",
+    title: "TVA",
+    shareTitle: "TVA — Marvel watch order · マーベル視聴順マップ",
     description:
       "Marvel: where to start? An unofficial, fan-made map of how the MCU, X-Men, every Spider-Man and the Defenders connect. マーベル、どれから観る？ 作品のつながりがひと目でわかる非公式マップ。",
     image: "og.png",
@@ -30,7 +35,8 @@ export const PAGES: Record<"root" | "ja" | "en", PageMeta> = {
   ja: {
     lang: "ja",
     path: "/ja",
-    title: "TVA — マーベル視聴順マップ",
+    title: "TVA",
+    shareTitle: "TVA — マーベル視聴順マップ",
     description:
       "マーベル、どれから観る？ MCU、X-MEN、スパイダーマン、ディフェンダーズまで、作品のつながりを一枚の地図に。観たい作品を選ぶと、その前に観ておきたい作品が順番にわかる、ファンによる非公式マップです。",
     image: "og-ja.png",
@@ -39,7 +45,8 @@ export const PAGES: Record<"root" | "ja" | "en", PageMeta> = {
   en: {
     lang: "en",
     path: "/en",
-    title: "TVA — Marvel watch order",
+    title: "TVA",
+    shareTitle: "TVA — Marvel watch order",
     description:
       "Marvel: where to start? The MCU, the X-Men, every Spider-Man and the Defenders on one map of how they connect. Pick a work to see what to watch first, in order. An unofficial fan project.",
     image: "og-en.png",
@@ -69,6 +76,7 @@ export function screenPage(lang: "ja" | "en", screen: keyof typeof SCREENS): Pag
     ...home,
     path: `/${lang}/${screen}`,
     title: screenTitle(lang, screen),
+    shareTitle: screenTitle(lang, screen),
     alternates: { ja: `/ja/${screen}`, en: `/en/${screen}`, root: "/" },
   };
 }
@@ -84,7 +92,10 @@ export function localize(html: string, page: PageMeta): string {
     [/<html lang="[^"]*">/, `<html lang="${page.lang}">`],
     [/<title>[^<]*<\/title>/, `<title>${page.title}</title>`],
     [/(<meta\s+name="description"\s+content=")[^"]*(")/, `$1${attr(page.description)}$2`],
-    [/(<meta\s+property="og:title"\s+content=")[^"]*(")/, `$1${attr(page.title)}$2`],
+    [
+      /(<meta\s+property="og:title"\s+content=")[^"]*(")/,
+      `$1${attr(page.shareTitle ?? page.title)}$2`,
+    ],
     [/(<meta\s+property="og:description"\s+content=")[^"]*(")/, `$1${attr(page.description)}$2`],
     [/(<meta property="og:url" content=")[^"]*(")/, `$1${url}$2`],
     [/(<meta property="og:image" content=")[^"]*(")/, `$1${SITE}/${page.image}$2`],
