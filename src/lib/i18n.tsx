@@ -16,7 +16,8 @@ export type Locale = "en" | "ja";
 export const LOCALES: Locale[] = ["en", "ja"];
 export const LOCALE_NAMES: Record<Locale, string> = { en: "English", ja: "日本語" };
 
-const STORAGE_KEY = "marvel-timeline:locale";
+export const LOCALE_KEY = "marvel-timeline:locale";
+const STORAGE_KEY = LOCALE_KEY;
 
 const en = {
   // Command bar
@@ -614,7 +615,7 @@ const ja: Messages = {
   close: "閉じる",
 };
 
-const MESSAGES: Record<Locale, Messages> = { en, ja };
+export const MESSAGES: Record<Locale, Messages> = { en, ja };
 
 // Franchise and Earth names: proper names stay as they are; descriptive ones
 // are translated.
@@ -641,19 +642,22 @@ export function pathLocale(pathname: string): Locale | null {
   return match ? (match[1] as Locale) : null;
 }
 
-// The viewer's last choice; else, on a first visit, the language of the
-// link they came by, then the browser's.
+// The viewer's last choice (saved only when they pick one); else, on a first
+// visit, the language of the link they came by, then the browser's.
+// public/404.html follows the same rule.
+export function chooseLocale(saved: string | null, pathname: string, browser: string): Locale {
+  if (saved === "en" || saved === "ja") return saved;
+  return pathLocale(pathname) ?? (browser.toLowerCase().startsWith("ja") ? "ja" : "en");
+}
+
 function detectLocale(): Locale {
+  let saved: string | null = null;
   try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === "en" || saved === "ja") return saved;
+    saved = window.localStorage.getItem(STORAGE_KEY);
   } catch {
     // Storage blocked: fall through to the link's or the browser's language.
   }
-  return (
-    pathLocale(window.location.pathname) ??
-    (navigator.language.toLowerCase().startsWith("ja") ? "ja" : "en")
-  );
+  return chooseLocale(saved, window.location.pathname, navigator.language);
 }
 
 interface I18n {
