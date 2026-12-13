@@ -212,16 +212,17 @@ export function MiniMap({
             </TransformWrapper>
           )}
         </div>
-        <span className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2">
+        <span className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2">
           <OpenCue icon={MapIcon}>{t.homeOpenMap}</OpenCue>
         </span>
       </button>
       {showing && (
         // What's lit, named; keyed, so each fades in with its work. Outside
-        // the button, which is named by its cue alone. Under the cue.
+        // the button, which is named by its cue alone. Along the top, as the
+        // globe names its places.
         <span
           key={showing.id}
-          className="pointer-events-none absolute top-16 left-1/2 inline-flex max-w-[calc(100%-2rem)] -translate-x-1/2 animate-in items-center gap-2 rounded-full bg-background/60 px-3 py-1 text-xs whitespace-nowrap text-muted-foreground backdrop-blur fade-in"
+          className="pointer-events-none absolute top-2 left-1/2 inline-flex max-w-[calc(100%-2rem)] -translate-x-1/2 animate-in items-center gap-2 rounded-full bg-background/60 px-3 py-1 text-xs whitespace-nowrap text-muted-foreground backdrop-blur fade-in"
         >
           <span className="size-2 shrink-0 rounded-full bg-marquee shadow-[0_0_6px_var(--marquee)]" />
           <span className="truncate">{t.homeMapShows(titleOf(showing))}</span>
