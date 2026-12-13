@@ -4,17 +4,18 @@ import { seenBlade } from "./helpers";
 
 test.beforeEach(({ page }) => seenBlade(page));
 
-test("on a phone home has your watching under Up next, then the map, the characters and the globe, each opening its screen", async ({
+test("on a phone home stacks the tiles in the computer's order, the map, the characters and the globe each opening its screen", async ({
   page,
 }) => {
   await page.goto("./");
   const home = page.getByRole("main", { name: "Home" });
   const top = async (name: string) =>
     (await home.getByRole("region", { name, exact: true }).boundingBox())!.y;
-  // Up next first, how far along under it, then the previews, then what's coming.
+  // The computer's top row (Up next, your watching, routes), then its bottom row.
   const order = [
     await top("Up next"),
     await top("Your watching"),
+    await top("Routes"),
     await top("Connections map"),
     await top("Characters"),
     await top("Places"),
