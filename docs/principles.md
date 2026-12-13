@@ -20,7 +20,7 @@ The decisions every change keeps, and why. What each screen does is in [guide.md
 
 - **A hologram: a deep navy ground, fine lines, one cyan light.** The one warm light is the watch-first lines' quiet amber. Light theme is the same drawing in ink on pale blue-gray, not a second design.
 - **Each kind of thing has one color** wherever its icon shows (`icon-tones.ts`), and each franchise and Earth its own on the map, the lists and the cards.
-- **Few frames.** Space and alignment group things before borders do.
+- **Frames hold tiles, not everything in them.** Home is a bento of tiles framed alike; inside a tile, and on the views, space and alignment group things before borders do.
 - **Motion is a light passing, never decoration**, moved by transform and opacity alone so it stays smooth while the app loads. Reduced motion gets none (`motionMs`).
 
 ## The people using it
