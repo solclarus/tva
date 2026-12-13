@@ -103,3 +103,29 @@ export function localize(html: string, page: PageMeta): string {
   }
   return html;
 }
+
+// Screens that show one person's own marks or settings: nothing there for
+// a search engine.
+const PRIVATE_SCREENS = new Set<keyof typeof SCREENS>(["watching", "settings"]);
+
+// Every public address, for sitemap.xml: home in both languages and each
+// screen under them.
+export function sitemapPaths(): string[] {
+  const screens = (Object.keys(SCREENS) as Array<keyof typeof SCREENS>).filter(
+    (screen) => !PRIVATE_SCREENS.has(screen),
+  );
+  return [
+    PAGES.root.path,
+    ...(["ja", "en"] as const).flatMap((lang) => [
+      PAGES[lang].path,
+      ...screens.map((screen) => screenPage(lang, screen).path),
+    ]),
+  ];
+}
+
+export function sitemap(): string {
+  const urls = sitemapPaths()
+    .map((path) => `  <url><loc>${SITE}${path === "/" ? "/" : path}</loc></url>`)
+    .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}

@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#060d17" />
+    <title>Not found · TVA</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="icon"
+      href="/favicon-dark.svg"
+      type="image/svg+xml"
+      media="(prefers-color-scheme: dark)"
+    />
+    <link rel="stylesheet" href="/fonts/gen-interface-jp-0.8.1/font.css" />
+    <!-- Served by Cloudflare for any address that isn't a file (cloudflare.config.ts),
+         so everything is inline or absolute, and nothing of the app loads.
+         The theme and the language follow the app's own saved picks
+         (src/lib/theme.ts, src/lib/i18n.tsx); the address's /ja or /en wins. -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var theme = null;
+        var locale = null;
+        try {
+          theme = localStorage.getItem("marvel-timeline:theme");
+          locale = localStorage.getItem("marvel-timeline:locale");
+        } catch (e) {}
+        if (
+          theme === "light" ||
+          (theme !== "dark" && matchMedia("(prefers-color-scheme: light)").matches)
+        ) {
+          root.classList.add("light");
+          document.querySelector('meta[name="theme-color"]').content = "#dfe6ec";
+        }
+        var path = /^\/(ja|en)(\/|$)/.exec(location.pathname);
+        var lang = path
+          ? path[1]
+          : locale === "ja" || locale === "en"
+            ? locale
+            : /^ja\b/i.test(navigator.language || "")
+              ? "ja"
+              : "en";
+        root.lang = lang;
+        if (lang === "ja") document.title = "ページが見つかりません · TVA";
+      })();
+    </script>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ground: #060d17;
+        --light: #5cd6ff;
+        --glow: rgba(92, 214, 255, 0.55);
+        --text: oklch(0.96 0.015 220);
+        --muted: oklch(0.74 0.035 225);
+        --hair: rgba(92, 214, 255, 0.18);
+        --wash: rgba(92, 214, 255, 0.08);
+      }
+      :root.light {
+        color-scheme: light;
+        --ground: #dfe6ec;
+        --light: #0a86b8;
+        --glow: rgba(10, 140, 190, 0.35);
+        --text: oklch(0.22 0.04 250);
+        --muted: oklch(0.42 0.035 245);
+        --hair: rgba(10, 110, 150, 0.22);
+        --wash: rgba(10, 140, 190, 0.1);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background:
+          radial-gradient(ellipse 60% 45% at 50% 40%, var(--wash), transparent 70%), var(--ground);
+        color: var(--text);
+        font:
+          400 15px/1.7 "Gen Interface JP",
+          ui-sans-serif,
+          system-ui,
+          sans-serif;
+      }
+      main {
+        display: flex;
+        min-height: 100vh;
+        min-height: 100dvh;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+        padding: 48px 24px;
+        text-align: center;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--light);
+        font:
+          600 13px/1 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        letter-spacing: 0.08em;
+        text-decoration: none;
+        text-shadow: 0 0 10px var(--glow);
+      }
+      .brand img {
+        width: 20px;
+        height: 20px;
+      }
+      /* The boot screen's timeline (index.html), with a branch off it that
+         ends nowhere: an empty, dashed ring where this address would be. */
+      .art {
+        width: min(400px, 86vw);
+        height: auto;
+        overflow: visible;
+        color: var(--light);
+      }
+      .art .axis,
+      .art .branch {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        filter: drop-shadow(0 0 3px var(--glow));
+      }
+      .art .branch {
+        stroke-dasharray: 2 6;
+        opacity: 0.7;
+      }
+      .art .work {
+        fill: var(--ground);
+        stroke: currentColor;
+        stroke-width: 2;
+        filter: drop-shadow(0 0 3px var(--glow));
+      }
+      .art .work.dim {
+        opacity: 0.35;
+      }
+      .art .lost {
+        fill: var(--ground);
+        stroke: currentColor;
+        stroke-width: 1.5;
+        stroke-dasharray: 3 4;
+        opacity: 0.8;
+      }
+      .art text {
+        fill: currentColor;
+        font:
+          600 11.5px ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        letter-spacing: 0.04em;
+      }
+      .art .spark {
+        fill: currentColor;
+        filter: drop-shadow(0 0 4px var(--glow));
+        opacity: 0;
+      }
+      /* A light leaves the timeline up the branch and fades before it
+         arrives. None with reduced motion. */
+      @media (prefers-reduced-motion: no-preference) {
+        .art .spark {
+          offset-path: path("M150 60 C 190 60, 210 22, 251 22");
+          animation: stray 3.6s ease-in infinite;
+        }
+        @keyframes stray {
+          0%,
+          20% {
+            offset-distance: 0%;
+            opacity: 0;
+          }
+          30% {
+            opacity: 1;
+          }
+          70% {
+            opacity: 0.9;
+          }
+          90%,
+          100% {
+            offset-distance: 92%;
+            opacity: 0;
+          }
+        }
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(20px, 4.6vw, 26px);
+        font-weight: 600;
+        line-height: 1.35;
+        letter-spacing: -0.01em;
+      }
+      p {
+        margin: 10px 0 0;
+        max-width: 30em;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .path {
+        display: inline-block;
+        max-width: min(32em, 86vw);
+        overflow: hidden;
+        margin-top: 14px;
+        border: 1px solid var(--hair);
+        border-radius: 4px;
+        padding: 2px 8px;
+        color: var(--muted);
+        font:
+          400 12px/1.6 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .path:empty {
+        display: none;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+      }
+      nav a {
+        border: 1px solid var(--hair);
+        border-radius: 999px;
+        padding: 8px 18px;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: background-color 0.15s;
+      }
+      nav a.go {
+        border-color: var(--light);
+        color: var(--light);
+        box-shadow: 0 0 12px -4px var(--glow);
+      }
+      nav a:hover {
+        background: var(--wash);
+      }
+      nav a:focus-visible,
+      .brand:focus-visible {
+        outline: 2px solid var(--light);
+        outline-offset: 3px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        nav a {
+          transition: none;
+        }
+      }
+      .on-light,
+      :root.light .on-dark {
+        display: none;
+      }
+      :root.light .on-light {
+        display: block;
+      }
+      /* Both languages are in the page; the one not picked stays hidden. */
+      :root[lang="ja"] [lang="en"],
+      :root[lang="en"] [lang="ja"] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="/" aria-label="TVA">
+        <img class="on-dark" src="/favicon-dark.svg" alt="" width="20" height="20" />
+        <img class="on-light" src="/favicon.svg" alt="" width="20" height="20" />
+        TVA
+      </a>
+
+      <svg class="art" viewBox="0 0 320 80" aria-hidden="true">
+        <path class="axis" d="M10 60 H310" />
+        <path class="branch" d="M150 60 C 190 60, 210 22, 251 22" />
+        <circle class="work" cx="30" cy="60" r="6" />
+        <circle class="work" cx="90" cy="60" r="6" />
+        <circle class="work" cx="150" cy="60" r="6" />
+        <circle class="work dim" cx="210" cy="60" r="6" />
+        <circle class="work dim" cx="270" cy="60" r="6" />
+        <circle class="lost" cx="270" cy="22" r="19" />
+        <text x="270" y="26" text-anchor="middle">404</text>
+        <circle class="spark" r="3.5" />
+      </svg>
+
+      <div>
+        <h1>
+          <span lang="en">This address isn't on the timeline</span>
+          <span lang="ja">このアドレスはタイムラインにありません</span>
+        </h1>
+        <p>
+          <span lang="en"
+            >The page may have moved, or never existed. Pick up from home, or find the work you were
+            after.</span
+          >
+          <span lang="ja"
+            >ページが移動したか、もともと存在しないアドレスです。ホームから、または作品一覧から探してください。</span
+          >
+        </p>
+        <code class="path" id="path"></code>
+      </div>
+
+      <nav>
+        <a class="go" lang="en" href="/en">Home</a>
+        <a lang="en" href="/en/works">Works</a>
+        <a class="go" lang="ja" href="/ja">ホーム</a>
+        <a lang="ja" href="/ja/works">作品</a>
+      </nav>
+    </main>
+    <script>
+      var where = location.pathname;
+      try {
+        where = decodeURI(where);
+      } catch (e) {}
+      document.getElementById("path").textContent = where;
+    </script>
+  </body>
+</html>

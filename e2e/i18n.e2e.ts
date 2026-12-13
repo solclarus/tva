@@ -44,3 +44,24 @@ test("the theme follows the system until picked in Settings, then stays", async 
   await page.getByRole("button", { name: "Dark", exact: true }).click();
   await expect(html).not.toHaveClass(/light/);
 });
+
+// Cloudflare serves it for any address that isn't a file; vite preview
+// doesn't, so it's opened by name here.
+test("the not-found page speaks the language picked in the app", async ({ page }) => {
+  await page.goto("./404.html");
+  await expect(
+    page.getByRole("heading", { name: "This address isn't on the timeline" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Works", exact: true })).toHaveAttribute(
+    "href",
+    "/en/works",
+  );
+
+  await page.evaluate(() => localStorage.setItem("marvel-timeline:locale", "ja"));
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "このアドレスはタイムラインにありません" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "ホーム" })).toHaveAttribute("href", "/ja");
+  await expect(page.getByRole("link", { name: "Home" })).toBeHidden();
+});

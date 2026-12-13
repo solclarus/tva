@@ -3,10 +3,11 @@ import tailwindcss from "@tailwindcss/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
-import { localize, PAGES, SCREENS, screenPage } from "./page-meta.ts";
+import { localize, PAGES, SCREENS, screenPage, sitemap } from "./page-meta.ts";
 
 // The one page, written out per language: index.html reads in both, ja.html
-// and en.html (served at /ja and /en) in one. See page-meta.ts.
+// and en.html (served at /ja and /en) in one, with the sitemap of them all.
+// See page-meta.ts.
 function localizedPages(): Plugin {
   return {
     name: "localized-pages",
@@ -32,6 +33,7 @@ function localizedPages(): Plugin {
           });
         }
       }
+      this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap() });
     },
   };
 }
