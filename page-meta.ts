@@ -58,9 +58,10 @@ export const SCREENS = {
   settings: { ja: "設定", en: "Settings" },
 } as const;
 
-// A screen's title is its name and the app's, short enough for a tab.
+// A screen's title is the app's name and then its own, short enough for a
+// tab.
 export const screenTitle = (lang: "ja" | "en", screen: keyof typeof SCREENS) =>
-  `${SCREENS[screen][lang]} · TVA`;
+  `TVA | ${SCREENS[screen][lang]}`;
 
 export function screenPage(lang: "ja" | "en", screen: keyof typeof SCREENS): PageMeta {
   const home = PAGES[lang];
