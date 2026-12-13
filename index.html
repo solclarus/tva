@@ -29,8 +29,7 @@
     </script>
     <style>
       /* The boot screen below, in the hologram's colors: a timeline drawn
-         across, its works lighting up in order, branches budding off it and
-         fading as the TVA prunes them. Styled here, inline: the stylesheet
+         across, its works lighting up in order. Styled here, inline: the stylesheet
          may not have loaded yet. The drawing's rules are on .tva-loader, so
          the app's own loader (screen-loader.tsx) is the same picture. */
       #boot {
@@ -112,12 +111,6 @@
         opacity: 0.2;
         animation: boot-light 2.4s ease-in-out infinite;
       }
-      .tva-loader .branch {
-        stroke-dasharray: 80;
-        stroke-dashoffset: 80;
-        opacity: 0;
-        animation: boot-branch 3.2s ease-in-out infinite;
-      }
       .tva-loader .name {
         letter-spacing: 0.6em;
         margin-right: -0.6em;
@@ -148,24 +141,6 @@
           opacity: 1;
         }
       }
-      @keyframes boot-branch {
-        0% {
-          opacity: 0;
-          stroke-dashoffset: 80;
-        }
-        15% {
-          opacity: 0.8;
-        }
-        45% {
-          opacity: 0.8;
-          stroke-dashoffset: 0;
-        }
-        75%,
-        100% {
-          opacity: 0;
-          stroke-dashoffset: 0;
-        }
-      }
       @keyframes boot-pulse {
         50% {
           opacity: 0.45;
@@ -175,8 +150,7 @@
         .tva-loader * {
           animation: none !important;
         }
-        .tva-loader .axis,
-        .tva-loader .branch {
+        .tva-loader .axis {
           stroke-dashoffset: 0;
           opacity: 0.6;
         }
@@ -235,26 +209,8 @@
          ready (see src/lib/boot.ts). Styled inline in <head>: the
          stylesheet may not have loaded yet either. -->
     <div id="boot" class="tva-loader" role="status">
-      <svg viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="currentColor">
+      <svg viewBox="0 30 320 60" aria-hidden="true" fill="none" stroke="currentColor">
         <path class="axis" d="M10 60H310" stroke-width="2" stroke-linecap="round" />
-        <path
-          class="branch"
-          d="M80 60C100 60 104 28 128 28H150"
-          stroke-width="1.5"
-          style="animation-delay: 0.4s"
-        />
-        <path
-          class="branch"
-          d="M160 60C180 60 184 94 208 94H230"
-          stroke-width="1.5"
-          style="animation-delay: 1.3s"
-        />
-        <path
-          class="branch"
-          d="M240 60C260 60 264 30 288 30H310"
-          stroke-width="1.5"
-          style="animation-delay: 2.2s"
-        />
         <g fill="#060d17" stroke-width="2">
           <circle class="work" cx="40" cy="60" r="5" style="animation-delay: 0s" />
           <circle class="work" cx="80" cy="60" r="5" style="animation-delay: 0.3s" />
