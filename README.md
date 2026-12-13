@@ -32,7 +32,8 @@ pnpm exec tsc   # types
 | `scripts`              | TMDB fetchers and checks, screenshots, share pictures |
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): setup, checks, e2e, pull requests ([日本語](CONTRIBUTING.md#日本語))
-- [docs/guide.md](docs/guide.md): what every screen does
+- [docs/principles.md](docs/principles.md): the decisions every change keeps
+- [docs/guide.md](docs/guide.md): what every screen does, and the spec behind it
 - [docs/data.md](docs/data.md): how the data is kept, and what goes on the map
 
 ## License

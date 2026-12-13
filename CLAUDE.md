@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-TVA — a static Vite + React 19 SPA mapping Marvel viewing order. `docs/guide.md` is the spec for what every screen does, and `docs/data.md` covers how the data is kept. Read the part for what you're changing. README.md stays a short front page for developers.
+TVA — a static Vite + React 19 SPA mapping Marvel viewing order. `docs/principles.md` holds the decisions every change keeps, `docs/guide.md` maps what every screen does to the specs that pin it, and `docs/data.md` covers how the data is kept. Read the part for what you're changing. README.md stays a short front page for developers.
 
 ## Commands
 
