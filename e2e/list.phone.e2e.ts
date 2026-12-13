@@ -18,3 +18,17 @@ test("on a phone, picking a work in the list highlights its relatives", async ({
   await expect(page).toHaveURL(/\/works\?.*layout=map/);
   await expect(page.locator('button[aria-label="Iron Man 2"]')).toBeVisible();
 });
+
+test("a section of the list folds away from its heading, and stays folded", async ({ page }) => {
+  await page.goto("./en/works?layout=list");
+  const section = page.locator('section[data-fold="works:mcu"]');
+  const heading = section.getByRole("button", { expanded: true }).first();
+  await expect(page.locator("#list-iron-man")).toBeVisible();
+  await heading.click();
+  await expect(section.getByRole("button", { expanded: false }).first()).toBeVisible();
+  await expect(page.locator("#list-iron-man")).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator("#list-iron-man")).toHaveCount(0);
+  await section.getByRole("button", { expanded: false }).first().click();
+  await expect(page.locator("#list-iron-man")).toBeVisible();
+});

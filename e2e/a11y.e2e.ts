@@ -52,3 +52,25 @@ test("reduced motion dims the other posters, keeping their size", async ({ page 
   expect(seen.every((f) => f.scale === 1)).toBe(true);
   expect(seen.at(-1)!.opacity).toBe(0.15);
 });
+
+test("it reads as an app: dragging selects no text, but the reading pages can be copied", async ({
+  page,
+}) => {
+  const select = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((el) => getComputedStyle(el).userSelect);
+  await page.goto("./en/works?layout=list");
+  await expect(page.locator("#list-iron-man")).toBeVisible();
+  expect(await select("body")).toBe("none");
+  expect(
+    await page
+      .locator("img")
+      .first()
+      .evaluate((el) => getComputedStyle(el).getPropertyValue("-webkit-user-drag")),
+  ).toBe("none");
+
+  await page.goto("./en/about");
+  expect(await select("[data-prose]")).toBe("text");
+});

@@ -179,3 +179,84 @@ test("a long press on a work in the list starts picking, with it checked", async
   await expect(page.getByRole("toolbar", { name: "1 changed" })).toBeVisible();
   await expect(page).not.toHaveURL(/work=/);
 });
+
+test("Everything before switches to only what a work builds on directly, and stays so", async ({
+  page,
+}) => {
+  await page.goto("./?view=map&work=avengers-endgame");
+  await page.getByRole("button", { name: /Show what to watch before Avengers: Endgame/ }).click();
+  const rows = page.getByRole("list", { name: "Before Avengers: Endgame" }).locator("li");
+  const scope = page.getByRole("switch", { name: "Everything before" });
+  await expect(scope).toHaveAttribute("aria-checked", "true");
+  const everything = await rows.count();
+  await scope.click();
+  await expect(scope).toHaveAttribute("aria-checked", "false");
+  await expect.poll(() => rows.count()).toBeLessThan(everything);
+  // The direct ones are among everything, and Infinity War is one of them.
+  await expect(page.locator("#card-avengers-infinity-war")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("switch", { name: "Everything before" })).toHaveAttribute(
+    "aria-checked",
+    "false",
+  );
+});
+
+test("a series' card lists its episodes, in Japanese over the original titles", async ({
+  page,
+}) => {
+  await page.goto("./en/works?layout=map&work=wandavision");
+  await page.getByRole("button", { name: /Show the episodes of WandaVision/ }).click();
+  const episodes = page.getByRole("list", { name: "Episodes of WandaVision" }).locator("li");
+  await expect(episodes).toHaveCount(9);
+  await expect(episodes.first()).toContainText("Filmed Before a Live Studio Audience");
+
+  await page.goto("./ja/works?layout=map&work=wandavision");
+  await page.getByRole("button", { name: /のエピソードを表示/ }).click();
+  const first = page
+    .getByRole("list", { name: /のエピソード/ })
+    .locator("li")
+    .first();
+  await expect(first).toContainText("公開収録でお送りします");
+  await expect(first.locator('[lang="en"]')).toHaveText("Filmed Before a Live Studio Audience");
+});
+
+test("a click on the ground outside the card closes it", async ({ page }) => {
+  await page.goto("./?view=map&work=iron-man");
+  await expect(title(page)).toHaveText("Iron Man");
+  // A point on the map's ground: nothing there to press, and not the card.
+  const point = await page.evaluate(() => {
+    for (let y = window.innerHeight - 40; y > window.innerHeight / 2; y -= 37) {
+      for (let x = window.innerWidth - 40; x > window.innerWidth / 2; x -= 41) {
+        const el = document.elementFromPoint(x, y);
+        if (
+          el &&
+          !el.closest(
+            'button, a, input, [role=dialog], [role=toolbar], nav, aside, [data-slot^="detail"], [data-slot="command-bar"], [data-slot="popover-content"]',
+          )
+        )
+          return { x, y };
+      }
+    }
+    return null;
+  });
+  expect(point).not.toBeNull();
+  await page.mouse.click(point!.x, point!.y);
+  await expect(page).not.toHaveURL(/work=/);
+  await expect(title(page)).toHaveCount(0);
+});
+
+test("once anything is watched, what isn't is drawn darker on the map", async ({ page }) => {
+  const dimmed = (name: string) =>
+    page.locator(`button[aria-label^="${name}"] [class*="saturate-"]`);
+  await page.goto("./?view=map");
+  await expect(page.locator('button[aria-label="Iron Man"]')).toBeVisible();
+  // Nothing watched: nothing dimmed.
+  await expect(dimmed("The Incredible Hulk")).toHaveCount(0);
+
+  await page.evaluate(() =>
+    localStorage.setItem("marvel-timeline:watched", JSON.stringify(["iron-man"])),
+  );
+  await page.reload();
+  await expect(dimmed("The Incredible Hulk")).toHaveCount(1);
+  await expect(dimmed("Iron Man (watched)")).toHaveCount(0);
+});

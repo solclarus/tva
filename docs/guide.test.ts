@@ -30,12 +30,12 @@ function specFile(name: string): string | undefined {
   return existsSync(path) ? path : undefined;
 }
 
-// A test's title as written in its file: `test("…"` or `it("…"`, possibly
-// broken across lines by the formatter.
+// A test's title as written in its file: `test("…"`, `it("…"` or
+// `it.each(…)("…"`, possibly broken across lines by the formatter.
 function titles(source: string): string[] {
-  return [...source.matchAll(/\b(?:test|it)\(\s*(["'`])((?:\\.|(?!\1)[^\\])*)\1/g)].map((m) =>
-    m[2].replaceAll("\\'", "'"),
-  );
+  return [
+    ...source.matchAll(/(?:\b(?:test|it)|\.each\([^]*?\))\(\s*(["'`])((?:\\.|(?!\1)[^\\])*)\1/g),
+  ].map((m) => m[2].replaceAll("\\'", "'"));
 }
 
 // Every `name.test.ts`, and every `name › title` (an e2e spec, or a unit

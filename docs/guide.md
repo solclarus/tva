@@ -21,7 +21,7 @@ How to read it: each promise ends with the test that pins it, as _spec › test 
 - A shared link opens the same view. → `map › restores a shared link`, `url-state.test.ts`
 - Each screen has a path of its own; only the works' screens carry the order and filters. → `home › each screen has a path of its own`, `home › only the works' screens carry the works' order and filters`
 - Moving to another screen is a step in history; a selection, the order, the filters and the layout replace the address, so Back returns to the screen before. → `home › Back returns to the screen before`
-- Each screen's page has its own title, description and share picture per language, and the tab title follows the screen. → `home › every screen but home names itself in the link`; the tags per page: **no check**
+- Each screen's page has its own title, description and share picture per language, and the tab title follows the screen. → `home › every screen but home names itself in the link`, `page-meta.test.ts › has its own title, description and picture`
 - The public screens are listed in `sitemap.xml`, without Your progress and Settings. → `page-meta.test.ts`
 
 **Language and theme.**
@@ -34,7 +34,7 @@ How to read it: each promise ends with the test that pins it, as _spec › test 
 - A boot screen draws a timeline with a light running along it, and stays until home's globe has painted; the same picture covers a screen loading inside the app. **No check**
 - An address that isn't a page gets the not-found page, in the language and theme picked in the app, with links to home and the works. → `i18n › the not-found page speaks the language picked in the app`
 - It installs to a home screen; there's no service worker, so every visit loads the latest data. → `map › the app can be installed`
-- Dragging never selects text and pictures don't drag away, except on the reading pages. **No check**
+- Dragging never selects text and pictures don't drag away, except on the reading pages. → `a11y › it reads as an app`
 - Every screen passes axe's checks for contrast, roles and labels. → `axe` (each screen and the card)
 
 ## The card
@@ -44,12 +44,12 @@ The selection lives in one card, floating over the view (on a phone a sheet from
 - Picking a work opens its card; switching works keeps it in place; a selection stays in view below it (on a phone between 30% and 70% of the height). → `map › switching works keeps the detail panel in place`, `card.phone › an open card leaves its selection in view below it`, `focus.phone › a phone fits a selection between 30% and 70%`
 - It holds the poster, the title, what the work is (kind, franchise and phase, Earths, release date with days to go, running time, where it streams by subscription in Japan via JustWatch). → `watch-first › the card says where a work streams in Japan`; the other properties: **no check**
 - **Watch first** folds out everything to watch before the work in order, with the total time; a work with none says you can start there; picking one moves the card, ‹ steps back. → `watch-first › the card folds out what to watch first`, `watch-first › a work with no prerequisites says you can start there`, `watch-order.test.ts`
-- **Everything before** over the list switches between everything however far back and only the direct prerequisites, remembered on the device. → `watch-order.test.ts › takes a goal alone with its direct prerequisites`; the switch itself: **no check**
+- **Everything before** over the list switches between everything however far back and only the direct prerequisites, remembered on the device. → `watch-order.test.ts › takes a goal alone with its direct prerequisites`, `watch-first › Everything before switches to only what a work builds on directly`
 - **Cast** lists who's in it, credited first, then cameos; each opens their card. → `characters › a work's characters open their own card`, `characters.test.ts › lists a work's characters, credited first`
-- **Episodes**, for a series or an animated season: each episode's number, title, air date and length, in Japanese over the original title. **No check**
+- **Episodes**, for a series or an animated season: each episode's number, title, air date and length, in Japanese over the original title. → `watch-first › a series' card lists its episodes`
 - The list in the card shows its last work in full, and on a short phone the card stays clear of the bar. → `card-list › the card's list shows its last work in full`, `card-list › on a short phone the card stays clear of the command bar`
 - One button folds the card to its poster's height and back, keeping the selection and the size for the next card. → `card.phone › the card folds and unfolds with one button`
-- ✕ or Escape closes it, and so does a click outside it that picks nothing else; moving to another screen closes it, but the works' map and list keep it. → `home › moving to another screen closes the card`; the click outside: **no check**
+- ✕ or Escape closes it, and so does a click outside it that picks nothing else; moving to another screen closes it, but the works' map and list keep it. → `home › moving to another screen closes the card`, `watch-first › a click on the ground outside the card closes it`
 - On a phone a swipe up closes the sheet and one down unfolds it. **No check**
 - A picked poster sends a ring of light out every few seconds, so it isn't lost on a large map. **No check**
 
@@ -102,7 +102,7 @@ How the works are laid out: a **Map**, a **List** or **Tiles**, in one **Order**
 **The list and tiles.** A section per franchise (or Earth), the MCU's first and phase by phase, the One-Shots in the phase running when they came out; on the timelines a section per decade. Sections fold, remembered on the device.
 
 - → `list.test.ts`, `map › the list heads the MCU's works phase by phase`, `list.phone › on a phone, picking a work in the list highlights its relatives`
-- Section folding: **no check**
+- Sections fold from their heading and stay folded. → `list.phone › a section of the list folds away from its heading`
 
 **Filters** (in View): films, series and animation each on or off, hidden works bridged so lines still connect; group by franchise or Earth; tap a chip to hide a group, long-press or right-click to show only it; a dot on View marks filters changed. Posters or title logos, remembered.
 
@@ -113,7 +113,7 @@ How the works are laid out: a **Map**, a **List** or **Tiles**, in one **Order**
 The card's **Watched** marks a work, remembered on the device. Watched works carry a check in the list; once anything is watched, what isn't is drawn darker on the map, tiles and timelines (never on home).
 
 - Marks are remembered and leave time left in watch-first lists. → `watch-first › watched works are marked, leave time left, and are remembered`, `watched.test.ts`
-- The darker drawing of what isn't watched. **No check**
+- The darker drawing of what isn't watched. → `watch-first › once anything is watched, what isn't is drawn darker`
 - **Mark several** (or a long press on a work) starts marking: each tap is kept at once, shift-click flips a run, **Select all** a section or phase, a bar counts what changed and holds Done; only works already out can be marked. → `watch-first › marking several works in the list keeps each as it's tapped`, `watch-first › a long press on a work in the list starts picking`, `watch-first › a whole list is marked at once`
 - Settings clears every mark, after a second press. → `first-steps › clearing every mark in Settings asks again`
 
