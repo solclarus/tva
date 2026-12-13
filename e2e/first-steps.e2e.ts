@@ -68,7 +68,7 @@ test("picking opens its tile out over the map; Back closes it, marking nothing",
 }) => {
   await page.goto("./");
   const home = page.getByRole("main", { name: "Home" });
-  const map = home.getByRole("region", { name: "Connections map" });
+  const map = home.getByRole("region", { name: "Works", exact: true });
   await expect(map).toBeVisible();
   await home.getByRole("button", { name: /^Some/ }).click();
   await expect(map).toBeHidden();

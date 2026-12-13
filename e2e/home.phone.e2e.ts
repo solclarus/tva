@@ -16,10 +16,10 @@ test("on a phone home stacks the tiles in the computer's order, the map, the cha
     await top("Up next"),
     await top("Your watching"),
     await top("Routes"),
-    await top("Connections map"),
+    await top("Coming"),
+    await top("Works"),
     await top("Characters"),
     await top("Places"),
-    await top("Coming"),
   ];
   expect([...order].sort((a, b) => a - b)).toEqual(order);
 
