@@ -74,7 +74,10 @@ export function NextWork({
         >
           <Poster key={work.id} work={work} loading="eager" />
         </button>
-        <span className="flex min-w-0 flex-1 flex-col">
+        {/* A container, so the watched button drops its name where the
+            column is too narrow for it and the tabs both (a phone in
+            English). */}
+        <span className="@container flex min-w-0 flex-1 flex-col">
           <button
             type="button"
             onClick={() => onOpen(work.id)}
@@ -144,7 +147,12 @@ export function NextWork({
                 {releaseIn(work)}
               </span>
             ) : (
-              <WatchedToggle work={work} labeled onToggled={(on) => on && setMarked(work)} />
+              <WatchedToggle
+                work={work}
+                labeled
+                shrinks
+                onToggled={(on) => on && setMarked(work)}
+              />
             )}
           </span>
         </span>

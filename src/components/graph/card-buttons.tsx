@@ -179,10 +179,13 @@ export function ShareProgress({
 export function WatchedToggle({
   work,
   labeled = false,
+  shrinks = false,
   onToggled,
 }: {
   work: WorkNode;
   labeled?: boolean;
+  // Named only while its @container is wide enough, else the status alone.
+  shrinks?: boolean;
   // Told after a switch, as home's next work is, to offer an undo.
   onToggled?: (watched: boolean) => void;
 }) {
@@ -203,10 +206,15 @@ export function WatchedToggle({
       className={cn(
         "inline-flex h-7 shrink-0 items-center justify-center gap-2 rounded-item border border-tint/12 text-xs text-muted-foreground transition-colors hover:border-tint/25 hover:bg-tint/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-pressed:text-foreground",
         labeled ? "pr-3 pl-2" : "w-7",
+        labeled && shrinks && "@max-[15rem]:w-7 @max-[15rem]:px-0",
       )}
     >
       <WatchedStatus watched={watched} />
-      {labeled && <span aria-hidden>{t.watched}</span>}
+      {labeled && (
+        <span aria-hidden className={cn(shrinks && "@max-[15rem]:hidden")}>
+          {t.watched}
+        </span>
+      )}
     </button>
   );
 }
