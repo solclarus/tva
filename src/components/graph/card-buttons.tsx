@@ -31,7 +31,7 @@ function XMark({ className }: { className?: string }) {
 }
 
 const SHARE_ACTION =
-  "inline-flex h-9 items-center gap-2 rounded-full border border-tint/10 bg-tint/5 px-4 text-xs transition-colors hover:bg-tint/10 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none";
+  "inline-flex h-9 items-center gap-2 rounded-full border border-tint/10 bg-tint/5 px-4 text-xs transition-colors max-sm:w-11 max-sm:justify-center max-sm:px-0 hover:bg-tint/10 focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none";
 
 export const ICON_BUTTON =
   "rounded-full p-1 text-muted-foreground transition-colors hover:bg-tint/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none";
@@ -85,7 +85,7 @@ export function ShareProgress({
         .sort((a, b) => a.releaseDate.localeCompare(b.releaseDate)),
     ];
     const next = RECOMMENDED.filter((w) => !watchedIds.has(w.id));
-    const blob = await progressImage(progress, t, site, { watched, next }, shareName());
+    const blob = await progressImage(progress, t, { watched, next }, shareName());
     const file = new File([blob], "tva-progress.png", { type: "image/png" });
     if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
       // Dismissing the sheet rejects; nothing to do then.
@@ -135,6 +135,7 @@ export function ShareProgress({
             />
           )}
           <p className="mt-3 text-xs text-muted-foreground">{text}</p>
+          {/* On a phone the four fit a row as icons, still named for screen readers. */}
           <div className="mt-4 flex flex-wrap gap-2">
             {/* X takes no picture from a link: save or copy it to attach. */}
             <a
@@ -144,11 +145,11 @@ export function ShareProgress({
               className={action}
             >
               <XMark className="size-4" />
-              {t.postOnX}
+              <span className="max-sm:sr-only">{t.postOnX}</span>
             </a>
             <a href={image?.url} download="tva-progress.png" className={action}>
               <Download className="size-4" aria-hidden />
-              {t.saveImage}
+              <span className="max-sm:sr-only">{t.saveImage}</span>
             </a>
             <button type="button" onClick={copyImage} className={action}>
               {copied === "image" ? (
@@ -156,7 +157,7 @@ export function ShareProgress({
               ) : (
                 <ImageIcon className="size-4" aria-hidden />
               )}
-              {t.copyImage}
+              <span className="max-sm:sr-only">{t.copyImage}</span>
             </button>
             <button type="button" onClick={copyText} className={action}>
               {copied === "text" ? (
@@ -164,7 +165,7 @@ export function ShareProgress({
               ) : (
                 <Copy className="size-4" aria-hidden />
               )}
-              {t.copyText}
+              <span className="max-sm:sr-only">{t.copyText}</span>
             </button>
           </div>
           <output className="sr-only">{copied ? t.copied : ""}</output>
