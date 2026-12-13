@@ -41,7 +41,7 @@ E2E runs with reduced motion (the globes' animation loops off) and two workers l
 - Strings shown to people go through `src/lib/i18n.tsx`, in English and Japanese both.
 - Animation durations go through `motionMs` (`src/lib/motion.ts`) so reduced motion gets 0.
 - three.js (globe, space) loads only when its view is first shown; keep it out of the main chunk.
-- Behavior changes update the matching paragraph of `docs/guide.md` in the same commit. README.md changes only when a whole screen comes or goes.
+- A behavior change lands with a test that fails without it, and updates its promise in `docs/guide.md` with the test's name (`docs/guide.test.ts` fails on a name that matches no test). A promise marked **No check** is a gap: closing one is welcome. README.md changes only when a whole screen comes or goes.
 
 ## Comments
 
