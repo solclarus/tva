@@ -118,7 +118,7 @@ test("home leads into the views: the story calendar, and the list to mark severa
   await page.goto("./");
   const home = page.getByRole("main", { name: "Home" });
   await home
-    .getByRole("region", { name: "Connections map" })
+    .getByRole("region", { name: "Works", exact: true })
     .getByRole("button", { name: "Timeline" })
     .click();
   // The map, this device's way to show the works, on its story calendar.

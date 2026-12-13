@@ -93,8 +93,8 @@ export function HomeView({
       </header>
       {/* A bento of tiles on a computer, two rows split differently so it
           doesn't read as columns: the top row yours (Up next, your
-          watching, the routes), as tall as Up next needs, the bottom the
-          previews and what's coming, taking the rest. It fits the screen:
+          watching, the routes), as tall as Up next needs, the bottom what's
+          coming and the previews, taking the rest. It fits the screen:
           home never scrolls there. A phone stacks the tiles in the same
           order, the top row's left to right, then the bottom's. */}
       <m.div
@@ -155,12 +155,25 @@ export function HomeView({
           <RouteRows onPick={onOpenRoute} scroll />
         </Widget>
 
+        <Widget
+          icon={CalendarClock}
+          title={t.upcoming}
+          className={cn("lg:col-span-3 lg:overflow-hidden", picking && asking && "lg:hidden")}
+        >
+          <Coming
+            selectedId={selectedId}
+            onOpen={onOpenWork}
+            onOpenRoute={onOpenRoute}
+            skip={soon?.id}
+          />
+        </Widget>
+
         {/* The views as pictures that move on their own, ways into the
             real ones; on a phone each a fixed height, as there's no row to
             fill. The timelines are a link away. */}
         <Widget
-          icon={ICON.connections}
-          title={t.connectionsMap}
+          icon={ICON.works}
+          title={t.displayWorks}
           className={cn("h-80 lg:col-span-3 lg:h-auto", picking && asking && "lg:hidden")}
           actions={[
             { label: t.modeRelease, onClick: () => onExplore("works", "release") },
@@ -192,19 +205,6 @@ export function HomeView({
             selectedId={selectedId}
             followId={showing}
             onOpenPlaces={() => onExplore("places")}
-          />
-        </Widget>
-
-        <Widget
-          icon={CalendarClock}
-          title={t.upcoming}
-          className={cn("lg:col-span-3 lg:overflow-hidden", picking && asking && "lg:hidden")}
-        >
-          <Coming
-            selectedId={selectedId}
-            onOpen={onOpenWork}
-            onOpenRoute={onOpenRoute}
-            skip={soon?.id}
           />
         </Widget>
       </m.div>
