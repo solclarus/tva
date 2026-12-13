@@ -92,11 +92,11 @@ export function HomeView({
         <Brand tagline />
       </header>
       {/* A bento of tiles on a computer, two rows split differently so it
-          doesn't read as columns; the top row as tall as Up next needs,
-          the bottom taking the rest. It fits the screen: home never
-          scrolls there. A phone stacks the tiles, Up next first and how far
-          along you are under it, then the previews as ways into the other
-          screens. */}
+          doesn't read as columns: the top row yours (Up next, your
+          watching, the routes), as tall as Up next needs, the bottom the
+          previews and what's coming, taking the rest. It fits the screen:
+          home never scrolls there. A phone stacks the tiles in the same
+          order, the top row's left to right, then the bottom's. */}
       <m.div
         variants={{ shown: { transition: { staggerChildren: 0.05 } } }}
         initial="hidden"
@@ -109,10 +109,7 @@ export function HomeView({
             title={t.firstTitle}
             // Picking wants room: it opens out over the tiles beside it, your
             // progress and the routes left in view. Else as tall as Up next.
-            className={cn(
-              "order-1 lg:order-0",
-              picking ? "lg:col-span-9 lg:row-span-2" : "lg:col-span-5 lg:h-112",
-            )}
+            className={cn(picking ? "lg:col-span-9 lg:row-span-2" : "lg:col-span-5 lg:h-112")}
           >
             <FirstSteps onOpenRoute={onOpenRoute} onPicking={setPicking} />
           </Widget>
@@ -121,7 +118,7 @@ export function HomeView({
             icon={Play}
             title={t.homeNext}
             actions={[{ label: t.homeMarkMany, onClick: onMarkInList }]}
-            className="order-1 lg:order-0 lg:col-span-5"
+            className="lg:col-span-5"
           >
             <p className="-mt-1 font-mono text-xs text-muted-foreground tabular-nums">
               {next ? t.homeRailCount(index + 1, RECOMMENDED.length) : t.homeCaughtUp}
@@ -135,16 +132,36 @@ export function HomeView({
           </Widget>
         )}
 
+        <Widget
+          icon={ChartColumnBig}
+          title={t.progress}
+          // Your watching lives here: share it from its heading.
+          tool={progress.works.watched > 0 && <ShareProgress progress={progress} />}
+          className="lg:col-span-3"
+        >
+          <Gauge works={progress.works} minutes={progress.minutes} />
+          <FranchiseBars franchises={progress.franchises} />
+        </Widget>
+
+        <Widget
+          icon={RouteIcon}
+          title={t.routes}
+          // Its list scrolls inside: the row's height is Up next's to set.
+          className={cn(
+            "lg:overflow-hidden lg:contain-size",
+            picking && asking ? "lg:col-span-3" : "lg:col-span-4",
+          )}
+        >
+          <RouteRows onPick={onOpenRoute} scroll />
+        </Widget>
+
         {/* The views as pictures that move on their own, ways into the
             real ones; on a phone each a fixed height, as there's no row to
             fill. The timelines are a link away. */}
         <Widget
           icon={ICON.connections}
           title={t.connectionsMap}
-          className={cn(
-            "order-3 h-80 lg:order-0 lg:col-span-4 lg:col-start-6 lg:row-start-1 lg:h-auto",
-            picking && asking && "lg:hidden",
-          )}
+          className={cn("h-80 lg:col-span-3 lg:h-auto", picking && asking && "lg:hidden")}
           actions={[
             { label: t.modeRelease, onClick: () => onExplore("works", "release") },
             { label: t.modeChronology, onClick: () => onExplore("works", "chronology") },
@@ -159,39 +176,9 @@ export function HomeView({
         </Widget>
 
         <Widget
-          icon={ChartColumnBig}
-          title={t.progress}
-          // Your watching lives here: share it from its heading.
-          tool={progress.works.watched > 0 && <ShareProgress progress={progress} />}
-          className="order-2 lg:order-0 lg:col-span-3 lg:col-start-10 lg:row-start-1"
-        >
-          <Gauge works={progress.works} minutes={progress.minutes} />
-          <FranchiseBars franchises={progress.franchises} />
-        </Widget>
-
-        <Widget
-          icon={CalendarClock}
-          title={t.upcoming}
-          className={cn(
-            "order-6 lg:order-0 lg:col-span-3 lg:row-start-2 lg:overflow-hidden",
-            picking && asking && "lg:hidden",
-          )}
-        >
-          <Coming
-            selectedId={selectedId}
-            onOpen={onOpenWork}
-            onOpenRoute={onOpenRoute}
-            skip={soon?.id}
-          />
-        </Widget>
-
-        <Widget
           icon={Users}
           title={t.displayCharacters}
-          className={cn(
-            "order-4 h-80 lg:order-0 lg:col-span-3 lg:col-start-4 lg:row-start-2 lg:h-auto",
-            picking && asking && "lg:hidden",
-          )}
+          className={cn("h-80 lg:col-span-3 lg:h-auto", picking && asking && "lg:hidden")}
         >
           <Cast onOpenCharacters={() => onExplore("characters")} />
         </Widget>
@@ -199,10 +186,7 @@ export function HomeView({
         <Widget
           icon={Earth}
           title={t.displayPlaces}
-          className={cn(
-            "order-5 h-80 lg:order-0 lg:col-span-3 lg:col-start-7 lg:row-start-2 lg:h-auto",
-            picking && asking && "lg:hidden",
-          )}
+          className={cn("h-80 lg:col-span-3 lg:h-auto", picking && asking && "lg:hidden")}
         >
           <Horizon
             selectedId={selectedId}
@@ -212,11 +196,16 @@ export function HomeView({
         </Widget>
 
         <Widget
-          icon={RouteIcon}
-          title={t.routes}
-          className="order-7 lg:order-0 lg:col-span-3 lg:col-start-10 lg:row-start-2 lg:overflow-hidden"
+          icon={CalendarClock}
+          title={t.upcoming}
+          className={cn("lg:col-span-3 lg:overflow-hidden", picking && asking && "lg:hidden")}
         >
-          <RouteRows onPick={onOpenRoute} scroll />
+          <Coming
+            selectedId={selectedId}
+            onOpen={onOpenWork}
+            onOpenRoute={onOpenRoute}
+            skip={soon?.id}
+          />
         </Widget>
       </m.div>
       {cardShown && <CardShade />}
