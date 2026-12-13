@@ -9,6 +9,8 @@ import {
   type UrlState,
 } from "@/lib/url-state";
 
+import { PAGES, screenTitle } from "../../../page-meta";
+
 // Mirrors the view into the address so any state can be shared as a link:
 // the path is the viewer's language and the screen (`/ja/works`), so a
 // copied address unfurls in that language and names where it opens (see
@@ -47,5 +49,8 @@ export function useUrlSync({
       "",
       `/${locale}${page ? `/${page}` : ""}${search}${window.location.hash}`,
     );
+    // The tab names the screen as the address does, as the built page for
+    // that address would.
+    document.title = page ? screenTitle(locale, page) : PAGES[locale].title;
   }, [mode, selectedId, groupBy, visibleGroups, media, display, listFocus, locale]);
 }

@@ -22,6 +22,7 @@ import { Brand } from "../brand";
 import { ShareProgress } from "../card-buttons";
 import { CardShade } from "../card-parts";
 import { ICON } from "../icons";
+import { PhoneHeader } from "../phone-header";
 import type { DisplayTarget } from "../views";
 import { Cast } from "./cast";
 import { FirstSteps } from "./first-steps";
@@ -80,15 +81,21 @@ export function HomeView({
         "px-4 pt-5 pb-28 sm:px-6 lg:py-5 lg:pr-28 lg:pl-8 xl:pr-8",
       )}
     >
+      <PhoneHeader
+        icon={ICON.home}
+        screen={t.displayHome}
+        className="-top-5 -mx-4 -mt-5 mb-4 sm:-mx-6"
+      />
       {/* What this is, above everything; a computer wide enough has it in
-          the sidebar. */}
-      <header className="mb-section lg:mb-block xl:hidden">
+          the sidebar, a phone in its bar. */}
+      <header className="mb-block hidden lg:block xl:hidden">
         <Brand tagline />
       </header>
       {/* A bento of tiles on a computer, two rows split differently so it
           doesn't read as columns; the top row as tall as Up next needs,
           the bottom taking the rest. It fits the screen: home never
-          scrolls there. A phone stacks the tiles, Up next first. */}
+          scrolls there. A phone stacks the tiles, Up next first, then the
+          previews as ways into the other screens. */}
       <m.div
         variants={{ shown: { transition: { staggerChildren: 0.05 } } }}
         initial="hidden"
@@ -127,13 +134,14 @@ export function HomeView({
           </Widget>
         )}
 
-        {/* The two views as pictures that move on their own, ways into the
-            real ones: a computer's alone. The timelines are a link away. */}
+        {/* The views as pictures that move on their own, ways into the
+            real ones; on a phone each a fixed height, as there's no row to
+            fill. The timelines are a link away. */}
         <Widget
           icon={ICON.connections}
           title={t.connectionsMap}
           className={cn(
-            "hidden lg:col-span-4 lg:col-start-6 lg:row-start-1 lg:flex",
+            "order-2 h-80 lg:order-0 lg:col-span-4 lg:col-start-6 lg:row-start-1 lg:h-auto",
             picking && asking && "lg:hidden",
           )}
           actions={[
@@ -154,7 +162,7 @@ export function HomeView({
           title={t.progress}
           // Your watching lives here: share it from its heading.
           tool={progress.works.watched > 0 && <ShareProgress progress={progress} />}
-          className="order-3 lg:order-0 lg:col-span-3 lg:col-start-10 lg:row-start-1"
+          className="order-6 lg:order-0 lg:col-span-3 lg:col-start-10 lg:row-start-1"
         >
           <Gauge works={progress.works} minutes={progress.minutes} />
           <FranchiseBars franchises={progress.franchises} />
@@ -164,7 +172,7 @@ export function HomeView({
           icon={CalendarClock}
           title={t.upcoming}
           className={cn(
-            "order-2 lg:order-0 lg:col-span-3 lg:row-start-2 lg:overflow-hidden",
+            "order-5 lg:order-0 lg:col-span-3 lg:row-start-2 lg:overflow-hidden",
             picking && asking && "lg:hidden",
           )}
         >
@@ -180,7 +188,7 @@ export function HomeView({
           icon={Users}
           title={t.displayCharacters}
           className={cn(
-            "hidden lg:col-span-3 lg:col-start-4 lg:row-start-2 lg:flex lg:overflow-hidden",
+            "order-3 h-80 lg:order-0 lg:col-span-3 lg:col-start-4 lg:row-start-2 lg:h-auto",
             picking && asking && "lg:hidden",
           )}
         >
@@ -191,7 +199,7 @@ export function HomeView({
           icon={Earth}
           title={t.displayPlaces}
           className={cn(
-            "hidden lg:col-span-3 lg:col-start-7 lg:row-start-2 lg:flex lg:overflow-hidden",
+            "order-4 h-80 lg:order-0 lg:col-span-3 lg:col-start-7 lg:row-start-2 lg:h-auto",
             picking && asking && "lg:hidden",
           )}
         >
@@ -205,7 +213,7 @@ export function HomeView({
         <Widget
           icon={RouteIcon}
           title={t.routes}
-          className="order-4 lg:order-0 lg:col-span-3 lg:col-start-10 lg:row-start-2 lg:overflow-hidden"
+          className="order-7 lg:order-0 lg:col-span-3 lg:col-start-10 lg:row-start-2 lg:overflow-hidden"
         >
           <RouteRows onPick={onOpenRoute} scroll />
         </Widget>

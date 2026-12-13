@@ -18,7 +18,9 @@ import { cn } from "@/lib/utils";
 
 import { CardShade } from "./card-parts";
 import { FOLD_AREA, FoldButton, useFoldClicks } from "./fold";
+import { ICON } from "./icons";
 import { EarthTag, FranchiseTag, GROUP_TAG } from "./medium-badge";
+import { PhoneHeader } from "./phone-header";
 import { SelectionBar } from "./selection-bar";
 import { WorkRow, WorkTile } from "./work-row";
 
@@ -176,6 +178,11 @@ export function ListView({
         "pt-4 lg:pt-20 xl:pt-[calc(var(--top)+2rem)] xl:pl-6",
       )}
     >
+      <PhoneHeader
+        icon={ICON.works}
+        screen={t.displayWorks}
+        className="-top-4 -mx-3 -mt-4 mb-3 sm:-mx-6"
+      />
       {/* Sections close together, an open one's room after its works: a
           folded one is its heading alone, close under the last. */}
       <div ref={foldArea} className="@container mx-auto flex w-full max-w-7xl flex-col gap-3">
@@ -194,8 +201,8 @@ export function ListView({
                 selecting && wholeOn(section.works, bulk.isOn) && PICKED,
               )}
             >
-              <div className={cn("flex items-center justify-between gap-2", !shut && "mb-head")}>
-                <h2 className="min-w-0 flex-1 text-sm font-medium text-muted-foreground">
+              <div className={cn("relative", !shut && "mb-head")}>
+                <h2 className="min-w-0 text-sm font-medium text-muted-foreground">
                   <FoldButton open={!shut} onToggle={() => folded.toggle(key)}>
                     {section.kind !== "group" ? (
                       sectionLabel(section)
@@ -209,11 +216,14 @@ export function ListView({
                     </span>
                   </FoldButton>
                 </h2>
-                {/* Its room kept while not marking (hidden), so the
-                  heading doesn't grow, and the list doesn't move, as marking
-                  starts. */}
+                {/* Over the heading's end rather than beside it, so the
+                  heading (and a folded one's band) runs the full width and
+                  doesn't change as marking starts. */}
                 <span
-                  className={cn(!selecting && "invisible")}
+                  className={cn(
+                    "absolute top-1/2 right-1 -translate-y-1/2",
+                    !selecting && "invisible",
+                  )}
                   aria-hidden={!selecting || undefined}
                 >
                   <SelectAll

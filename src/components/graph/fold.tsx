@@ -28,7 +28,7 @@ export function FoldButton({
       onClick={onToggle}
       aria-expanded={open}
       className={cn(
-        "-ml-1 flex w-full flex-col gap-1 rounded-surface px-2 py-1.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none",
+        "-mx-1 flex w-[calc(100%+0.5rem)] flex-col gap-1 rounded-surface px-2 py-1.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none",
         !open && "bg-tint/6",
       )}
     >
