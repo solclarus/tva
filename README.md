@@ -26,14 +26,15 @@ Something wrong or missing? [Open an issue](https://github.com/solclarus/tva/iss
 
 ## Development
 
+Node 24 and pnpm (`corepack enable`):
+
 ```sh
 pnpm install
-pnpm dev      # dev server
-pnpm test     # unit tests
-pnpm lint     # oxlint
+pnpm dev      # http://localhost:5799
+pnpm test     # unit tests and the data rules
 ```
 
-CI checks every pull request and deploys `main` to Cloudflare.
+[CONTRIBUTING.md](CONTRIBUTING.md) covers the checks, the end-to-end tests and pull requests. CI checks every pull request and deploys `main` to Cloudflare.
 
 ## License
 
