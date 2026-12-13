@@ -1,14 +1,15 @@
-import { posterUrl, type WorkNode } from "@/data/works";
+import { FRANCHISE_META, type Franchise } from "@/data/works";
 import type { Messages } from "@/lib/i18n";
 import type { Progress } from "@/lib/progress";
 
-// Your watching as a picture to share: 1200×630 (the size link previews
-// use), in the app's hologram colors. On the left the figures; on the right
-// a wall of posters, those watched lit (in the recommended order) and then what's next
-// in the recommended order, dim, so the picture shows what's done and what's
-// left at a glance. TMDB's image CDN allows reading its posters into a
-// canvas (it sends Access-Control-Allow-Origin: *).
-export const IMAGE = { width: 1200, height: 630 };
+// Your watching as a picture to share, in the app's hologram colors: the
+// figures, then every franchise a row with its bar in its color. Wide is the
+// size link previews and X use; story is Instagram's 9:16.
+export type ImageFormat = "wide" | "story";
+export const IMAGE_SIZE: Record<ImageFormat, { width: number; height: number }> = {
+  wide: { width: 1200, height: 630 },
+  story: { width: 1080, height: 1920 },
+};
 
 const COLORS = {
   ground: "#060d17",
@@ -22,13 +23,67 @@ const FONT =
   '"Gen Interface JP", "Hiragino Sans", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif';
 const MONO = '"Geist Mono Variable", ui-monospace, Menlo, monospace';
 
-// The wall: columns of posters running off the right and bottom edges.
-const WALL = { left: 600, top: -40, width: 112, height: 168, gap: 12, cols: 6, rows: 4 };
+// Where each part goes, and how large, for each shape. The story is the
+// wide picture's left column and right column stacked, everything larger,
+// kept clear of the top and bottom, where Instagram lays its own controls.
+interface Layout {
+  left: number;
+  markY: number;
+  mark: number;
+  brand: number;
+  titleY: number;
+  title: number;
+  countY: number;
+  count: number;
+  total: number;
+  shareY: number;
+  shareSize: number;
+  bar: number;
+  timeY: number;
+  time: number;
+  rows: { x: number; y: number; width: number; label: number; gap: number; size: number };
+}
+
+const LAYOUTS: Record<ImageFormat, Layout> = {
+  wide: {
+    left: 72,
+    markY: 60,
+    mark: 44,
+    brand: 26,
+    titleY: 160,
+    title: 24,
+    countY: 300,
+    count: 132,
+    total: 44,
+    shareY: 370,
+    shareSize: 40,
+    bar: 300,
+    timeY: 430,
+    time: 24,
+    rows: { x: 620, y: 92, width: 508, label: 210, gap: 58, size: 22 },
+  },
+  story: {
+    left: 96,
+    markY: 280,
+    mark: 64,
+    brand: 38,
+    titleY: 450,
+    title: 40,
+    countY: 680,
+    count: 240,
+    total: 72,
+    shareY: 790,
+    shareSize: 64,
+    bar: 560,
+    timeY: 880,
+    time: 40,
+    rows: { x: 96, y: 1010, width: 888, label: 380, gap: 72, size: 34 },
+  },
+};
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image();
-    img.crossOrigin = "anonymous";
     const timer = setTimeout(() => resolve(null), 4000);
     img.onload = () => {
       clearTimeout(timer);
@@ -42,164 +97,140 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
-function roundedRect(
+// A franchise's color as the stylesheet has it: the same class the app's
+// bars use, read back from an element carrying it.
+function colorOf(franchise: Franchise): string {
+  const probe = document.createElement("span");
+  probe.className = FRANCHISE_META[franchise].colorClass;
+  probe.style.display = "none";
+  document.body.append(probe);
+  const color = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+  return color || COLORS.accent;
+}
+
+function bar(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
-  w: number,
-  h: number,
-  r: number,
+  width: number,
+  height: number,
+  share: number,
+  color: string,
 ) {
+  ctx.fillStyle = COLORS.track;
   ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
+  ctx.roundRect(x, y, width, height, height / 2);
+  ctx.fill();
+  if (share <= 0) return;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.roundRect(x, y, Math.max(height, width * share), height, height / 2);
+  ctx.fill();
 }
 
-export async function progressImage(
-  progress: Progress,
-  t: Messages,
-  // Watched works, in the recommended order, then the next ones to watch.
-  wall: { watched: WorkNode[]; next: WorkNode[] },
+export async function progressImage({
+  progress,
+  t,
+  franchiseLabel,
+  name,
+  format,
+}: {
+  progress: Progress;
+  t: Messages;
+  franchiseLabel: (franchise: Franchise) => string;
   // The name to share it under, if the viewer gave one (Settings).
-  name?: string,
-): Promise<Blob> {
+  name?: string;
+  format: ImageFormat;
+}): Promise<Blob> {
+  const { width, height } = IMAGE_SIZE[format];
+  const layout = LAYOUTS[format];
+  const { works, minutes, franchises } = progress;
+  const heading = name ? t.progressOf(name) : t.progress;
+  const labels = franchises.map((f) => franchiseLabel(f.franchise));
+
   // The font comes in slices by character: ask for the ones this text uses.
-  const text = [name ? t.progressOf(name) : t.progress, t.statTime, t.byPhase, "0123456789%/"].join(
-    "",
-  );
+  const text = [heading, t.statTime, t.byFranchise, ...labels, "0123456789%/"].join("");
   const fonts = Promise.all(
     ["400", "600"].map((weight) => document.fonts.load(`${weight} 40px "Gen Interface JP"`, text)),
   ).catch(() => {});
-  const slots = WALL.cols * WALL.rows;
-  const shown = [
-    ...wall.watched.slice(0, slots).map((work) => ({ work, lit: true })),
-    ...wall.next.slice(0, Math.max(0, slots - wall.watched.length)).map((work) => ({
-      work,
-      lit: false,
-    })),
-  ];
-  const [images, mark] = await Promise.all([
-    Promise.all(shown.map(({ work }) => loadImage(posterUrl(work, "w185")))),
-    loadImage("/favicon-dark.svg"),
-    fonts,
-  ]);
+  const [mark] = await Promise.all([loadImage("/favicon-dark.svg"), fonts]);
 
   const canvas = document.createElement("canvas");
-  canvas.width = IMAGE.width;
-  canvas.height = IMAGE.height;
+  canvas.width = width;
+  canvas.height = height;
   const ctx = canvas.getContext("2d")!;
-  const { works, minutes, phases } = progress;
   const share = works.total > 0 ? works.watched / works.total : 0;
 
   ctx.fillStyle = COLORS.ground;
-  ctx.fillRect(0, 0, IMAGE.width, IMAGE.height);
+  ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = COLORS.grid;
-  for (let x = 0; x < IMAGE.width; x += 40) ctx.fillRect(x, 0, 1, IMAGE.height);
-  for (let y = 0; y < IMAGE.height; y += 40) ctx.fillRect(0, y, IMAGE.width, 1);
-
-  // The wall, each column a little lower than the last, like a shelf seen
-  // at an angle.
-  shown.forEach(({ lit }, i) => {
-    const col = i % WALL.cols;
-    const row = Math.floor(i / WALL.cols);
-    const x = WALL.left + col * (WALL.width + WALL.gap);
-    const y = WALL.top + row * (WALL.height + WALL.gap) + col * 22;
-    const img = images[i];
-    ctx.save();
-    roundedRect(ctx, x, y, WALL.width, WALL.height, 6);
-    ctx.clip();
-    ctx.globalAlpha = lit ? 1 : 0.22;
-    if (img) ctx.drawImage(img, x, y, WALL.width, WALL.height);
-    else {
-      ctx.fillStyle = "#132238";
-      ctx.fillRect(x, y, WALL.width, WALL.height);
-    }
-    ctx.restore();
-    if (lit) {
-      ctx.save();
-      ctx.strokeStyle = "rgba(92, 214, 255, 0.85)";
-      ctx.lineWidth = 2;
-      ctx.shadowColor = COLORS.accent;
-      ctx.shadowBlur = 14;
-      roundedRect(ctx, x, y, WALL.width, WALL.height, 6);
-      ctx.stroke();
-      ctx.restore();
-    }
-  });
-  // The wall fades into the ground toward the figures.
-  const fade = ctx.createLinearGradient(520, 0, 820, 0);
-  fade.addColorStop(0, COLORS.ground);
-  fade.addColorStop(1, "rgba(6, 13, 23, 0)");
-  ctx.fillStyle = fade;
-  ctx.fillRect(0, 0, 820, IMAGE.height);
-  ctx.fillStyle = COLORS.ground;
-  ctx.fillRect(0, 0, 520, IMAGE.height);
-  const glow = ctx.createRadialGradient(150, 120, 0, 150, 120, 520);
+  for (let x = 0; x < width; x += 40) ctx.fillRect(x, 0, 1, height);
+  for (let y = 0; y < height; y += 40) ctx.fillRect(0, y, width, 1);
+  const glowX = layout.left + 80;
+  const glowY = layout.markY + 60;
+  const glow = ctx.createRadialGradient(glowX, glowY, 0, glowX, glowY, width * 0.5);
   glow.addColorStop(0, "rgba(92, 214, 255, 0.16)");
   glow.addColorStop(1, "rgba(92, 214, 255, 0)");
   ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, 820, IMAGE.height);
+  ctx.fillRect(0, 0, width, height);
 
-  const left = 72;
+  const { left } = layout;
   ctx.textBaseline = "alphabetic";
   // The mark and the name.
-  if (mark) ctx.drawImage(mark, left, 60, 44, 44);
+  if (mark) ctx.drawImage(mark, left, layout.markY, layout.mark, layout.mark);
   ctx.fillStyle = COLORS.text;
-  ctx.font = `700 26px ${MONO}`;
-  ctx.fillText("TVA", left + 58, 92);
+  ctx.font = `700 ${layout.brand}px ${MONO}`;
+  ctx.fillText("TVA", left + layout.mark * 1.3, layout.markY + layout.mark * 0.72);
   ctx.fillStyle = COLORS.accent;
-  ctx.font = `600 24px ${FONT}`;
-  ctx.fillText(name ? t.progressOf(name) : t.progress, left, 160);
+  ctx.font = `600 ${layout.title}px ${FONT}`;
+  ctx.fillText(heading, left, layout.titleY);
 
   // The headline: works watched of what's out, and the share.
   ctx.fillStyle = COLORS.text;
-  ctx.font = `700 132px ${FONT}`;
+  ctx.font = `700 ${layout.count}px ${FONT}`;
   const watched = String(works.watched);
-  ctx.fillText(watched, left - 4, 290);
+  ctx.fillText(watched, left - layout.count * 0.03, layout.countY);
   const watchedWidth = ctx.measureText(watched).width;
   ctx.fillStyle = COLORS.muted;
-  ctx.font = `400 44px ${FONT}`;
-  ctx.fillText(` / ${works.total}`, left + watchedWidth, 290);
+  ctx.font = `400 ${layout.total}px ${FONT}`;
+  ctx.fillText(` / ${works.total}`, left + watchedWidth, layout.countY);
 
   ctx.fillStyle = COLORS.accent;
-  ctx.font = `700 40px ${MONO}`;
+  ctx.font = `700 ${layout.shareSize}px ${MONO}`;
   ctx.shadowColor = COLORS.accent;
   ctx.shadowBlur = 18;
-  ctx.fillText(`${Math.round(share * 100)}%`, left, 350);
+  const percent = `${Math.round(share * 100)}%`;
+  ctx.fillText(percent, left, layout.shareY);
   ctx.shadowBlur = 0;
-  const barX = left + 120;
-  ctx.fillStyle = COLORS.track;
-  roundedRect(ctx, barX, 330, 300, 10, 5);
-  ctx.fill();
-  if (share > 0) {
-    ctx.fillStyle = COLORS.accent;
-    roundedRect(ctx, barX, 330, Math.max(10, 300 * share), 10, 5);
-    ctx.fill();
-  }
+  const barX = left + layout.shareSize * 3;
+  const barH = layout.shareSize / 4;
+  bar(ctx, barX, layout.shareY - layout.shareSize / 2, layout.bar, barH, share, COLORS.accent);
   ctx.fillStyle = COLORS.muted;
-  ctx.font = `400 24px ${FONT}`;
-  ctx.fillText(`${t.statTime}  ${t.duration(minutes.watched)}`, left, 400);
+  ctx.font = `400 ${layout.time}px ${FONT}`;
+  ctx.fillText(`${t.statTime}  ${t.duration(minutes.watched)}`, left, layout.timeY);
 
-  // The MCU phase by phase, as small columns that fill.
+  // Every franchise, a row each: its name, its bar in its color, the count.
+  const rows = layout.rows;
   ctx.fillStyle = COLORS.muted;
-  ctx.font = `400 18px ${FONT}`;
-  ctx.fillText(t.byPhase, left, 470);
-  const colW = 52;
-  phases.forEach((phase, i) => {
-    const x = left + i * (colW + 10);
-    const filled = phase.total > 0 ? phase.watched / phase.total : 0;
-    ctx.fillStyle = COLORS.track;
-    roundedRect(ctx, x, 484, colW, 40, 4);
-    ctx.fill();
-    if (filled > 0) {
-      ctx.fillStyle = COLORS.accent;
-      roundedRect(ctx, x, 484 + 40 * (1 - filled), colW, 40 * filled, 4);
-      ctx.fill();
-    }
-    ctx.fillStyle = filled > 0.5 ? COLORS.ground : COLORS.text;
-    ctx.font = `600 15px ${MONO}`;
-    ctx.textAlign = "center";
-    ctx.fillText(String(phase.phase), x + colW / 2, 510);
+  ctx.font = `400 ${rows.size * 0.85}px ${FONT}`;
+  ctx.fillText(t.byFranchise, rows.x, rows.y);
+  franchises.forEach((f, i) => {
+    const y = rows.y + rows.gap * (i + 1);
+    const color = colorOf(f.franchise);
+    ctx.fillStyle = COLORS.text;
+    ctx.font = `600 ${rows.size}px ${FONT}`;
+    ctx.fillText(labels[i], rows.x, y, rows.label - rows.size);
+    const count = `${f.watched}/${f.total}`;
+    ctx.font = `600 ${rows.size}px ${MONO}`;
+    ctx.textAlign = "right";
+    ctx.fillStyle = f.watched > 0 ? COLORS.text : COLORS.muted;
+    ctx.fillText(count, rows.x + rows.width, y);
     ctx.textAlign = "left";
+    const countWidth = ctx.measureText("000/000").width + rows.size * 0.6;
+    const barWidth = rows.width - rows.label - countWidth;
+    const share = f.total > 0 ? f.watched / f.total : 0;
+    bar(ctx, rows.x + rows.label, y - rows.size * 0.45, barWidth, rows.size * 0.4, share, color);
   });
 
   return new Promise((resolve, reject) =>
