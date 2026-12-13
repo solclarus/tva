@@ -3,12 +3,12 @@ import { expect, test } from "@playwright/test";
 import { mapScale, opacityOf } from "./helpers";
 
 test("tapping a phase label pins and releases its focus", async ({ page }) => {
-  // Select the leftmost Phase 1 work to bring the band and its label into
-  // view, then clear it.
-  await page.goto("./?view=map&work=thor");
+  // Select Phase 1's first work to bring the band and its label into view,
+  // then clear it.
+  await page.goto("./?view=map&work=iron-man");
   await page.locator("[data-slot=detail-title]").first().waitFor();
   // Escape before the fit lands would cancel it.
-  await expect(page.locator('[id="thor"]')).toBeInViewport();
+  await expect(page.locator('[id="iron-man"]')).toBeInViewport();
   await page.keyboard.press("Escape");
   const label = page.getByRole("button", { name: "Phase 1" });
   await expect(label).toBeInViewport();

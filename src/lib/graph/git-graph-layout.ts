@@ -102,12 +102,23 @@ export function computeGitGraphLayout(
     const stepDiff = stepMap.get(a.id)! - stepMap.get(b.id)!;
     return stepDiff !== 0 ? stepDiff : timeRank.get(a.id)! - timeRank.get(b.id)!;
   };
-  for (const sub of [...subsByBand.values()].flat()) {
+  // The runs laid out so far, and the works of those still to come: lines
+  // between runs keep clear of works as lines within one do (see
+  // `assignLanes`).
+  const subs = [...subsByBand.values()].flat();
+  const placedRuns: Map<string, number>[] = [];
+  const later = (sub: string) => {
+    const coming = new Set(subs.slice(subs.indexOf(sub) + 1));
+    return new Set(
+      graph.works.filter((w) => coming.has(laneSubgroupOf(w, grouping))).map((w) => w.id),
+    );
+  };
+  for (const sub of subs) {
     const worksInSub = graph.works
       .filter((w) => laneSubgroupOf(w, grouping) === sub)
       .sort(byStepThenTime);
     const { laneMap } = centerMainLane(
-      assignLanes(worksInSub, stepMap, graph),
+      assignLanes(worksInSub, stepMap, graph, placedRuns, later(sub)),
       worksInSub,
       undefined,
       stepMap,
@@ -120,6 +131,7 @@ export function computeGitGraphLayout(
     const lanes = placeUnphased(unphased, phasedLanes, stepMap, laneMap, m.unphasedClearance);
     laneCount.set(sub, Math.max(1, lanes));
     laneBySub.set(sub, laneMap);
+    placedRuns.push(laneMap);
     // Phase bands and saga frames nest two more paddings around their
     // posters; where they reach the run's edge, the run takes that much
     // more room so the card around it sits as far from its neighbors as

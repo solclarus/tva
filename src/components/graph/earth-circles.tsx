@@ -18,7 +18,8 @@ import {
   labelAnchor,
   type Placed,
   SPACING,
-  threadPath,
+  threadEnds,
+  THREAD_WIDTH,
 } from "@/lib/character-venn";
 import { worksCount } from "@/lib/characters";
 import { WORK_BY_ID } from "@/lib/graph/relations";
@@ -35,6 +36,30 @@ import { ZoomFab } from "./zoom-fab";
 
 const CIRCLE_BY_EARTH = new Map(CIRCLES.map((c) => [c.earth, c]));
 const THREADS = earthThreads();
+
+// The light moves at one speed on every thread (canvas pixels a second),
+// and the next leaves as the last arrives, so a short thread is never dark
+// for long.
+const THREAD_SPEED = 80;
+const THREAD_RUNS = THREADS.map((thread, i) => {
+  const ends = threadEnds(CIRCLE_BY_EARTH.get(thread.a)!, CIRCLE_BY_EARTH.get(thread.b)!);
+  // The light runs the way most of them went.
+  const [from, to] = thread.toward === thread.b ? [ends.a, ends.b] : [ends.b, ends.a];
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const seconds = Math.hypot(dx, dy) / THREAD_SPEED;
+  return {
+    ends,
+    from,
+    style: {
+      "--thread-dx": `${dx}px`,
+      "--thread-dy": `${dy}px`,
+      animationDuration: `${seconds}s`,
+      // Not all at once: each starts some way into its run.
+      animationDelay: `${-((i * 0.37) % seconds)}s`,
+    } as React.CSSProperties,
+  };
+});
 
 // Zoomed out no further than faces stay faces, as the works map stops
 // where posters stay posters.
@@ -274,45 +299,44 @@ export function EarthCircles({
                       <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
                     </marker>
                   </defs>
-                  {/* The threads between Earths, always there, each a
-                      bridge grown from both rims. */}
+                  {/* The threads between Earths, always there, each a plain
+                      line from rim to rim. */}
                   {THREADS.map((thread, i) => {
                     const key = `${thread.a}|${thread.b}`;
                     const lit =
                       pickedEarth !== null &&
                       (thread.a === pickedEarth || thread.b === pickedEarth);
                     const faded = (pickedEarth !== null && !lit) || crossings.length > 0;
-                    // Not all at once: each starts a little after the last.
-                    const delay = `${(i * 0.37) % 2.4}s`;
-                    const { bridge, d, back } = threadPath(
-                      CIRCLE_BY_EARTH.get(thread.a)!,
-                      CIRCLE_BY_EARTH.get(thread.b)!,
-                    );
+                    const { ends, from, style } = THREAD_RUNS[i];
                     return (
                       <g key={key}>
-                        {/* The line itself beats, unless something else is
-                            looked at. */}
-                        <path
-                          d={bridge}
-                          fill="currentColor"
+                        <line
+                          x1={ends.a.x}
+                          y1={ends.a.y}
+                          x2={ends.b.x}
+                          y2={ends.b.y}
+                          stroke="currentColor"
+                          strokeWidth={THREAD_WIDTH}
+                          strokeLinecap="round"
                           className={cn(
                             "transition-opacity",
-                            faded ? "opacity-10" : lit ? "opacity-90" : "thread-beat",
+                            faded ? "opacity-10" : lit ? "opacity-90" : "opacity-45",
                           )}
-                          style={faded ? undefined : { animationDelay: delay }}
                         />
-                        {/* With each beat a surge runs from where most left. */}
+                        {/* A light runs along it, as along the loading
+                            screen's timeline, unless something else is
+                            looked at. */}
                         {!faded && (
-                          <path
-                            d={thread.toward === thread.b ? d : back}
-                            pathLength={100}
-                            fill="none"
-                            stroke="currentColor"
-                            strokeLinecap="round"
-                            strokeWidth={7}
-                            className="thread-surge blur-[2px]"
-                            style={{ animationDelay: delay }}
-                          />
+                          <g className="thread-run" style={style}>
+                            <circle
+                              cx={from.x}
+                              cy={from.y}
+                              r={10}
+                              fill="currentColor"
+                              opacity={0.25}
+                            />
+                            <circle cx={from.x} cy={from.y} r={5} fill="currentColor" />
+                          </g>
                         )}
                       </g>
                     );

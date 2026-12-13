@@ -208,4 +208,25 @@ describe("threads between Earths", () => {
     const keys = threads.map((t) => `${t.a}|${t.b}`);
     expect(new Set(keys).size).toBe(keys.length);
   });
+  it("runs every thread clear of the other Earths and of every name", () => {
+    const through: string[] = [];
+    for (const thread of threads) {
+      const a = circle(thread.a);
+      const b = circle(thread.b);
+      const d = Math.hypot(b.x - a.x, b.y - a.y);
+      for (let along = a.r; along <= d - b.r; along += 2) {
+        const x = a.x + ((b.x - a.x) * along) / d;
+        const y = a.y + ((b.y - a.y) * along) / d;
+        for (const c of CIRCLES) {
+          const name = labelAnchor(c);
+          if (
+            (c !== a && c !== b && Math.hypot(x - c.x, y - c.y) < c.r + 8) ||
+            (Math.abs(x - name.x) < LABEL.width / 2 && Math.abs(y - name.y) < LABEL.height / 2)
+          )
+            through.push(`${thread.a}–${thread.b} through ${c.earth}`);
+        }
+      }
+    }
+    expect([...new Set(through)]).toEqual([]);
+  });
 });
