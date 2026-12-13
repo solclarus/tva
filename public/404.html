@@ -17,7 +17,7 @@
     <!-- Served by Cloudflare for any address that isn't a file (cloudflare.config.ts),
          so everything is inline or absolute, and nothing of the app loads.
          The theme and the language follow the app's own saved picks
-         (src/lib/theme.ts, src/lib/i18n.tsx); the address's /ja or /en wins. -->
+         (src/lib/theme.ts, src/lib/i18n.tsx). -->
     <script>
       (function () {
         var root = document.documentElement;
@@ -34,14 +34,17 @@
           root.classList.add("light");
           document.querySelector('meta[name="theme-color"]').content = "#dfe6ec";
         }
-        var path = /^\/(ja|en)(\/|$)/.exec(location.pathname);
-        var lang = path
-          ? path[1]
-          : locale === "ja" || locale === "en"
+        // The app's rule (chooseLocale in src/lib/i18n.tsx): a language
+        // picked in Settings, else the address's, else the browser's.
+        var path = /^\/(ja|en)(\.html|\/|$)/.exec(location.pathname);
+        var lang =
+          locale === "ja" || locale === "en"
             ? locale
-            : /^ja\b/i.test(navigator.language || "")
-              ? "ja"
-              : "en";
+            : path
+              ? path[1]
+              : /^ja/i.test(navigator.language || "")
+                ? "ja"
+                : "en";
         root.lang = lang;
         if (lang === "ja") document.title = "ページが見つかりません · TVA";
       })();

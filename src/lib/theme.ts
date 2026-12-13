@@ -8,7 +8,8 @@ import { storedState } from "./stored-state";
 export const THEMES = ["dark", "light"] as const;
 export type Theme = (typeof THEMES)[number];
 
-const STORAGE_KEY = "marvel-timeline:theme";
+export const THEME_KEY = "marvel-timeline:theme";
+const STORAGE_KEY = THEME_KEY;
 // The browser chrome's color: each theme's --background.
 const THEME_COLOR = { dark: "#060d17", light: "#dfe6ec" };
 
@@ -22,8 +23,13 @@ const picked = storedState<Theme | null>(
   (value) => value ?? "",
 );
 
+// The viewer's pick, else the system's. index.html and public/404.html run
+// the same rule inline.
+export const chooseTheme = (pick: string | null, systemLight: boolean): Theme =>
+  isTheme(pick) ? pick : systemLight ? "light" : "dark";
+
 const lightQuery = () => window.matchMedia("(prefers-color-scheme: light)");
-const systemTheme = (): Theme => (lightQuery().matches ? "light" : "dark");
+const systemTheme = (): Theme => chooseTheme(null, lightQuery().matches);
 
 function apply(theme: Theme) {
   document.documentElement.classList.toggle("light", theme === "light");
