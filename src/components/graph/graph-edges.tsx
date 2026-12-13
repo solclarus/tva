@@ -2,7 +2,16 @@ import * as m from "motion/react-m";
 import { useEffect, useState } from "react";
 
 import type { EdgeKind, WorkEdge } from "@/data/works";
-import { elbowPath, elbowPieces, mergedPath, type EdgePiece } from "@/lib/graph/edge-path";
+import {
+  elbowPath,
+  elbowPieces,
+  mergedPath,
+  passUnder,
+  piecesPath,
+  turnsEarly,
+  uprightsOf,
+  type EdgePiece,
+} from "@/lib/graph/edge-path";
 import { pointToPx, type Axis, type Point } from "@/lib/graph/layout";
 
 // Prerequisites are drawn solid; references dashed, since they aren't.
@@ -13,6 +22,8 @@ export const EDGE_STYLE: Record<EdgeKind, { stroke: string; width: number; dash?
 
 const HOVER_DELAY_MS = 250;
 const CORNER_RADIUS_PX = 12;
+// How far short of a line it passes under a crossing line stops, each side.
+const UNDER_GAP_PX = 7;
 
 interface Props {
   edges: WorkEdge[];
@@ -29,6 +40,9 @@ interface Props {
   // Canvas size in pixels. Lines are drawn in pixels so corners stay round
   // however the canvas is proportioned.
   canvas: { width: number; height: number };
+  // A node's size across the lanes, in pixels: a line keeps clear of the
+  // nodes that aren't part of it.
+  nodeSpan: number;
 }
 
 function edgeKey(edge: { from: string; to: string }) {
@@ -46,6 +60,7 @@ export function GraphEdges({
   nodeHalfSizePercent,
   stubPercent,
   canvas,
+  nodeSpan,
 }: Props) {
   const [hoveredEdge, setHoveredEdge] = useState<string | null>(null);
   // Only a resting pointer counts, so panning across lines doesn't flicker.
@@ -62,7 +77,10 @@ export function GraphEdges({
     key: string;
     style: EdgeKind;
     pieces: EdgePiece[];
+    // The whole line, for pointing at; and as drawn, broken where it passes
+    // under another.
     path: string;
+    drawn: string;
     opacity: number;
     delay: number;
     strokeWidth: number;
@@ -73,6 +91,10 @@ export function GraphEdges({
   const toPx = (p: Point) => pointToPx(p, canvas);
   const stubPx = (stubPercent / 100) * (axis === "y" ? canvas.height : canvas.width);
   const radiusPx = Math.min(CORNER_RADIUS_PX, stubPx);
+  const centers = [...positions]
+    .filter(([id]) => visibleIds.has(id))
+    .map(([id, p]) => ({ id, ...toPx(p) }));
+  const drawn = new Set(edges.map(edgeKey));
 
   // References go first so prerequisite lines are drawn over them.
   const ordered = [...edges].sort(
@@ -94,7 +116,16 @@ export function GraphEdges({
         : { x: toCenter.x - nodeHalfSizePercent, y: toCenter.y },
     );
     const key = edgeKey(edge);
-    const pieces = elbowPieces(from, to, radiusPx, stubPx, axis);
+    // A work the line's two ends both join is part of it, and may sit on it.
+    const others = centers.filter(
+      ({ id }) =>
+        !(
+          drawn.has(edgeKey({ from: edge.from, to: id })) &&
+          drawn.has(edgeKey({ from: id, to: edge.to }))
+        ),
+    );
+    const early = turnsEarly(from, to, others, axis, nodeSpan);
+    const pieces = elbowPieces(from, to, radiusPx, stubPx, axis, early);
     const style = edge.kind;
     const isHovered = hoveredEdge === key;
     const isActive =
@@ -115,7 +146,8 @@ export function GraphEdges({
       key,
       style,
       pieces,
-      path: elbowPath(from, to, radiusPx, stubPx, axis),
+      path: elbowPath(from, to, radiusPx, stubPx, axis, early),
+      drawn: "",
       opacity,
       delay: isHovered ? 0 : delay,
       strokeWidth: EDGE_STYLE[style].width * (isHovered ? 1.6 : 1),
@@ -125,6 +157,25 @@ export function GraphEdges({
         setHoveredEdge((current) => (current === key ? null : current));
       },
     });
+  }
+
+  // Lines down the lanes stay whole; one crossing them passes under. A lit
+  // line doesn't give way to a faded one.
+  const uprights = edgeRenders.flatMap((render) =>
+    uprightsOf(render.pieces, render.key, axis).map((upright) => ({
+      ...upright,
+      opacity: render.opacity,
+    })),
+  );
+  for (const render of edgeRenders) {
+    render.pieces = passUnder(
+      render.pieces,
+      render.key,
+      uprights.filter((upright) => upright.opacity >= render.opacity),
+      UNDER_GAP_PX,
+      axis,
+    );
+    render.drawn = piecesPath(render.pieces);
   }
 
   const groups = new Map<string, typeof edgeRenders>();
@@ -153,12 +204,12 @@ export function GraphEdges({
           >
             {/* Dashed lines are merged so overlaps keep their gaps. */}
             {(style.dash
-              ? [{ key: "merged", path: mergedPath(group.map((render) => render.pieces)) }]
+              ? [{ key: "merged", drawn: mergedPath(group.map((render) => render.pieces)) }]
               : group
             ).map((render) => (
               <path
                 key={render.key}
-                d={render.path}
+                d={render.drawn}
                 fill="none"
                 stroke={style.stroke}
                 strokeWidth={strokeWidth}

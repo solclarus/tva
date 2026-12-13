@@ -277,43 +277,14 @@
   }
 }
 
-/* A thread between Earths beats once and rests: it swells brighter as a
-   surge of light runs down it from where people left. The surge's path has
-   pathLength="100", and its dash starts hidden before the path and ends
-   past it, so it never wraps. */
-.thread-beat {
-  animation: thread-beat 2.4s ease-in-out infinite;
-}
-@keyframes thread-beat {
-  0%,
-  50%,
-  100% {
-    opacity: 0.4;
-  }
-  15% {
-    opacity: 0.9;
-  }
-}
-.thread-surge {
-  stroke-dasharray: 40 200;
-  animation: thread-surge 2.4s ease-in-out infinite;
-}
-@keyframes thread-surge {
-  0% {
-    stroke-dashoffset: 40;
-    opacity: 0;
-  }
-  10% {
-    opacity: 0.8;
-  }
-  50%,
-  100% {
-    stroke-dashoffset: -100;
-    opacity: 0;
-  }
+/* The light on a thread between Earths. Each thread brings its own keyframes,
+   since how far the light goes in the shared period depends on its length. */
+.thread-run {
+  opacity: 0;
+  animation: 4s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .thread-surge {
+  .thread-run {
     display: none;
   }
 }

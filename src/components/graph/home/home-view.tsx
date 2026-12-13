@@ -3,6 +3,7 @@ import {
   ChartColumnBig,
   Earth,
   Footprints,
+  Loader,
   Play,
   Route as RouteIcon,
   Users,
@@ -27,6 +28,7 @@ import { Cast } from "./cast";
 import { FirstSteps } from "./first-steps";
 import { Horizon } from "./horizon";
 import { Coming, RouteRows } from "./lists";
+import { LoaderLab } from "./loader-lab";
 import { MiniMap } from "./mini-map";
 import { CaughtUp, NextWork, UpNext } from "./next-work";
 import { FranchiseBars, Gauge } from "./readouts";
@@ -93,7 +95,7 @@ export function HomeView({
         variants={{ shown: { transition: { staggerChildren: 0.05 } } }}
         initial="hidden"
         animate="shown"
-        className="mx-auto flex max-w-[110rem] flex-col gap-3 lg:grid lg:max-h-224 lg:min-h-0 lg:w-full lg:flex-1 lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)]"
+        className="mx-auto flex max-w-[110rem] flex-col gap-3 lg:grid lg:max-h-224 lg:min-h-0 lg:w-full lg:flex-1 lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)_auto]"
       >
         {asking ? (
           <Widget
@@ -208,6 +210,15 @@ export function HomeView({
           className="order-4 lg:order-0 lg:col-span-3 lg:col-start-10 lg:row-start-2 lg:overflow-hidden"
         >
           <RouteRows onPick={onOpenRoute} scroll />
+        </Widget>
+
+        {/* TEMP: the loading animation, to look at. Not to be merged. */}
+        <Widget
+          icon={Loader}
+          title="Loading animation (temporary)"
+          className="order-5 lg:order-0 lg:col-span-12 lg:row-start-3"
+        >
+          <LoaderLab />
         </Widget>
       </m.div>
       {cardShown && <CardShade />}

@@ -43,7 +43,7 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 18px;
+        gap: 16px;
         background:
           radial-gradient(ellipse 60% 45% at 50% 45%, rgba(92, 214, 255, 0.08), transparent 70%),
           #060d17;
@@ -58,7 +58,7 @@
       #boot {
         transition: opacity 0.6s ease 0.35s;
       }
-      #boot.ready .work {
+      #boot.ready .work b {
         animation: none;
         opacity: 1;
         transition: opacity 0.2s;
@@ -81,8 +81,10 @@
       html.light #boot.ready .status {
         color: #0a86b8;
       }
-      html.light .tva-loader svg {
-        filter: drop-shadow(0 0 5px rgba(10, 140, 190, 0.35));
+      html.light .tva-loader .art {
+        --glow: rgba(10, 140, 190, 0.35);
+        --ground: #dfe6ec;
+        --branch: #a8701b;
       }
       html.light .tva-loader .name {
         text-shadow: 0 0 10px rgba(10, 140, 190, 0.3);
@@ -93,30 +95,113 @@
       html.light .tva-loader .status {
         color: rgba(20, 40, 60, 0.55);
       }
-      /* The works' dots are hollowed in the ground's color. */
-      html.light .tva-loader g[fill] {
-        fill: #dfe6ec;
-      }
-      .tva-loader svg {
+      /* The drawing, 320 by 120 as its branches' viewBox is. Everything in
+         it moves by transform and opacity alone, which the compositor runs:
+         the main thread is busy loading the app just when this shows, and
+         anything it had to repaint each frame would stutter. */
+      .tva-loader .art {
+        --glow: rgba(92, 214, 255, 0.55);
+        --ground: #060d17;
+        --branch: #e8b45e;
+        position: relative;
         width: min(360px, 80vw);
-        height: auto;
-        overflow: visible;
-        filter: drop-shadow(0 0 6px rgba(92, 214, 255, 0.55));
+        aspect-ratio: 320 / 120;
       }
       .tva-loader .axis {
-        stroke-dasharray: 300;
-        stroke-dashoffset: 300;
+        position: absolute;
+        top: calc(50% - 1px);
+        left: 3.125%;
+        width: 93.75%;
+        height: 2px;
+        border-radius: 1px;
+        background: currentColor;
+        box-shadow: 0 0 6px var(--glow);
+        transform: scaleX(0);
+        transform-origin: left;
         animation: boot-draw 1.6s ease-out forwards;
+        will-change: transform;
       }
+      /* A work: a disc in the ground's color, so the timeline stops at it,
+         and its ring over that, which alone dims. */
       .tva-loader .work {
-        opacity: 0.2;
-        animation: boot-light 2.4s ease-in-out infinite;
+        position: absolute;
+        top: 50%;
+        width: 3.75%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--ground);
+        translate: -50% -50%;
       }
+      .tva-loader .work b {
+        position: absolute;
+        inset: 0;
+        border: 2px solid currentColor;
+        border-radius: 50%;
+        box-shadow: 0 0 6px var(--glow);
+        opacity: 0.2;
+        animation: boot-pass 3.2s linear infinite;
+        animation-delay: var(--d, 0s);
+        will-change: opacity;
+      }
+      /* A light runs along the timeline, and each work lights as it
+         passes (`--d` is when). */
+      .tva-loader .run {
+        position: absolute;
+        top: 50%;
+        left: 3.125%;
+        width: 93.75%;
+        height: 0;
+        animation: boot-run 3.2s linear infinite;
+        will-change: transform;
+      }
+      .tva-loader .run i {
+        position: absolute;
+        top: -4px;
+        left: -4px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+        box-shadow: 0 0 10px 3px var(--glow);
+      }
+      /* A branch, in the map's line color, drawn off its work as the light
+         passes it, then pruned: drawn back in from its tip. It's a window
+         that slides in while the line in it slides back by as much
+         (`--back`, the window's width), so the line stays put and appears
+         drawn. */
       .tva-loader .branch {
-        stroke-dasharray: 80;
-        stroke-dashoffset: 80;
+        position: absolute;
+        top: 0;
+        height: 100%;
+        overflow: hidden;
+        color: var(--branch);
         opacity: 0;
         animation: boot-branch 3.2s ease-in-out infinite;
+        animation-delay: var(--d, 0s);
+        will-change: transform, opacity;
+      }
+      .tva-loader .branch svg {
+        position: absolute;
+        top: 0;
+        height: 100%;
+        overflow: visible;
+        animation: boot-branch-back 3.2s ease-in-out infinite;
+        animation-delay: var(--d, 0s);
+        will-change: transform;
+      }
+      /* The work a branch reaches, lit while the branch is whole. */
+      .tva-loader .tip {
+        position: absolute;
+        width: 3%;
+        aspect-ratio: 1;
+        border: 2px solid var(--branch);
+        border-radius: 50%;
+        background: var(--ground);
+        translate: -50% -50%;
+        opacity: 0;
+        animation: boot-tip 3.2s ease-in-out infinite;
+        animation-delay: var(--d, 0s);
+        will-change: transform, opacity;
       }
       .tva-loader .name {
         letter-spacing: 0.6em;
@@ -135,35 +220,70 @@
       }
       @keyframes boot-draw {
         to {
-          stroke-dashoffset: 0;
+          transform: scaleX(1);
         }
       }
-      @keyframes boot-light {
-        0%,
+      @keyframes boot-pass {
+        0% {
+          opacity: 1;
+        }
+        40%,
         100% {
           opacity: 0.2;
         }
-        30%,
-        60% {
-          opacity: 1;
+      }
+      @keyframes boot-run {
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(100%);
         }
       }
       @keyframes boot-branch {
         0% {
+          opacity: 0.85;
+          transform: translateX(-100%);
+        }
+        35%,
+        60% {
+          opacity: 0.85;
+          transform: translateX(0);
+        }
+        90%,
+        100% {
+          opacity: 0.85;
+          transform: translateX(-100%);
+        }
+      }
+      @keyframes boot-branch-back {
+        0% {
+          transform: translateX(var(--back));
+        }
+        35%,
+        60% {
+          transform: translateX(0);
+        }
+        90%,
+        100% {
+          transform: translateX(var(--back));
+        }
+      }
+      @keyframes boot-tip {
+        0%,
+        30% {
           opacity: 0;
-          stroke-dashoffset: 80;
+          transform: scale(0.4);
         }
-        15% {
-          opacity: 0.8;
+        37%,
+        58% {
+          opacity: 1;
+          transform: scale(1);
         }
-        45% {
-          opacity: 0.8;
-          stroke-dashoffset: 0;
-        }
-        75%,
+        64%,
         100% {
           opacity: 0;
-          stroke-dashoffset: 0;
+          transform: scale(1);
         }
       }
       @keyframes boot-pulse {
@@ -175,12 +295,19 @@
         .tva-loader * {
           animation: none !important;
         }
-        .tva-loader .axis,
+        .tva-loader .axis {
+          transform: none;
+        }
         .tva-loader .branch {
-          stroke-dashoffset: 0;
           opacity: 0.6;
         }
-        .tva-loader .work {
+        .tva-loader .tip {
+          opacity: 0.8;
+        }
+        .tva-loader .run {
+          display: none;
+        }
+        .tva-loader .work b {
           opacity: 0.8;
         }
       }
@@ -235,36 +362,50 @@
          ready (see src/lib/boot.ts). Styled inline in <head>: the
          stylesheet may not have loaded yet either. -->
     <div id="boot" class="tva-loader" role="status">
-      <svg viewBox="0 0 320 120" aria-hidden="true" fill="none" stroke="currentColor">
-        <path class="axis" d="M10 60H310" stroke-width="2" stroke-linecap="round" />
-        <path
-          class="branch"
-          d="M80 60C100 60 104 28 128 28H150"
-          stroke-width="1.5"
-          style="animation-delay: 0.4s"
-        />
-        <path
-          class="branch"
-          d="M160 60C180 60 184 94 208 94H230"
-          stroke-width="1.5"
-          style="animation-delay: 1.3s"
-        />
-        <path
-          class="branch"
-          d="M240 60C260 60 264 30 288 30H310"
-          stroke-width="1.5"
-          style="animation-delay: 2.2s"
-        />
-        <g fill="#060d17" stroke-width="2">
-          <circle class="work" cx="40" cy="60" r="5" style="animation-delay: 0s" />
-          <circle class="work" cx="80" cy="60" r="5" style="animation-delay: 0.3s" />
-          <circle class="work" cx="120" cy="60" r="5" style="animation-delay: 0.6s" />
-          <circle class="work" cx="160" cy="60" r="5" style="animation-delay: 0.9s" />
-          <circle class="work" cx="200" cy="60" r="5" style="animation-delay: 1.2s" />
-          <circle class="work" cx="240" cy="60" r="5" style="animation-delay: 1.5s" />
-          <circle class="work" cx="280" cy="60" r="5" style="animation-delay: 1.8s" />
-        </g>
-      </svg>
+      <div class="art" aria-hidden="true">
+        <i class="axis"></i>
+        <div class="branch" style="left: 25%; width: 22.5%; --back: 22.5%; --d: 0.75s">
+          <svg
+            viewBox="0 0 320 120"
+            fill="none"
+            stroke="currentColor"
+            style="width: 444.444%; left: -111.111%"
+          >
+            <path d="M80 60C92 44 108 28 128 28H150" stroke-width="1.5" />
+          </svg>
+        </div>
+        <div class="branch" style="left: 50%; width: 22.5%; --back: 22.5%; --d: 1.6s">
+          <svg
+            viewBox="0 0 320 120"
+            fill="none"
+            stroke="currentColor"
+            style="width: 444.444%; left: -222.222%"
+          >
+            <path d="M160 60C172 77 188 94 208 94H230" stroke-width="1.5" />
+          </svg>
+        </div>
+        <div class="branch" style="left: 75%; width: 22.5%; --back: 22.5%; --d: 2.45s">
+          <svg
+            viewBox="0 0 320 120"
+            fill="none"
+            stroke="currentColor"
+            style="width: 444.444%; left: -333.333%"
+          >
+            <path d="M240 60C252 45 268 30 288 30H310" stroke-width="1.5" />
+          </svg>
+        </div>
+        <i class="tip" style="left: 46.875%; top: 23.333%; --d: 0.75s"></i>
+        <i class="tip" style="left: 71.875%; top: 78.333%; --d: 1.6s"></i>
+        <i class="tip" style="left: 96.875%; top: 25%; --d: 2.45s"></i>
+        <i class="work" style="left: 12.5%; --d: 0.32s"><b></b></i>
+        <i class="work" style="left: 25%; --d: 0.75s"><b></b></i>
+        <i class="work" style="left: 37.5%; --d: 1.17s"><b></b></i>
+        <i class="work" style="left: 50%; --d: 1.6s"><b></b></i>
+        <i class="work" style="left: 62.5%; --d: 2.03s"><b></b></i>
+        <i class="work" style="left: 75%; --d: 2.45s"><b></b></i>
+        <i class="work" style="left: 87.5%; --d: 2.88s"><b></b></i>
+        <div class="run"><i></i></div>
+      </div>
       <div class="name">TVA</div>
       <div class="sub">TIMELINE VIEWING ASSISTANT</div>
       <div class="status" id="boot-status">Loading the timeline…</div>
