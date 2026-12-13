@@ -40,6 +40,8 @@ TMDB_TOKEN=<token> pnpm fetch:runtimes
 
 ## Changing the code
 
+Read [docs/principles.md](docs/principles.md) first: the decisions every change keeps (picking opens in place, the address is the state, nothing leaves the browser, every word in both languages).
+
 | Where                  | What                                                                 |
 | ---------------------- | -------------------------------------------------------------------- |
 | `src/components/graph` | The screens; `home/` is the home dashboard                           |
