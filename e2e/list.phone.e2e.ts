@@ -11,9 +11,7 @@ test("on a phone, picking a work in the list highlights its relatives", async ({
   // rest dim.
   await expect(page.locator("#list-iron-man button")).not.toHaveClass(/opacity-35/);
   await expect(page.locator("#list-iron-man-3 button")).not.toHaveClass(/opacity-35/);
-  await expect(page.locator("#list-captain-america-first-avenger button")).toHaveClass(
-    /opacity-35/,
-  );
+  await expect(page.locator("#list-incredible-hulk button")).toHaveClass(/opacity-35/);
 
   await page.getByRole("button", { name: /^View: List/ }).click();
   await page.getByRole("button", { name: "Map", exact: true }).click();
