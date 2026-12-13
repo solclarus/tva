@@ -121,8 +121,7 @@ export function MiniMap({
 
   return (
     // A picture of the map that moves on its own; pressing it anywhere
-    // opens the real one. A computer's alone: on a phone the bar's Works
-    // shows the map.
+    // opens the real one.
     <div className="relative min-h-56 w-full flex-1">
       <button
         type="button"

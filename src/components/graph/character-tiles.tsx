@@ -8,7 +8,9 @@ import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 import { FOLD_AREA, FoldButton, useFoldClicks } from "./fold";
+import { ICON } from "./icons";
 import { EarthTag, GROUP_TAG } from "./medium-badge";
+import { PhoneHeader } from "./phone-header";
 import { Portrait } from "./portrait";
 
 // Every Earth's people, the most crowded Earth first, each its lead first
@@ -43,6 +45,11 @@ export function CharacterTiles({
       aria-label={t.displayCharacters}
       className="h-dvh overflow-y-auto overscroll-contain hud-ground px-4 pt-6 pb-28 sm:px-6 lg:pt-20 lg:pr-28 lg:pb-10 xl:pt-[calc(var(--top)+2rem)] xl:pr-6"
     >
+      <PhoneHeader
+        icon={ICON.characters}
+        screen={t.displayCharacters}
+        className="-top-6 -mx-4 -mt-6 mb-4 sm:-mx-6"
+      />
       {/* Earth-616 takes a row of its own; the smaller Earths share rows,
           each as wide as its people need (a tile and its gap apiece). */}
       {/* Earths close together, an open one's room after its people: a
@@ -53,10 +60,11 @@ export function CharacterTiles({
             key={earth}
             data-fold={`characters:${earth}`}
             aria-label={earthLabel(earth)}
-            className={cn("max-w-full", FOLD_AREA)}
+            // As wide as the row and the fold area's reach past it either side.
+            className={cn("max-w-[calc(100%+1rem)]", FOLD_AREA)}
             style={
               earth === "616" || rows
-                ? { flexBasis: "100%" }
+                ? { flexBasis: "calc(100% + 1rem)" }
                 : { flexGrow: people.length, flexBasis: `${people.length * 6.25}rem` }
             }
           >

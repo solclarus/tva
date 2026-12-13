@@ -22,7 +22,7 @@ const HomeGlobe = lazy(() => import("./home-globe"));
 const SHOWN = [...SPOTS].sort((a, b) => b.works.length - a.works.length).slice(0, 6);
 const SHOW_MS = 4200;
 
-// The places' globe, whole, in its block; a computer's alone. A picture, not a control:
+// The places' globe, whole, in its block. A picture, not a control:
 // it turns to the places of the work the map above is showing, so the two
 // show one work together; to the open card's work while there is one; and,
 // for a work with no places, to one busy place after another. The label
@@ -41,16 +41,17 @@ export function Horizon({
   const ref = useRef<HTMLDivElement>(null);
   const { width, height } = useSize(ref);
   // The globe's libraries are the heaviest on home: they load only once
-  // it's on screen (never on a phone, where it's hidden).
+  // it's near the screen.
   const near = useNear(ref);
   // Whole, as large as its block holds.
   const size = Math.round(Math.min(width, height, 480));
-  // Showing from the start (on a computer), it holds the boot screen until
-  // it's painted, so it doesn't arrive a beat after everything else.
+  // Showing from the start on a computer, it holds the boot screen until
+  // it's painted, so it doesn't arrive a beat after everything else. A
+  // phone has it further down, and doesn't wait for it.
   const shown = size > 0 && near;
   const release = useRef<(() => void) | null>(null);
   useEffect(() => {
-    if (!shown || release.current) return;
+    if (!shown || release.current || !matchMedia("(min-width: 64rem)").matches) return;
     release.current = holdBoot();
   }, [shown]);
   useEffect(() => () => release.current?.(), []);
@@ -60,11 +61,7 @@ export function Horizon({
   const index = useCycle(SHOWN.length, SHOW_MS, shown && selectedId === null && !follow);
   const spot = selectedId === null && !follow ? SHOWN[index] : undefined;
   return (
-    <div
-      ref={ref}
-      // A computer's alone, like the map above it.
-      className="pointer-events-none relative min-h-0 w-full flex-1"
-    >
+    <div ref={ref} className="pointer-events-none relative min-h-0 w-full flex-1">
       {shown && (
         <div
           className="absolute top-1/2 left-1/2 -translate-1/2"
