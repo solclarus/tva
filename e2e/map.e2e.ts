@@ -120,6 +120,18 @@ test("About lists the works left off the map", async ({ page }) => {
   await expect(about).toContainText("Was on the map");
 });
 
+test("/about#privacy opens About at its privacy notes, apart from the terms", async ({ page }) => {
+  await page.goto("./en/about#privacy");
+  const about = page.getByRole("main", { name: "About" });
+  const privacy = about.locator("#privacy");
+  await expect(privacy.getByRole("heading", { name: "Privacy" })).toBeInViewport();
+  await expect(privacy).toContainText("never sent to TVA");
+  await expect(
+    about.locator("#terms").getByRole("heading", { name: "Terms of use" }),
+  ).toBeVisible();
+  await expect(about.locator("#terms")).not.toContainText("browser's storage");
+});
+
 test("a poster TMDB can't serve falls back to stand-in art", async ({ page }) => {
   await page.route("https://image.tmdb.org/**", (route) => route.fulfill({ status: 404 }));
   await page.goto("./?work=iron-man");

@@ -13,13 +13,14 @@ import {
   Moon,
   Scale,
   ScrollText,
+  ShieldCheck,
   Sun,
   SunMoon,
   Trash2,
   UserRound,
   type LucideIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { BuyMeACoffeeMark } from "@/components/graph/buy-me-a-coffee-mark";
 import { CHARACTERS } from "@/data/characters";
@@ -75,16 +76,18 @@ function PageSection({
 }
 
 function Section({
+  id,
   icon,
   title,
   children,
 }: {
+  id?: string;
   icon: LucideIcon;
   title: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-head">
+    <section id={id} className="flex scroll-mt-16 flex-col gap-head">
       <Heading icon={icon}>{title}</Heading>
       <div className="space-y-2 text-xs/relaxed">{children}</div>
     </section>
@@ -186,6 +189,12 @@ function AboutHero() {
 
 export function AboutPage() {
   const { t, locale } = useI18n();
+  // The page draws after the browser's own jump to the hash, inside a scroller
+  // of its own, so /about#privacy has to be brought into view here.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (id) document.getElementById(id)?.scrollIntoView({ block: "start" });
+  }, []);
   return (
     <PageShell label={t.about} icon={Info}>
       <AboutHero />
@@ -244,12 +253,12 @@ export function AboutPage() {
           </a>
         </Section>
 
-        <Section icon={ScrollText} title={t.aboutTerms}>
-          <ul className="flex list-disc flex-col gap-2 pl-4 text-xs/relaxed text-muted-foreground">
-            {t.aboutTermsList.map((term) => (
-              <li key={term}>{term}</li>
-            ))}
-          </ul>
+        <Section id="terms" icon={ScrollText} title={t.aboutTerms}>
+          <Points items={t.aboutTermsList} />
+        </Section>
+
+        <Section id="privacy" icon={ShieldCheck} title={t.aboutPrivacy}>
+          <Points items={t.aboutPrivacyList} />
         </Section>
 
         <footer className="flex flex-col gap-head text-xs/relaxed text-muted-foreground">
@@ -270,6 +279,16 @@ export function AboutPage() {
         </footer>
       </div>
     </PageShell>
+  );
+}
+
+function Points({ items }: { items: readonly string[] }) {
+  return (
+    <ul className="flex list-disc flex-col gap-2 pl-4 text-xs/relaxed text-muted-foreground">
+      {items.map((item) => (
+        <li key={item}>{item}</li>
+      ))}
+    </ul>
   );
 }
 
