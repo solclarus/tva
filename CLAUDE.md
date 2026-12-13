@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-TVA — a static Vite + React 19 SPA mapping Marvel viewing order. `docs/guide.md` is the spec for what every screen does, and `docs/data.md` covers how the data is kept. Read the part for what you're changing. README.md stays a short front page.
+TVA — a static Vite + React 19 SPA mapping Marvel viewing order. `docs/guide.md` is the spec for what every screen does, and `docs/data.md` covers how the data is kept. Read the part for what you're changing. README.md stays a short front page for developers.
 
 ## Commands
 
@@ -10,7 +10,7 @@ TVA — a static Vite + React 19 SPA mapping Marvel viewing order. `docs/guide.m
 - `pnpm lint` / `pnpm format` — oxlint / oxfmt. The pre-commit hook runs both on staged files; `pnpm fix` fixes what it can.
 - `pnpm test:e2e e2e/<spec>.e2e.ts` — Playwright against a fresh production build.
 - `pnpm run deploy` — build and deploy with `cf` (Cloudflare's CLI, not wrangler) to tva.solclarus.me; CI does this from main.
-- `node scripts/screenshots.ts [url] [names…]` — retakes the README's pictures (`docs/images/*-ja.jpg`, `*-en.jpg`) from a served app, in the dark theme.
+- `node scripts/screenshots.ts [url]` — retakes the README's picture (`docs/images/home-en.jpg`) from a served app, in the dark theme.
 - `node scripts/og.ts` — redraws the share pictures (`public/og*.png`) from a served build (`pnpm build && pnpm preview`). Each language's title, description and picture are in `page-meta.ts`; the build writes `index.html`, `ja.html`, `en.html` and each screen under them (`ja/works.html`…) from them.
 - TMDB scripts (`check:*`, `fetch:*`) get `TMDB_TOKEN` from the environment (CI), else from 1Password via `op run --env-file .env.tpl` (`op://Dev/TMDB API/credential`); generated files in `src/data/` are never edited by hand (see `docs/data.md`).
 
