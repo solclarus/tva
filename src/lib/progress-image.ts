@@ -57,20 +57,15 @@ function roundedRect(
 export async function progressImage(
   progress: Progress,
   t: Messages,
-  site: string,
   // Watched works, in the recommended order, then the next ones to watch.
   wall: { watched: WorkNode[]; next: WorkNode[] },
   // The name to share it under, if the viewer gave one (Settings).
   name?: string,
 ): Promise<Blob> {
   // The font comes in slices by character: ask for the ones this text uses.
-  const text = [
-    name ? t.progressOf(name) : t.progress,
-    t.statTime,
-    t.byPhase,
-    site,
-    "0123456789%/",
-  ].join("");
+  const text = [name ? t.progressOf(name) : t.progress, t.statTime, t.byPhase, "0123456789%/"].join(
+    "",
+  );
   const fonts = Promise.all(
     ["400", "600"].map((weight) => document.fonts.load(`${weight} 40px "Gen Interface JP"`, text)),
   ).catch(() => {});
@@ -206,11 +201,6 @@ export async function progressImage(
     ctx.fillText(String(phase.phase), x + colW / 2, 510);
     ctx.textAlign = "left";
   });
-
-  // Where to find it.
-  ctx.fillStyle = COLORS.accent;
-  ctx.font = `600 20px ${MONO}`;
-  ctx.fillText(site.replace(/^https?:\/\//, "").replace(/\/$/, ""), left, IMAGE.height - 50);
 
   return new Promise((resolve, reject) =>
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("toBlob"))), "image/png"),
