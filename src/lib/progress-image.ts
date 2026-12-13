@@ -26,7 +26,7 @@ const MONO = '"Geist Mono Variable", ui-monospace, Menlo, monospace';
 // Where each part goes, and how large, for each shape. The story is the
 // wide picture's left column and right column stacked, everything larger,
 // kept clear of the top and bottom, where Instagram lays its own controls.
-interface Layout {
+export interface Layout {
   left: number;
   markY: number;
   mark: number;
@@ -44,7 +44,7 @@ interface Layout {
   rows: { x: number; y: number; width: number; label: number; gap: number; size: number };
 }
 
-const LAYOUTS: Record<ImageFormat, Layout> = {
+export const LAYOUTS: Record<ImageFormat, Layout> = {
   wide: {
     left: 72,
     markY: 60,
@@ -80,6 +80,44 @@ const LAYOUTS: Record<ImageFormat, Layout> = {
     rows: { x: 96, y: 1010, width: 888, label: 380, gap: 72, size: 34 },
   },
 };
+
+// Instagram lays its own controls over a story's top and bottom; nothing of
+// the picture goes there.
+export const STORY_CLEAR = 250;
+
+// A franchise row's baseline: the rows start under their heading.
+export const rowY = (layout: Layout, i: number) => layout.rows.y + layout.rows.gap * (i + 1);
+
+// What the picture says, apart from how it's drawn.
+export function pictureText({
+  progress,
+  t,
+  franchiseLabel,
+  name,
+}: {
+  progress: Progress;
+  t: Messages;
+  franchiseLabel: (franchise: Franchise) => string;
+  name?: string;
+}) {
+  const { works, minutes, franchises } = progress;
+  const share = works.total > 0 ? works.watched / works.total : 0;
+  return {
+    heading: name ? t.progressOf(name) : t.progress,
+    watched: String(works.watched),
+    total: ` / ${works.total}`,
+    share,
+    percent: `${Math.round(share * 100)}%`,
+    time: `${t.statTime}  ${t.duration(minutes.watched)}`,
+    rows: franchises.map((f) => ({
+      franchise: f.franchise,
+      label: franchiseLabel(f.franchise),
+      count: `${f.watched}/${f.total}`,
+      share: f.total > 0 ? f.watched / f.total : 0,
+      started: f.watched > 0,
+    })),
+  };
+}
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -145,14 +183,19 @@ export async function progressImage({
 }): Promise<Blob> {
   const { width, height } = IMAGE_SIZE[format];
   const layout = LAYOUTS[format];
-  const { works, minutes, franchises } = progress;
-  const heading = name ? t.progressOf(name) : t.progress;
-  const labels = franchises.map((f) => franchiseLabel(f.franchise));
+  const text = pictureText({ progress, t, franchiseLabel, name });
+  const { heading } = text;
 
   // The font comes in slices by character: ask for the ones this text uses.
-  const text = [heading, t.statTime, t.byFranchise, ...labels, "0123456789%/"].join("");
+  const used = [
+    heading,
+    t.statTime,
+    t.byFranchise,
+    ...text.rows.map((r) => r.label),
+    "0123456789%/",
+  ].join("");
   const fonts = Promise.all(
-    ["400", "600"].map((weight) => document.fonts.load(`${weight} 40px "Gen Interface JP"`, text)),
+    ["400", "600"].map((weight) => document.fonts.load(`${weight} 40px "Gen Interface JP"`, used)),
   ).catch(() => {});
   const [mark] = await Promise.all([loadImage("/favicon-dark.svg"), fonts]);
 
@@ -160,7 +203,7 @@ export async function progressImage({
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d")!;
-  const share = works.total > 0 ? works.watched / works.total : 0;
+  const { share } = text;
 
   ctx.fillStyle = COLORS.ground;
   ctx.fillRect(0, 0, width, height);
@@ -189,48 +232,53 @@ export async function progressImage({
   // The headline: works watched of what's out, and the share.
   ctx.fillStyle = COLORS.text;
   ctx.font = `700 ${layout.count}px ${FONT}`;
-  const watched = String(works.watched);
+  const { watched } = text;
   ctx.fillText(watched, left - layout.count * 0.03, layout.countY);
   const watchedWidth = ctx.measureText(watched).width;
   ctx.fillStyle = COLORS.muted;
   ctx.font = `400 ${layout.total}px ${FONT}`;
-  ctx.fillText(` / ${works.total}`, left + watchedWidth, layout.countY);
+  ctx.fillText(text.total, left + watchedWidth, layout.countY);
 
   ctx.fillStyle = COLORS.accent;
   ctx.font = `700 ${layout.shareSize}px ${MONO}`;
   ctx.shadowColor = COLORS.accent;
   ctx.shadowBlur = 18;
-  const percent = `${Math.round(share * 100)}%`;
-  ctx.fillText(percent, left, layout.shareY);
+  ctx.fillText(text.percent, left, layout.shareY);
   ctx.shadowBlur = 0;
   const barX = left + layout.shareSize * 3;
   const barH = layout.shareSize / 4;
   bar(ctx, barX, layout.shareY - layout.shareSize / 2, layout.bar, barH, share, COLORS.accent);
   ctx.fillStyle = COLORS.muted;
   ctx.font = `400 ${layout.time}px ${FONT}`;
-  ctx.fillText(`${t.statTime}  ${t.duration(minutes.watched)}`, left, layout.timeY);
+  ctx.fillText(text.time, left, layout.timeY);
 
   // Every franchise, a row each: its name, its bar in its color, the count.
   const rows = layout.rows;
   ctx.fillStyle = COLORS.muted;
   ctx.font = `400 ${rows.size * 0.85}px ${FONT}`;
   ctx.fillText(t.byFranchise, rows.x, rows.y);
-  franchises.forEach((f, i) => {
-    const y = rows.y + rows.gap * (i + 1);
-    const color = colorOf(f.franchise);
+  text.rows.forEach((row, i) => {
+    const y = rowY(layout, i);
+    const color = colorOf(row.franchise);
     ctx.fillStyle = COLORS.text;
     ctx.font = `600 ${rows.size}px ${FONT}`;
-    ctx.fillText(labels[i], rows.x, y, rows.label - rows.size);
-    const count = `${f.watched}/${f.total}`;
+    ctx.fillText(row.label, rows.x, y, rows.label - rows.size);
     ctx.font = `600 ${rows.size}px ${MONO}`;
     ctx.textAlign = "right";
-    ctx.fillStyle = f.watched > 0 ? COLORS.text : COLORS.muted;
-    ctx.fillText(count, rows.x + rows.width, y);
+    ctx.fillStyle = row.started ? COLORS.text : COLORS.muted;
+    ctx.fillText(row.count, rows.x + rows.width, y);
     ctx.textAlign = "left";
     const countWidth = ctx.measureText("000/000").width + rows.size * 0.6;
     const barWidth = rows.width - rows.label - countWidth;
-    const share = f.total > 0 ? f.watched / f.total : 0;
-    bar(ctx, rows.x + rows.label, y - rows.size * 0.45, barWidth, rows.size * 0.4, share, color);
+    bar(
+      ctx,
+      rows.x + rows.label,
+      y - rows.size * 0.45,
+      barWidth,
+      rows.size * 0.4,
+      row.share,
+      color,
+    );
   });
 
   return new Promise((resolve, reject) =>
