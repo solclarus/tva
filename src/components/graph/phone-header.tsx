@@ -29,12 +29,12 @@ export function PhoneHeader({
         className,
       )}
     >
-      <div className="flex h-12 items-center gap-3 px-4 sm:px-6">
-        <Mark className="size-6 shrink-0" />
-        <span className="font-mono text-xs font-semibold tracking-wider text-marquee">TVA</span>
-        <span aria-hidden className="h-4 w-px bg-tint/20" />
-        <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-foreground">
-          <Icon className="size-4 shrink-0" style={toneOf(Icon)} aria-hidden />
+      <div className="flex h-14 items-center gap-3 px-4 sm:px-6">
+        <Mark className="size-8 shrink-0" />
+        <span className="font-mono text-sm font-semibold tracking-wider text-marquee">TVA</span>
+        <span aria-hidden className="h-5 w-px bg-tint/20" />
+        <span className="flex min-w-0 items-center gap-2 text-base font-semibold text-foreground">
+          <Icon className="size-5 shrink-0" style={toneOf(Icon)} aria-hidden />
           <span className="truncate">{screen}</span>
         </span>
       </div>
