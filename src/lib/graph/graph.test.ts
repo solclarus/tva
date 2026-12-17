@@ -2,7 +2,15 @@ import { describe, expect, it } from "vitest";
 
 import { EARTH_META, earthsOf, EDGES, MEDIA, mediumOf, WORKS } from "@/data/works";
 
-import { elbowPath, elbowPieces, mergedPath, passUnder, piecesPath, turnsEarly } from "./edge-path";
+import {
+  elbowPath,
+  elbowPieces,
+  mergedPath,
+  passUnder,
+  piecesPath,
+  turnsEarly,
+  underGap,
+} from "./edge-path";
 import { computeActiveSet, edgesToDraw } from "./focus";
 import { GROUPS, groupKeyOf, isWorkVisible, PHASE_GROUP, regroup, type Grouping } from "./groups";
 import { partOfLine } from "./lanes";
@@ -872,5 +880,22 @@ describe("graphForView", () => {
   it("is the media filter's graph when every group shows", () => {
     const grouping: Grouping = { by: "earth", visible: new Set(GROUPS.earth.map((g) => g.key)) };
     expect(graphForView(MEDIA, grouping)).toBe(graphForMedia(MEDIA));
+  });
+});
+
+describe("a line passing under another", () => {
+  it("ends, round end and all, where a corner would start, at any zoom", () => {
+    const radius = 12;
+    const width = 3.5;
+    for (const zoom of [0.3, 0.6, 1, 2]) {
+      // On screen: the gap, less the round end's half width, is the
+      // corner's radius at that zoom.
+      const gap = underGap(radius, width, zoom);
+      expect(gap * zoom - width / 2).toBeCloseTo(radius * zoom, 9);
+    }
+  });
+
+  it("leaves more of the canvas as the map zooms out", () => {
+    expect(underGap(12, 3.5, 0.3)).toBeGreaterThan(underGap(12, 3.5, 1));
   });
 });

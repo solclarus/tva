@@ -439,6 +439,7 @@ export function Graph() {
                 {...geometry}
                 canvas={canvas}
                 nodeSpan={axis === "y" ? layout.metrics.node.width : layout.metrics.node.height}
+                zoom={zoomPercent}
               />
               {visibleWorks.map((work) => {
                 const pos = layout.positions.get(work.id)!;
