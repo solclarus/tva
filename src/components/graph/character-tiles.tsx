@@ -68,7 +68,7 @@ export function CharacterTiles({
                 : { flexGrow: people.length, flexBasis: `${people.length * 6.25}rem` }
             }
           >
-            <h2 className="mb-head text-sm">
+            <h2 className="mb-head text-heading font-semibold">
               {/* The description goes on one line: an Earth is at least as
                   wide as it, so one that would need two drops to the next
                   row instead. */}
@@ -78,7 +78,7 @@ export function CharacterTiles({
                 below={t.earthHome[earth]}
               >
                 <EarthTag earth={earth} className={GROUP_TAG} />
-                <span className="ml-auto shrink-0 font-mono text-muted-foreground tabular-nums">
+                <span className="ml-auto shrink-0 numeric text-muted-foreground">
                   {people.length}
                 </span>
               </FoldButton>
@@ -122,7 +122,7 @@ export function CharacterTiles({
                         >
                           {name(character)}
                         </span>
-                        <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                        <span className="numeric text-xs text-muted-foreground">
                           {t.appearsIn(worksCount(character.id))}
                         </span>
                       </button>

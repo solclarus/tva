@@ -161,9 +161,7 @@ export function GroupChips({
       <div className="flex items-center justify-between gap-2">
         <SectionLabel>
           {t.show}{" "}
-          <span className="tabular-nums">
-            {t.groupsShown(grouping.visible.size, groups.length)}
-          </span>
+          <span className="numeric">{t.groupsShown(grouping.visible.size, groups.length)}</span>
         </SectionLabel>
         <button
           type="button"
@@ -204,7 +202,7 @@ export function GroupChips({
                 if (!longPressed.current) toggle(key);
               }}
               className={cn(
-                "flex min-h-7 items-center gap-2 rounded-full border px-3 text-xs tabular-nums transition-colors select-none focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none disabled:cursor-default",
+                "flex min-h-7 items-center gap-2 rounded-full border px-3 text-xs numeric transition-colors select-none focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none disabled:cursor-default",
                 shown
                   ? "border-tint/15 bg-tint/10 text-foreground hover:bg-tint/15"
                   : "border-dashed border-tint/15 text-muted-foreground/70 hover:border-tint/30 hover:text-foreground",

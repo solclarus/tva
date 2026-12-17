@@ -30,7 +30,7 @@ export function SideCount({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1 font-mono text-muted-foreground tabular-nums",
+        "inline-flex shrink-0 items-center gap-1 numeric text-muted-foreground",
         className,
       )}
     >
@@ -84,7 +84,7 @@ export function SideList({
         className,
       )}
     >
-      <h2 className="flex items-center gap-2 text-xs font-medium">
+      <h2 className="flex items-center gap-2 text-subheading font-semibold">
         {icon}
         <span className="min-w-0 truncate">{label}</span>
       </h2>

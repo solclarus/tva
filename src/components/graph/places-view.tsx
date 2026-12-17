@@ -284,7 +284,7 @@ export function PlacesView({ selectedId, onSelect, onDeselect, cardShown }: Prop
                     );
                   })}
                   {place.works.length > POSTERS_PER_PLACE && (
-                    <li className="pl-0.5 font-mono text-xs text-muted-foreground tabular-nums">
+                    <li className="pl-0.5 numeric text-xs text-muted-foreground">
                       +{place.works.length - POSTERS_PER_PLACE}
                     </li>
                   )}
@@ -419,7 +419,7 @@ function PlaceStrip({
               <span className="text-xs/tight whitespace-nowrap text-muted-foreground">{sub}</span>
             )}
           </span>
-          <span className="rounded-item bg-tint/10 px-2 font-mono text-xs/5 text-muted-foreground tabular-nums">
+          <span className="rounded-item bg-tint/10 px-2 numeric text-xs/5 text-muted-foreground">
             {place.works.length}
           </span>
         </button>

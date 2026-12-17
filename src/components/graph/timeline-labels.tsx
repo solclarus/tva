@@ -63,7 +63,7 @@ export function TimelineLabels({
         return (
           <span
             key={year.year}
-            className={`absolute flex h-8 items-end border-l pb-1.5 pl-1 font-mono text-xs/none whitespace-nowrap tabular-nums ${year.year % 10 === 0 ? "border-tint/40 text-foreground" : "border-tint/16 text-muted-foreground"}`}
+            className={`absolute flex h-8 items-end border-l pb-1.5 pl-1 numeric text-xs/none whitespace-nowrap ${year.year % 10 === 0 ? "border-tint/40 text-foreground" : "border-tint/16 text-muted-foreground"}`}
             style={{
               left: screenX(x(year.x)),
               top: RULER_TOP,

@@ -122,7 +122,7 @@ export function CharacterMap({
                 <span className="flex items-center gap-2 text-xs">
                   <EarthTag earth={earth} small className="min-w-0" />
                   <span className="flex-1" />
-                  <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                  <span className="shrink-0 numeric text-xs text-muted-foreground">
                     {people.length}
                   </span>
                 </span>
@@ -186,7 +186,7 @@ export function CharacterMap({
                           </span>
                         )}
                       </span>
-                      <span className="rounded-item bg-tint/10 px-2 font-mono text-xs/5 text-muted-foreground tabular-nums">
+                      <span className="rounded-item bg-tint/10 px-2 numeric text-xs/5 text-muted-foreground">
                         {people.length}
                       </span>
                     </button>

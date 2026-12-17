@@ -54,7 +54,7 @@ export function Gauge({ works, minutes }: { works: Tally; minutes: Tally }) {
             className="transition-[stroke-dasharray] duration-700"
           />
         </svg>
-        <span className="absolute inset-0 flex items-center justify-center font-mono text-xl font-medium text-foreground tabular-nums">
+        <span className="absolute inset-0 flex items-center justify-center numeric text-xl font-medium text-foreground">
           {Math.round(filled * 100)}
           <span className="text-xs text-muted-foreground">%</span>
         </span>
@@ -72,7 +72,7 @@ function Readout({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col">
       <dt className="shrink-0 text-xs text-muted-foreground">{label}</dt>
-      <dd className="font-mono text-xs font-medium whitespace-nowrap tabular-nums">{value}</dd>
+      <dd className="numeric text-xs font-medium whitespace-nowrap">{value}</dd>
     </div>
   );
 }
@@ -120,7 +120,7 @@ export function FranchiseBars({ franchises }: { franchises: Progress["franchises
                 style={{ width: `${share(f) * 100}%` }}
               />
             </span>
-            <span aria-hidden className="font-mono text-muted-foreground tabular-nums">
+            <span aria-hidden className="numeric text-muted-foreground">
               {f.watched}/{f.total}
             </span>
           </li>

@@ -45,7 +45,7 @@ function PosterArt({ work, compact = false }: { work: WorkNode; compact?: boolea
                 </span>
               )}
             </span>
-            <span className="text-[clamp(6px,8cqw,11px)] font-medium text-white/60 tabular-nums">
+            <span className="numeric text-[clamp(6px,8cqw,11px)] font-medium text-white/60">
               {releaseYear(work)}
             </span>
           </>

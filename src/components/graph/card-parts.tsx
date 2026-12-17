@@ -52,8 +52,7 @@ export function PosterWash({ work }: { work: WorkNode }) {
 // while open.
 export const TAB =
   "group inline-flex h-7 items-center gap-2 rounded-item px-2 text-xs whitespace-nowrap text-muted-foreground transition-colors hover:bg-tint/8 hover:text-foreground focus-visible:ring-2 focus-visible:ring-marquee focus-visible:outline-none aria-expanded:bg-tint/10 aria-expanded:text-foreground";
-export const TAB_COUNT =
-  "rounded-item bg-tint/10 px-1 font-mono text-xs/4 tabular-nums text-foreground/80";
+export const TAB_COUNT = "rounded-item bg-tint/10 px-1 numeric text-xs/4 text-foreground/80";
 
 // What a work is, in a line: its franchise's tag, the MCU phase, the year
 // and the running time.
@@ -69,8 +68,8 @@ export function WorkMeta({ work, className }: { work: WorkNode; className?: stri
     >
       <FranchiseTag franchise={work.franchise} small />
       {work.phase !== undefined && <span>{t.phase(work.phase)}</span>}
-      <span className="tabular-nums">· {releaseYear(work)}</span>
-      {runtime && <span className="tabular-nums">· {t.duration(runtime.minutes)}</span>}
+      <span className="numeric">· {releaseYear(work)}</span>
+      {runtime && <span className="numeric">· {t.duration(runtime.minutes)}</span>}
     </span>
   );
 }
