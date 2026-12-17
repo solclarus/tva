@@ -25,30 +25,27 @@ export const PAGES: Record<"root" | "ja" | "en", PageMeta> = {
   root: {
     lang: "en",
     path: "/",
-    title: "TVA",
-    shareTitle: "TVA — Marvel watch order · マーベル視聴順マップ",
+    title: "TVA — Timeline Viewing Assistant",
     description:
-      "Marvel: where to start? An unofficial, fan-made map of how the MCU, X-Men, every Spider-Man and the Defenders connect. マーベル、どれから観る？ 作品のつながりがひと目でわかる非公式マップ。",
+      "Marvel watch order · マーベル視聴順マップ — Marvel: where to start? An unofficial, fan-made map of how the MCU, X-Men, every Spider-Man and the Defenders connect. マーベル、どれから観る？ 作品のつながりがひと目でわかる非公式マップ。",
     image: "og.png",
     imageAlt: "TVA's map of how Marvel works connect, with the question: Marvel, where to start?",
   },
   ja: {
     lang: "ja",
     path: "/ja",
-    title: "TVA",
-    shareTitle: "TVA — マーベル視聴順マップ",
+    title: "TVA — Timeline Viewing Assistant",
     description:
-      "マーベル、どれから観る？ MCU、X-MEN、スパイダーマン、ディフェンダーズまで、作品のつながりを一枚の地図に。観たい作品を選ぶと、その前に観ておきたい作品が順番にわかる、ファンによる非公式マップです。",
+      "マーベル視聴順マップ — マーベル、どれから観る？ MCU、X-MEN、スパイダーマン、ディフェンダーズまで、作品のつながりを一枚の地図に。観たい作品を選ぶと、その前に観ておきたい作品が順番にわかる、ファンによる非公式マップです。",
     image: "og-ja.png",
     imageAlt: "マーベル作品のつながりを描いた TVA の地図と「マーベル、どれから観る？」の文字",
   },
   en: {
     lang: "en",
     path: "/en",
-    title: "TVA",
-    shareTitle: "TVA — Marvel watch order",
+    title: "TVA — Timeline Viewing Assistant",
     description:
-      "Marvel: where to start? The MCU, the X-Men, every Spider-Man and the Defenders on one map of how they connect. Pick a work to see what to watch first, in order. An unofficial fan project.",
+      "Marvel watch order — Marvel: where to start? The MCU, the X-Men, every Spider-Man and the Defenders on one map of how they connect. Pick a work to see what to watch first, in order. An unofficial fan project.",
     image: "og-en.png",
     imageAlt: "TVA's map of how Marvel works connect, with the question: Marvel, where to start?",
   },

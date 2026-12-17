@@ -49,6 +49,8 @@ interface Card {
   lang: string;
   headline: string[];
   sub: string;
+  // What TVA is, over the headline.
+  eyebrow: string;
 }
 
 const CARDS: Card[] = [
@@ -58,6 +60,7 @@ const CARDS: Card[] = [
     lang: "ja",
     headline: ["マーベル、", "どれから観る？"],
     sub: "MCU、X-MEN、スパイダーマンまで。作品のつながりがひと目でわかる視聴順マップ。",
+    eyebrow: "マーベル視聴順マップ",
   },
   {
     file: "og-en.png",
@@ -65,6 +68,7 @@ const CARDS: Card[] = [
     lang: "en",
     headline: ["Marvel:", "where to start?"],
     sub: "The MCU, the X-Men, every Spider-Man: how it all connects, on one map.",
+    eyebrow: "Marvel watch order",
   },
   {
     file: "og.png",
@@ -72,6 +76,7 @@ const CARDS: Card[] = [
     lang: "ja",
     headline: ["マーベル、", "どれから観る？"],
     sub: "Marvel: where to start? How the MCU, the X-Men and every Spider-Man connect.",
+    eyebrow: "Marvel watch order · マーベル視聴順マップ",
   },
 ];
 
@@ -97,6 +102,10 @@ function template(card: Card, shot: string, mark: string): string {
   .brand { display: flex; align-items: center; gap: 14px; font-family: ui-monospace, Menlo, monospace;
     font-size: 26px; font-weight: 700; letter-spacing: .18em; }
   .brand img { width: 48px; height: 48px; border-radius: 11px; }
+  .brand small { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; letter-spacing: .08em;
+    color: rgba(234,246,255,.62); }
+  .eyebrow { font-size: 18px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #5cd6ff;
+    margin-bottom: -14px; }
   h1 { font-size: ${card.lang === "ja" ? 76 : 72}px; line-height: 1.12; font-weight: 800;
     letter-spacing: ${card.lang === "ja" ? "-0.01em" : "-0.02em"}; }
   h1 span { display: block; }
@@ -107,7 +116,8 @@ function template(card: Card, shot: string, mark: string): string {
   <img class="shot" src="${shot}">
   <div class="fade"></div>
   <div class="copy">
-    <div class="brand"><img src="${mark}">TVA</div>
+    <div class="brand"><img src="${mark}"><span>TVA<small>Timeline Viewing Assistant</small></span></div>
+    <div class="eyebrow">${escape(card.eyebrow)}</div>
     <h1>${card.headline.map((line) => `<span>${escape(line)}</span>`).join("")}</h1>
     <p>${escape(card.sub)}</p>
   </div>
