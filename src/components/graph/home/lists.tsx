@@ -59,7 +59,7 @@ export function Coming({
                 <span className="truncate text-xs font-medium">{titleOf(work)}</span>
                 <span
                   className={cn(
-                    "font-mono text-xs tabular-nums",
+                    "numeric text-xs",
                     first ? "text-marquee" : "text-muted-foreground",
                   )}
                 >
@@ -165,7 +165,7 @@ export function RouteRows({
             <span className="sr-only">({t.routeWatched(seen, works.length)})</span>
           </span>
           {minutes > 0 && (
-            <span className="text-xs text-foreground/70 tabular-nums">{t.duration(minutes)}</span>
+            <span className="numeric text-xs text-foreground/70">{t.duration(minutes)}</span>
           )}
           {/* Where it goes on from: its first work not yet watched. */}
           {next && (
@@ -176,7 +176,7 @@ export function RouteRows({
         </span>
         {/* At the right end, darkened as the left is, so it reads over any
             picture. */}
-        <span aria-hidden className="shrink-0 font-mono text-xs text-foreground/85 tabular-nums">
+        <span aria-hidden className="shrink-0 numeric text-xs text-foreground/85">
           {seen}/{works.length}
         </span>
       </button>

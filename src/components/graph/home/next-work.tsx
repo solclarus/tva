@@ -115,9 +115,7 @@ export function NextWork({
             {/* The card's own switch: marking it moves home on to the next.
                 Not out yet (everything out watched), how long until it is. */}
             {isUpcoming(work) ? (
-              <span className="shrink-0 font-mono text-sm text-marquee tabular-nums">
-                {releaseIn(work)}
-              </span>
+              <span className="shrink-0 numeric text-sm text-marquee">{releaseIn(work)}</span>
             ) : (
               <WatchedToggle work={work} onToggled={(on) => on && setMarked(work)} />
             )}

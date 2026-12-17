@@ -121,7 +121,7 @@ export function HomeView({
             actions={[{ label: t.homeMarkMany, onClick: onMarkInList }]}
             className="lg:col-span-5"
           >
-            <p className="-mt-1 font-mono text-xs text-muted-foreground tabular-nums">
+            <p className="-mt-1 numeric text-xs text-muted-foreground">
               {next ? t.homeRailCount(index + 1, RECOMMENDED.length) : t.homeCaughtUp}
             </p>
             {shown ? (

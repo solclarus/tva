@@ -51,7 +51,7 @@ export function Widget({
     >
       <header className="flex items-center gap-2">
         <Icon className="size-4 text-marquee" style={toneOf(Icon)} aria-hidden />
-        <h2 className="min-w-0 flex-1 truncate font-mono text-xs text-marquee">{title}</h2>
+        <h2 className="min-w-0 flex-1 truncate text-subheading font-semibold">{title}</h2>
         {actions.map((action) => (
           <button
             key={action.label}

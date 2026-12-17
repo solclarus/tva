@@ -49,7 +49,7 @@ const TAGLINE = "For all titles. Always.";
 // beside its name.
 function Heading({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) {
   return (
-    <h2 className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+    <h2 className="flex items-center gap-2 text-heading font-semibold">
       <Icon className="size-4 shrink-0" style={toneOf(Icon)} aria-hidden />
       {children}
     </h2>
@@ -179,7 +179,7 @@ function AboutHero() {
               <Icon className="size-4" style={toneOf(Icon)} aria-hidden />
               {label}
             </dt>
-            <dd className="font-mono text-xs font-medium tabular-nums">{value}</dd>
+            <dd className="numeric text-xs font-medium">{value}</dd>
           </div>
         ))}
       </dl>
@@ -319,16 +319,14 @@ function OffMapList() {
             if (works.length === 0) return null;
             return (
               <div key={reason}>
-                <h4 className="mb-2 text-xs font-medium text-muted-foreground">
-                  {t.offMapReason[reason]}
-                </h4>
+                <h4 className="mb-2 text-subheading font-semibold">{t.offMapReason[reason]}</h4>
                 <ul className="space-y-2">
                   {works.map((work) => (
                     <li key={work.title} className="rounded-item bg-tint/5 px-3 py-2">
                       <p className="text-xs/snug">
                         {ja ? work.titleJa : work.title}
                         {work.years && (
-                          <span className="ml-2 text-xs text-muted-foreground tabular-nums">
+                          <span className="ml-2 numeric text-xs text-muted-foreground">
                             {work.years}
                           </span>
                         )}

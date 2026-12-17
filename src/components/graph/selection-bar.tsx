@@ -19,7 +19,7 @@ export function SelectionBar({ count, onDone }: { count: number; onDone: () => v
     >
       <output
         className={cn(
-          "min-w-0 flex-1 truncate text-xs tabular-nums",
+          "min-w-0 flex-1 truncate text-xs numeric",
           count > 0 ? "font-semibold text-foreground" : "text-muted-foreground",
         )}
       >

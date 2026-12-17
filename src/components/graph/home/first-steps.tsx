@@ -177,9 +177,7 @@ function Picker({
     <div className="flex min-h-0 flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
         <Back onClick={onBack} />
-        <span className="font-mono text-xs text-muted-foreground tabular-nums">
-          {t.firstMarked(draft.size)}
-        </span>
+        <span className="numeric text-xs text-muted-foreground">{t.firstMarked(draft.size)}</span>
       </div>
       <p className="text-xs text-muted-foreground">{t.firstPick}</p>
       <div className="-mx-1 flex min-h-0 flex-col gap-4 overflow-y-auto px-1 pb-1">
@@ -197,8 +195,8 @@ function Picker({
                 </p>
               )}
               <header className="flex items-center gap-2">
-                <h3 className="text-xs font-medium">{name}</h3>
-                <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                <h3 className="text-subheading font-semibold">{name}</h3>
+                <span className="numeric text-xs text-muted-foreground">
                   {count} / {works.length}
                 </span>
                 <button

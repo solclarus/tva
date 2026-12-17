@@ -114,10 +114,8 @@ export function WorkRow({
             {work.phase !== undefined && !brief && (
               <span className="hidden sm:inline">· {t.phase(work.phase)}</span>
             )}
-            <span className="tabular-nums">· {releaseYear(work)}</span>
-            {runtime && !brief && (
-              <span className="tabular-nums">· {t.duration(runtime.minutes)}</span>
-            )}
+            <span className="numeric">· {releaseYear(work)}</span>
+            {runtime && !brief && <span className="numeric">· {t.duration(runtime.minutes)}</span>}
           </span>
         </span>
         {/* Watched: its mark at the row's end; while marking several, the
@@ -194,7 +192,7 @@ export function WorkTile({
             <Poster key={work.id} work={work} />
           )}
           {badge && (
-            <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 to-transparent px-1 pt-3 pb-0.5 text-center font-mono text-xs whitespace-nowrap text-marquee tabular-nums">
+            <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 to-transparent px-1 pt-3 pb-0.5 text-center numeric text-xs whitespace-nowrap text-marquee">
               {badge}
             </span>
           )}
@@ -207,7 +205,7 @@ export function WorkTile({
         </span>
         {/* The year, and while marking several, across from it, the switch.
             A line's height either way, so marking moves nothing. */}
-        <span className="flex h-4 items-center justify-between gap-1 px-0.5 font-mono text-xs text-muted-foreground tabular-nums">
+        <span className="flex h-4 items-center justify-between gap-1 px-0.5 numeric text-xs text-muted-foreground">
           {releaseYear(work)}
           {check && <WatchedStatus watched={check.checked} className="size-3" />}
         </span>

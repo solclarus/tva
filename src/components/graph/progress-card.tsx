@@ -22,7 +22,7 @@ function MeterRow({ name, tally, dot }: { name: string; tally: Tally; dot?: stri
           style={{ width: `${percent(tally)}%` }}
         />
       </span>
-      <span className="text-right text-muted-foreground tabular-nums">
+      <span className="text-right numeric text-muted-foreground">
         {t.worksOf(tally.watched, tally.total)}
       </span>
     </li>
@@ -32,7 +32,7 @@ function MeterRow({ name, tally, dot }: { name: string; tally: Tally; dot?: stri
 function MeterList({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-xs font-medium text-foreground/80">{title}</h3>
+      <h3 className="text-subheading font-semibold">{title}</h3>
       <ul className="flex flex-col gap-2">{children}</ul>
     </section>
   );

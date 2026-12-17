@@ -104,7 +104,7 @@ export function EarthTag({
     <span
       className={cn(
         TAG,
-        "rounded-thumb font-mono text-foreground/85 tabular-nums",
+        "rounded-thumb numeric text-foreground/85",
         small ? "gap-1 px-2 text-xs/4" : "gap-1 px-2 text-xs/5",
         className,
       )}

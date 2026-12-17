@@ -202,7 +202,7 @@ export function ListView({
               )}
             >
               <div className={cn("relative", !shut && "mb-head")}>
-                <h2 className="min-w-0 text-sm font-medium text-muted-foreground">
+                <h2 className="min-w-0 text-heading font-semibold">
                   <FoldButton open={!shut} onToggle={() => folded.toggle(key)}>
                     {section.kind !== "group" ? (
                       sectionLabel(section)
@@ -211,9 +211,7 @@ export function ListView({
                     ) : (
                       <EarthTag earth={section.key as EarthId} className={GROUP_TAG} />
                     )}
-                    <span className="font-normal tabular-nums">
-                      {t.workCount(section.works.length)}
-                    </span>
+                    <span className="numeric font-normal">{t.workCount(section.works.length)}</span>
                   </FoldButton>
                 </h2>
                 {/* Over the heading's end rather than beside it, so the
@@ -257,7 +255,7 @@ export function ListView({
                         section.by === "franchise" &&
                         run.kind === "franchise"
                       ) && (
-                        <h3 className="mb-2 flex items-center gap-2 px-2 text-xs font-medium text-muted-foreground">
+                        <h3 className="mb-2 flex items-center gap-2 px-2 text-subheading font-semibold">
                           {run.kind === "phase" ? (
                             // Named with its franchise's tag where nothing above names it.
                             <>

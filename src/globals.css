@@ -27,6 +27,13 @@
   --font-sans: "Gen Interface JP", ui-sans-serif, system-ui, sans-serif;
   /* The instruments' readouts: years, counts, labels on the map. */
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  /* Type, in three steps over the 12px body (text-xs): a heading for a
+     page's or a list's sections, a subheading for a tile's, a card's or a
+     group's. Headings stand apart by size and weight, not only by color. */
+  --text-heading: 1rem;
+  --text-heading--line-height: 1.5rem;
+  --text-subheading: 0.875rem;
+  --text-subheading--line-height: 1.25rem;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -174,6 +181,14 @@
 
 /* A floating surface: a raised pane of the ground's own color, a quiet
    hairline round it, and a soft neutral shadow under it. */
+/* Figures (counts, dates, times, years, shares) in the mono face with every
+   digit one width, so they line up and don't jitter as they change. Not
+   for the numbers in a title ("Iron Man 2"). */
+@utility numeric {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
 @utility hud-glass {
   background-color: color-mix(in oklab, var(--card) 92%, transparent);
   backdrop-filter: blur(14px) saturate(1.2);

@@ -445,9 +445,7 @@ function WorkHeader({
           </span>
         </Fact>
         <Fact icon={CalendarDays} label={upcoming ? t.factComing : t.factReleased}>
-          <span
-            className={cn("flex items-baseline gap-2 tabular-nums", upcoming && "text-marquee")}
-          >
+          <span className={cn("flex items-baseline gap-2 numeric", upcoming && "text-marquee")}>
             {formatRelease(work, locale)}
             {days !== null && days >= 0 && (
               <span className="text-xs whitespace-nowrap text-muted-foreground">
@@ -458,7 +456,7 @@ function WorkHeader({
         </Fact>
         {runtime && (
           <Fact icon={Clock} label={t.factRuntime}>
-            <span className="tabular-nums">
+            <span className="numeric">
               {runtime.episodes && `${t.episodes(runtime.episodes)} · `}
               {t.duration(runtime.minutes)}
             </span>
@@ -592,7 +590,7 @@ function EarthHeader({ earth, count }: { earth: EarthId; count: number }) {
         >
           {earthLabel(earth)}
         </m.span>
-        <m.span variants={ITEM} className="text-xs text-muted-foreground tabular-nums">
+        <m.span variants={ITEM} className="numeric text-xs text-muted-foreground">
           {about && `${about} · `}
           {t.peopleCount(count)}
         </m.span>
@@ -629,7 +627,7 @@ function RouteHeader({ route, all }: { route: (typeof ROUTES)[number]; all: bool
         </m.span>
         <m.span variants={ITEM} className="text-xs text-muted-foreground">
           {ja ? route.summaryJa : route.summary}
-          <span className="tabular-nums">
+          <span className="numeric">
             {" · "}
             {t.routeCount(works.length)}
             {minutes > 0 && ` · ${t.duration(minutes)}`}
@@ -671,9 +669,7 @@ function EpisodeList({ episodes, label }: { episodes: Episode[]; label: string }
               ahead && "text-muted-foreground",
             )}
           >
-            <span className="w-6 shrink-0 text-right font-mono text-muted-foreground tabular-nums">
-              {e.n}
-            </span>
+            <span className="w-6 shrink-0 text-right numeric text-muted-foreground">{e.n}</span>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate">{title}</span>
               {original && (
@@ -682,7 +678,7 @@ function EpisodeList({ episodes, label }: { episodes: Episode[]; label: string }
                 </span>
               )}
             </span>
-            <span className="shrink-0 text-muted-foreground tabular-nums">
+            <span className="shrink-0 numeric text-muted-foreground">
               {e.date && formatDate(e.date, locale)}
               {e.minutes ? ` · ${t.duration(e.minutes)}` : ""}
             </span>
@@ -803,7 +799,7 @@ function CharacterHeader({ character, count }: { character: Character; count: nu
           {character.earth === "1218" ? (
             <span className="font-semibold text-marquee italic">· {t.excelsior}</span>
           ) : (
-            <span className="tabular-nums">· {t.appearsIn(count)}</span>
+            <span className="numeric">· {t.appearsIn(count)}</span>
           )}
         </m.span>
         {character.earth === "1218" && (
@@ -869,7 +865,7 @@ function CardList({
     <div data-marking={marking || undefined} className="flex min-h-0 flex-col pt-3">
       {(heading || (showTotal && minutes > 0) || markable || tool) && (
         <div className="flex min-h-7 items-center justify-between gap-2 px-2 pb-2">
-          <p className="min-w-0 truncate text-xs text-muted-foreground tabular-nums">
+          <p className="min-w-0 truncate numeric text-xs text-muted-foreground">
             {heading && <span className="font-medium text-foreground/80">{heading}</span>}
             {showTotal && minutes > 0 && (
               <>
