@@ -58,24 +58,24 @@ const CARDS: Card[] = [
     file: "og-ja.png",
     locale: "ja",
     lang: "ja",
-    headline: ["マーベル、", "どれから観る？"],
-    sub: "MCU、X-MEN、スパイダーマンまで。作品のつながりがひと目でわかる視聴順マップ。",
+    headline: ["マーベル", "どれから観る？"],
+    sub: "MCU・X-MEN・スパイダーマンまでのつながりがひと目でわかる視聴順マップ",
     eyebrow: "マーベル視聴順マップ",
   },
   {
     file: "og-en.png",
     locale: "en",
     lang: "en",
-    headline: ["Marvel:", "where to start?"],
-    sub: "The MCU, the X-Men, every Spider-Man: how it all connects, on one map.",
+    headline: ["Marvel", "where to start?"],
+    sub: "How every Marvel work connects on one map",
     eyebrow: "Marvel watch order",
   },
   {
     file: "og.png",
     locale: "en",
     lang: "ja",
-    headline: ["マーベル、", "どれから観る？"],
-    sub: "Marvel: where to start? How the MCU, the X-Men and every Spider-Man connect.",
+    headline: ["マーベル", "どれから観る？"],
+    sub: "Where to start with Marvel and how every work connects",
     eyebrow: "Marvel watch order · マーベル視聴順マップ",
   },
 ];
@@ -106,9 +106,9 @@ function template(card: Card, shot: string, mark: string): string {
     color: rgba(234,246,255,.62); }
   .eyebrow { font-size: 18px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #5cd6ff;
     margin-bottom: -14px; }
-  h1 { font-size: ${card.lang === "ja" ? 76 : 72}px; line-height: 1.12; font-weight: 800;
+  h1 { font-size: ${card.lang === "ja" ? 76 : 64}px; line-height: 1.12; font-weight: 800;
     letter-spacing: ${card.lang === "ja" ? "-0.01em" : "-0.02em"}; }
-  h1 span { display: block; }
+  h1 span { display: block; white-space: nowrap; }
   h1 span:last-child { color: #5cd6ff; text-shadow: 0 0 32px rgba(92,214,255,.45); }
   p { font-size: 24px; line-height: 1.5; color: rgba(234,246,255,.78); max-width: 520px; }
 </style></head><body>
