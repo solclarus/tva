@@ -11,6 +11,7 @@ import {
   turnsEarly,
   uprightsOf,
   type EdgePiece,
+  underGap,
 } from "@/lib/graph/edge-path";
 import { pointToPx, type Axis, type Point } from "@/lib/graph/layout";
 
@@ -22,8 +23,6 @@ export const EDGE_STYLE: Record<EdgeKind, { stroke: string; width: number; dash?
 
 const HOVER_DELAY_MS = 250;
 const CORNER_RADIUS_PX = 12;
-// How far short of a line it passes under a crossing line stops, each side.
-const UNDER_GAP_PX = 7;
 
 interface Props {
   edges: WorkEdge[];
@@ -43,6 +42,9 @@ interface Props {
   // A node's size across the lanes, in pixels: a line keeps clear of the
   // nodes that aren't part of it.
   nodeSpan: number;
+  // The map's zoom: strokes keep their width on screen (non-scaling), so
+  // what they cover on the canvas grows as it zooms out.
+  zoom: number;
 }
 
 function edgeKey(edge: { from: string; to: string }) {
@@ -61,6 +63,7 @@ export function GraphEdges({
   stubPercent,
   canvas,
   nodeSpan,
+  zoom,
 }: Props) {
   const [hoveredEdge, setHoveredEdge] = useState<string | null>(null);
   // Only a resting pointer counts, so panning across lines doesn't flicker.
@@ -168,11 +171,12 @@ export function GraphEdges({
     })),
   );
   for (const render of edgeRenders) {
+    const gap = underGap(radiusPx, render.strokeWidth, zoom);
     render.pieces = passUnder(
       render.pieces,
       render.key,
       uprights.filter((upright) => upright.opacity >= render.opacity),
-      UNDER_GAP_PX,
+      gap,
       axis,
     );
     render.drawn = piecesPath(render.pieces);

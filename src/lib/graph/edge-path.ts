@@ -117,6 +117,13 @@ export function uprightsOf(pieces: EdgePiece[], edge: string, axis: Axis): Uprig
 // Where an edge runs across another's upright stretch, it's broken `gap`
 // either side, so it reads as passing under: the upright one stays whole.
 // Lines that join do so by their corners, which are left alone.
+// How far short of a crossing line one passing under it stops, each side,
+// in canvas pixels: where a corner there would start. Strokes keep their
+// width on screen, so the line's round end, half its width, takes more of
+// the canvas the further the map is zoomed out.
+export const underGap = (cornerRadius: number, strokeWidth: number, zoom: number) =>
+  cornerRadius + strokeWidth / 2 / zoom;
+
 export function passUnder(
   pieces: EdgePiece[],
   edge: string,
