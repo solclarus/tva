@@ -21,7 +21,7 @@ How to read it: each promise ends with the test that pins it, as _spec › test 
 - A shared link opens the same view. → `map › restores a shared link`, `url-state.test.ts`
 - Each screen has a path of its own; only the works' screens carry the order and filters. → `home › each screen has a path of its own`, `home › only the works' screens carry the works' order and filters`
 - Moving to another screen is a step in history; a selection, the order, the filters and the layout replace the address, so Back returns to the screen before. → `home › Back returns to the screen before`
-- Each screen's page has its own title, description and share picture per language, and the tab title follows the screen: home's tab is "TVA" alone, each screen's "TVA | Works", while a shared link's card says more ("TVA — Marvel watch order"). → `home › every screen but home names itself in the link`, `page-meta.test.ts › has its own title, description and picture`
+- Each screen's page has its own title, description and share picture per language, and the tab title follows the screen: home's tab and link title spell out "TVA — Timeline Viewing Assistant", each screen's is short ("TVA | Works"), and what TVA is ("Marvel watch order") opens the description and heads the share picture. → `home › every screen but home names itself in the link`, `page-meta.test.ts › has its own title, description and picture`
 - The public screens are listed in `sitemap.xml`, without Your progress and Settings. → `page-meta.test.ts`
 
 **Language and theme.**
