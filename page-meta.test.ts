@@ -61,3 +61,20 @@ describe("each page's head", () => {
     expect(screenPage("en", "about").title).toBe("TVA | About");
   });
 });
+
+describe("the name", () => {
+  it("spells out what TVA stands for in home's tab and link title, in both languages", () => {
+    for (const page of [PAGES.root, PAGES.ja, PAGES.en]) {
+      expect(page.title).toBe("TVA — Timeline Viewing Assistant");
+      expect(page.shareTitle).toBeUndefined();
+    }
+  });
+
+  it("says what TVA is apart from the title, at the description's start", () => {
+    expect(PAGES.en.description.startsWith("Marvel watch order")).toBe(true);
+    expect(PAGES.ja.description.startsWith("マーベル視聴順マップ")).toBe(true);
+    expect(PAGES.root.description.startsWith("Marvel watch order · マーベル視聴順マップ")).toBe(
+      true,
+    );
+  });
+});

@@ -241,3 +241,10 @@ test("Back returns to the screen before, not through each selection or layout", 
   await page.goForward();
   await expect(page).toHaveURL(/\/works\?/);
 });
+
+test("the tab spells out TVA on home, and names each screen short", async ({ page }) => {
+  await page.goto("./en");
+  await expect(page).toHaveTitle("TVA — Timeline Viewing Assistant");
+  await page.getByRole("complementary").getByRole("button", { name: "Works", exact: true }).click();
+  await expect(page).toHaveTitle("TVA | Works");
+});
