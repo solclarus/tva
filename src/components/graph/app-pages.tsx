@@ -124,9 +124,7 @@ function PageShell({
         screen={label}
         className="-top-10 -mx-5 -mt-10 mb-8 sm:-top-16 sm:-mx-8 sm:-mt-16 sm:mb-12"
       />
-      <div data-prose className="mx-auto max-w-3xl">
-        {children}
-      </div>
+      <div className="mx-auto max-w-3xl">{children}</div>
     </main>
   );
 }

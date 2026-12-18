@@ -34,7 +34,7 @@ How to read it: each promise ends with the test that pins it, as _spec › test 
 - A boot screen draws a timeline with a light running along it, and stays until home's globe has painted; the same picture covers a screen loading inside the app. **No check**
 - An address that isn't a page gets the not-found page, in the language and theme picked in the app, with links to home and the works. → `i18n › the not-found page speaks the language picked in the app`, `preferences.test.ts › follows the app` (its inline script, the app's rule for both)
 - It installs to a home screen; there's no service worker, so every visit loads the latest data. → `map › the app can be installed`
-- Dragging never selects text and pictures don't drag away, except on the reading pages. → `a11y › it reads as an app`
+- Nothing selects as text, not even How to use, Settings or About, and pictures and links don't drag away; only fields typed in select. → `a11y › it reads as an app`
 - Every screen passes axe's checks for contrast, roles and labels. → `axe` (each screen and the card)
 
 ## The card

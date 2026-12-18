@@ -56,7 +56,7 @@ test("reduced motion dims the other posters, keeping their size", async ({ page 
   await expect.poll(() => opacityOf(page, "guardians-of-the-galaxy")).toBe(0.15);
 });
 
-test("it reads as an app: dragging selects no text, but the reading pages can be copied", async ({
+test("it reads as an app: no text selects, not even About, only the fields typed in", async ({
   page,
 }) => {
   const select = (selector: string) =>
@@ -75,5 +75,16 @@ test("it reads as an app: dragging selects no text, but the reading pages can be
   ).toBe("none");
 
   await page.goto("./en/about");
-  expect(await select("[data-prose]")).toBe("text");
+  await expect(page.getByRole("main", { name: "About" })).toBeVisible();
+  expect(await select("main p")).toBe("none");
+  expect(
+    await page
+      .locator("main a")
+      .first()
+      .evaluate((el) => getComputedStyle(el).getPropertyValue("-webkit-user-drag")),
+  ).toBe("none");
+
+  // A field still selects, to be typed in and corrected.
+  await page.goto("./en/settings");
+  expect(await select("main input")).toBe("text");
 });
