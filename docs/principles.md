@@ -14,7 +14,7 @@ The decisions every change keeps, and why. What each screen does is in [guide.md
 - **Previews show, they don't pretend.** Home's map, characters and globe show what their screens are for and open them; they never show something as picked that the viewer didn't pick.
 - **Each control has one place.** A screen shows only the controls it can use, and none twice (search is in the bar, not also in a screen).
 - **The address is the state.** Any view can be shared as a link and opens the same. Moving between screens is a step in history; a selection, the order, the filters and the layout replace the address instead, so Back means the screen before.
-- **It reads as an app, not a document**: no stray text selection or image dragging, but the reading pages (How to use, Settings, About) can be copied.
+- **It reads as an app, not a document**: no text selects, not even on the reading pages, and no picture or link drags away; only fields typed in select.
 
 ## How it looks
 
