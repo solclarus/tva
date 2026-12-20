@@ -52,6 +52,18 @@ test("a work's card with its characters", async ({ page }) => {
   expect(await violations(page)).toEqual([]);
 });
 
+test("a city close up, one Earth shown, with a place's card", async ({ page }) => {
+  await page.goto("./en/places?scale=new-york");
+  await page
+    .getByRole("navigation", { name: "Earths to show" })
+    .getByRole("button", { name: "Earth-616" })
+    .click();
+  await page.locator("[data-place-pin][aria-label=Midtown]").press("Enter");
+  await expect(page.getByRole("list", { name: /^Works set in Midtown/ })).toBeVisible();
+  await page.waitForTimeout(800);
+  expect(await violations(page)).toEqual([]);
+});
+
 test("the View panel, with its filters", async ({ page }) => {
   // Narrower than the top bar's 1280px: the View panel.
   await page.setViewportSize({ width: 1200, height: 800 });

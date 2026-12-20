@@ -1,11 +1,11 @@
 import { useEffect, useMemo } from "react";
 
-import { PLACES, placeLabel, placeParts, SPOTS } from "@/data/locations";
+import { GLOBE_SPOTS, globeSpotsOf, placeLabel, placeParts } from "@/data/locations";
 import { useI18n } from "@/lib/i18n";
 
 import { Globe, middleOf, type GlobeView } from "../globe";
 
-const HOME = middleOf(SPOTS);
+const HOME = middleOf(GLOBE_SPOTS);
 
 // On home the globe rises from the foot of the screen, its lower part
 // hidden: it faces a little below what it means to show, so that sits in
@@ -37,18 +37,16 @@ export default function HomeGlobe({
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const { locale } = useI18n();
-  const own = selectedId ? PLACES[selectedId] : undefined;
-  const ownKeys = useMemo(
-    () => new Set(own?.map((p) => `${p.lat},${p.lon},${p.name}`) ?? []),
-    [own],
-  );
-  const shown = own ? undefined : SPOTS.find((s) => s.key === showing);
+  const places = selectedId ? globeSpotsOf(selectedId) : [];
+  const own = places.length > 0 ? places : undefined;
+  const ownKeys = new Set(places.map((p) => p.key));
+  const shown = own ? undefined : GLOBE_SPOTS.find((s) => s.key === showing);
   const facing: GlobeView = own ? middleOf(own) : (shown ?? HOME);
   const target = useMemo(
     () => ({ lat: Math.max(-60, facing.lat - TILT), lon: facing.lon }),
     [facing.lat, facing.lon],
   );
-  const pins = SPOTS.map((s) => ({
+  const pins = GLOBE_SPOTS.map((s) => ({
     key: s.key,
     lat: s.lat,
     lon: s.lon,

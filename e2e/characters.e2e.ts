@@ -117,7 +117,9 @@ test("the places view puts the works on a globe, and picks one from a place", as
   await page.goto("./?view=places");
   const view = page.getByRole("main", { name: "Places" });
   await view.getByRole("button", { name: "Prague, Czechia", exact: true }).click({ force: true });
-  const works = page.getByRole("list", { name: "Works set in Prague" });
+  // Blade's Prague is another Earth's, listed apart.
+  await expect(page.getByRole("list", { name: "Works set in Prague · Earth-26320" })).toBeVisible();
+  const works = page.getByRole("list", { name: "Works set in Prague · Earth-616" });
   await expect(works.getByRole("listitem")).toHaveCount(1);
   // Its poster opens the work's card, the globe staying.
   await works.getByRole("button", { name: /Spider-Man: Far From Home/ }).click();
@@ -125,6 +127,50 @@ test("the places view puts the works on a globe, and picks one from a place", as
     "Spider-Man: Far From Home",
   );
   await expect(page).toHaveURL(/\/places\?.*work=spider-man-far-from-home/);
+});
+
+test("the flat map shows the whole world, and New York close up with every Earth's works", async ({
+  page,
+}) => {
+  await page.goto("./en/places?scale=map");
+  const view = page.getByRole("main", { name: "Places" });
+  // From afar New York is one pin; its card leads in.
+  await view.locator("[data-place-pin][aria-label='New York']").press("Enter");
+  await page.getByRole("button", { name: "Open the map of New York" }).click();
+  await expect(page).toHaveURL(/scale=new-york/);
+  // The address alone opens it again, its parts each on their own.
+  await page.reload();
+  await view.locator("[data-place-pin][aria-label=Midtown]").press("Enter");
+  await expect(
+    page
+      .getByRole("list", { name: "Works set in Midtown · Earth-828" })
+      .getByRole("button", { name: /First Steps/ }),
+  ).toBeVisible();
+  const mcu = page.getByRole("region", { name: "Earth-616", exact: true });
+  await expect(mcu.getByRole("button", { name: /The Avengers/ })).toBeVisible();
+  // Out to the world again: one pin once more, and the address says so.
+  await page.getByRole("button", { name: "World", exact: true }).click();
+  await expect(page).toHaveURL(/scale=map/);
+  await expect(view.locator("[data-place-pin][aria-label='New York']")).toHaveCount(1);
+  await expect(view.locator("[data-place-pin][aria-label=Midtown]")).toHaveCount(0);
+  // And back to the globe.
+  await page.getByRole("button", { name: "Back to the globe" }).click();
+  await expect(page).not.toHaveURL(/scale=/);
+});
+
+test("picking an Earth leaves only its places", async ({ page }) => {
+  await page.goto("./en/places?scale=new-york");
+  const view = page.getByRole("main", { name: "Places" });
+  const pins = view.locator("[data-place-pin]");
+  await expect(view.locator("[data-place-pin][aria-label=Harlem]")).toHaveCount(1);
+  const raimi = page
+    .getByRole("navigation", { name: "Earths to show" })
+    .getByRole("button", { name: "Earth-96283" });
+  await raimi.click();
+  await expect(pins).toHaveCount(3);
+  await expect(view.locator("[data-place-pin][aria-label=Harlem]")).toHaveCount(0);
+  await raimi.click();
+  await expect(view.locator("[data-place-pin][aria-label=Harlem]")).toHaveCount(1);
 });
 
 test("the places view goes up to space, where Earth is one world, and back", async ({ page }) => {

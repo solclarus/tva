@@ -3,7 +3,7 @@
 import { Earth, MapPin } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef } from "react";
 
-import { PLACES, placeLabel, SPOTS } from "@/data/locations";
+import { GLOBE_SPOTS, globeSpotsOf, PLACES, placeLabel } from "@/data/locations";
 import { holdBoot } from "@/lib/boot";
 import { WORK_BY_ID } from "@/lib/graph/relations";
 import { useI18n } from "@/lib/i18n";
@@ -19,7 +19,7 @@ const HomeGlobe = lazy(() => import("./home-globe"));
 
 // What the globe shows, one after another: the places most works are set
 // in, a real one and a made-up one among them.
-const SHOWN = [...SPOTS].sort((a, b) => b.works.length - a.works.length).slice(0, 6);
+const SHOWN = [...GLOBE_SPOTS].sort((a, b) => b.works.length - a.works.length).slice(0, 6);
 const SHOW_MS = 4200;
 
 // The places' globe, whole, in its block. A picture, not a control:
@@ -86,7 +86,7 @@ export function Horizon({
         >
           <MapPin className="size-4 shrink-0 text-marquee" aria-hidden />
           <span className="truncate">
-            {t.homeGlobeFollows(titleOf(followed), PLACES[followed.id]!.length)}
+            {t.homeGlobeFollows(titleOf(followed), globeSpotsOf(followed.id).length)}
           </span>
         </p>
       )}

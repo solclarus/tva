@@ -13,14 +13,26 @@ interface Props {
   onZoomIn: () => void;
   onZoomOut: () => void;
   onFit: () => void;
+  // What to show for the scale, where a percentage says little.
+  readout?: string;
   className?: string;
 }
 
 // Scales are floats, so "at the limit" allows a little slack.
 const EPSILON = 0.001;
 
-export function ZoomFab({ zoom, minZoom, maxZoom, onZoomIn, onZoomOut, onFit, className }: Props) {
+export function ZoomFab({
+  zoom,
+  minZoom,
+  maxZoom,
+  onZoomIn,
+  onZoomOut,
+  onFit,
+  readout,
+  className,
+}: Props) {
   const { t } = useI18n();
+  const shown = readout ?? `${Math.round(zoom * 100)}%`;
   return (
     // Desktop only: phones pinch to zoom. Bottom-right, beside the centred
     // command bar, clear of the card across the top.
@@ -47,9 +59,9 @@ export function ZoomFab({ zoom, minZoom, maxZoom, onZoomIn, onZoomOut, onFit, cl
         onClick={onFit}
         className="w-10 rounded-full py-1 text-center numeric text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
         // The name holds the percentage it shows, for voice control.
-        aria-label={`${t.fitToView}: ${Math.round(zoom * 100)}%`}
+        aria-label={`${t.fitToView}: ${shown}`}
       >
-        {Math.round(zoom * 100)}%
+        {shown}
       </button>
       <Button
         variant="ghost"

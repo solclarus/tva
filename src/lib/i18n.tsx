@@ -58,7 +58,8 @@ const en = {
     works:
       "Every work, as a map of how they connect or as a list, in recommended, release or story order. Pick one to light up what comes before and after.",
     characters: "Who lives on which Earth; pick someone to follow their works.",
-    places: "Where the stories take place, on a globe; pick a place for its works.",
+    places:
+      "Where the stories take place, on a globe or a flat map, each in its Earth's color; pick a place for its works. The map zooms from the world down to New York and San Francisco.",
   } as Partial<Record<View, string>>,
   howTips: "Tips",
   howTipList: [
@@ -163,7 +164,14 @@ const en = {
   worksHere: (place: string) => `Works set in ${place}`,
   fictionalPlace: "Fictional",
   placesScale: "Scale",
+  scaleMap: "Map",
+  worldMap: "World",
   scaleEarth: "Earth",
+  openCity: (city: string) => `Open the map of ${city}`,
+  backToGlobe: "Back to the globe",
+  cities: "Where on the map",
+  placesEarths: "Earths to show",
+  allEarths: "Every Earth",
   scaleSpace: "Space",
   crossedTo: (earth: string, title: string) => `To ${earth} in ${title}`,
   // Whose world each Earth is, under its number.
@@ -364,7 +372,8 @@ const ja: Messages = {
     works:
       "全作品を、つながりのマップか一覧で見られます。並び順はおすすめ・公開順・時系列から選べます。作品を選ぶと前後の作品が光ります。",
     characters: "どのアースに誰がいるかが分かります。選ぶと、その人の登場作品をたどれます。",
-    places: "物語の舞台を地球儀で見られます。場所を選ぶと、そこが舞台の作品が分かります。",
+    places:
+      "物語の舞台を地球儀か平面の地図で見られます。点はアースの色です。場所を選ぶと、そこが舞台の作品が分かります。地図は世界全体からニューヨークやサンフランシスコの街までズームできます。",
   },
   howTips: "ヒント",
   howTipList: [
@@ -462,7 +471,14 @@ const ja: Messages = {
   worksHere: (place) => `${place}が舞台の作品`,
   fictionalPlace: "架空",
   placesScale: "範囲",
+  scaleMap: "地図",
+  worldMap: "世界",
   scaleEarth: "地球",
+  openCity: (city) => `${city}の拡大地図を開く`,
+  backToGlobe: "地球儀に戻る",
+  cities: "地図の表示先",
+  placesEarths: "表示するアース",
+  allEarths: "すべてのアース",
   scaleSpace: "宇宙",
   crossedTo: (earth, title) => `「${title}」で${earth}へ`,
   earthHome: {

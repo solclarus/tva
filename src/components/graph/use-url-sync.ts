@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
 import { useI18n } from "@/lib/i18n";
+import { usePlacesScale } from "@/lib/places-scale";
 import {
   DEFAULT_URL_STATE,
   PAGE_OF,
@@ -32,6 +33,7 @@ export function useUrlSync({
   listFocus,
 }: Omit<UrlState, "display"> & { display: Display }) {
   const { locale } = useI18n();
+  const [scale] = usePlacesScale();
   useEffect(() => {
     // The works' order and filters bear only on the map and the list; other
     // screens leave them out of the address (they're kept for the works).
@@ -45,6 +47,7 @@ export function useUrlSync({
     if (works) params.set("layout", display);
     if (display === "character-tiles") params.set("layout", "tiles");
     if (display === "character-list") params.set("layout", "list");
+    if (display === "places" && scale !== "earth") params.set("scale", scale);
     if (display === "home" && params.size > 0) params.set("view", "home");
     const page = PAGE_OF[display];
     const search = params.size > 0 ? `?${params}` : "";
@@ -59,5 +62,5 @@ export function useUrlSync({
     // The tab names the screen as the address does, as the built page for
     // that address would.
     document.title = page ? screenTitle(locale, page) : PAGES[locale].title;
-  }, [mode, selectedId, groupBy, visibleGroups, media, display, listFocus, locale]);
+  }, [mode, selectedId, groupBy, visibleGroups, media, display, listFocus, locale, scale]);
 }

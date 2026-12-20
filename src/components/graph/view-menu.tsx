@@ -1,13 +1,20 @@
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
-import { CheckCheck, Earth, ListFilter, Orbit, SlidersHorizontal } from "lucide-react";
+import {
+  CheckCheck,
+  Earth,
+  ListFilter,
+  Map as MapIcon,
+  Orbit,
+  SlidersHorizontal,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useI18n } from "@/lib/i18n";
 import { useNodeArt } from "@/lib/node-art";
 import { useOverlay } from "@/lib/overlay";
-import { usePlacesScale } from "@/lib/places-scale";
+import { flatOf, usePlacesScale } from "@/lib/places-scale";
 import { cn } from "@/lib/utils";
 
 import { BarTip, RowTip, SIDEBAR_LABEL, SIDEBAR_ROW, type TipSide } from "./fab";
@@ -208,6 +215,7 @@ export function FormatControls({
           value={scale}
           onChange={setScale}
           options={[
+            { value: flatOf(scale), label: t.scaleMap, icon: MapIcon },
             { value: "earth", label: t.scaleEarth, icon: Earth },
             { value: "space", label: t.scaleSpace, icon: Orbit },
           ]}
@@ -308,6 +316,7 @@ export function ViewBar({
             value={scale}
             onChange={setScale}
             options={[
+              { value: flatOf(scale), label: t.scaleMap, icon: MapIcon },
               { value: "earth", label: t.scaleEarth, icon: Earth },
               { value: "space", label: t.scaleSpace, icon: Orbit },
             ]}

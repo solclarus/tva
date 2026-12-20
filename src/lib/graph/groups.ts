@@ -46,7 +46,7 @@ export const FRANCHISE_ORDER: Franchise[] = [
 // reached only through those.
 // Earths 838, 65, and 42 are left out: no work is set there, they're only
 // crossed into.
-const EARTH_ORDER: EarthId[] = [
+export const EARTH_ORDER: EarthId[] = [
   "616",
   "multiverse", // What If's variants of the Sacred Timeline
   "89521", // What If's zombie world, home of Marvel Zombies
