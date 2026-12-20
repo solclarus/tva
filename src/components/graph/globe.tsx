@@ -45,9 +45,16 @@ export interface Pin {
   emphasis?: boolean;
   // Drawn faint: places of anything else, while something is selected.
   dim?: boolean;
+  // The colors of the Earths it's on: its point takes the first, and a fine
+  // ring each of the rest. None, and it's in the accent.
+  colors?: string[];
   // The place picked itself: a ring of light spreads from it now and then.
   picked?: boolean;
 }
+
+// The rings round a place on two, three and four or more Earths: how far
+// in from its 24px button each stands.
+export const RINGS = [7, 4, 1];
 
 // The camera: far enough back for the globe to fill about 85% of the canvas.
 const CAMERA = { fov: 30, distance: 4.4 };
@@ -398,6 +405,24 @@ export function Globe({
 
   const degreesPerPixel = 180 / (Math.PI * size * 0.42);
 
+  // Where pins crowd (Europe), one's button reaches over its neighbours'
+  // dots: a tap takes the dot nearest to it. From the keyboard, its own.
+  const nearestPin = (event: React.MouseEvent) => {
+    if (event.detail === 0) return undefined;
+    let nearest: string | undefined;
+    let least = Infinity;
+    for (const element of [...(pinsRef.current?.children ?? [])] as HTMLElement[]) {
+      if (element.style.visibility === "hidden") continue;
+      const box = element.getBoundingClientRect();
+      const away = Math.hypot(
+        event.clientX - (box.left + box.width / 2),
+        event.clientY - (box.top + box.height / 2),
+      );
+      if (away < least) [nearest, least] = [element.dataset.key, away];
+    }
+    return nearest;
+  };
+
   // Named pins drawn last, on top.
   const ordered = [...pins].sort((a, b) => Number(!!a.emphasis) - Number(!!b.emphasis));
 
@@ -444,11 +469,12 @@ export function Globe({
             <button
               key={pin.key}
               type="button"
+              data-key={pin.key}
               data-lat={pin.lat}
               data-lon={pin.lon}
               onClick={(event) => {
                 event.stopPropagation();
-                onPin?.(pin.key);
+                onPin?.(nearestPin(event) ?? pin.key);
               }}
               disabled={!interactive}
               tabIndex={interactive ? undefined : -1}
@@ -467,6 +493,15 @@ export function Globe({
                   className="select-ping pointer-events-none absolute inset-0 rounded-full shadow-[0_0_10px_currentColor] ring-2 ring-current"
                 />
               )}
+              {!pin.emphasis &&
+                RINGS.slice(0, (pin.colors?.length ?? 1) - 1).map((inset, n) => (
+                  <span
+                    key={inset}
+                    aria-hidden
+                    className="absolute rounded-full border opacity-80"
+                    style={{ inset, borderColor: pin.colors![n + 1] }}
+                  />
+                ))}
               <span
                 className={cn(
                   "relative flex items-center justify-center rounded-full",
@@ -477,9 +512,10 @@ export function Globe({
                 <span
                   className={cn(
                     "rounded-full bg-current shadow-[0_0_6px_currentColor]",
-                    pin.emphasis ? "size-2" : "size-1",
+                    pin.emphasis ? "size-2" : pin.colors ? "size-1.5" : "size-1",
                     pin.fictional && !pin.emphasis && "opacity-60",
                   )}
+                  style={pin.colors && { color: pin.colors[0] }}
                 />
               </span>
               {/* Every place on the near side is named where its name fits,

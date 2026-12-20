@@ -16,7 +16,7 @@ How to read it: each promise ends with the test that pins it, as _spec › test 
 
 - → `map › search selects a work and puts it in the URL`, `map › media filter hides series and brings back a searched one`, `map › the command palette runs commands and opens works from the keyboard`, `characters › the command palette finds a character by an actor's name`, `i18n › starts in Japanese and finds works by Japanese title`, `search.test.ts`
 
-**The address is the state.** The path is the language and the screen (`/ja`, `/ja/works`, `/ja/characters`, `/ja/places`, `/ja/help`, `/ja/settings`, `/ja/about`); the query holds the rest (`work`, `list`, and on the works' screens `layout`, `mode`, `group`, `show`, `media`). Links from before paths (`?view=places`, `/watching`, `list=progress`) still open where they did.
+**The address is the state.** The path is the language and the screen (`/ja`, `/ja/works`, `/ja/characters`, `/ja/places`, `/ja/help`, `/ja/settings`, `/ja/about`); the query holds the rest (`work`, `list`, and on the works' screens `layout`, `mode`, `group`, `show`, `media`; on Places, `scale`). Links from before paths (`?view=places`, `/watching`, `list=progress`) still open where they did.
 
 - A shared link opens the same view. → `map › restores a shared link`, `url-state.test.ts`
 - Each screen has a path of its own; only the works' screens carry the order and filters. → `home › each screen has a path of its own`, `home › only the works' screens carry the works' order and filters`
@@ -135,9 +135,11 @@ Who lives on which Earth. Another Earth's version is a character of their own; s
 
 ## Places
 
-Where the stories happen, on a globe (three.js, loaded when first shown), compiled by hand for MCU films in `src/data/locations.ts`; fictional places sit where the story puts them.
+Where the stories happen, on a globe (three.js, loaded when first shown), compiled by hand in `src/data/locations.ts` (not every work has its places yet), each on the Earth it's on there; fictional places sit where the story puts them.
 
-- A pin per place; picking one lists its works in a card, and a work's card turns the globe to its places. → `characters › the places view puts the works on a globe, and picks one from a place`, `locations.test.ts`
+- A pin per place, a point of light in its Earth's color with a fine ring for each further Earth; picking one lists its works in a card, Earth by Earth, and a work's card turns the globe to its places. → `characters › the places view puts the works on a globe, and picks one from a place`, `locations.test.ts`
+- **Map** lays the world flat, as the globe's hologram unrolled, and zooms from all of it (which always fits the screen, and has no east or west edge) down to a city: New York and San Francisco have shores of their own and, from near, their parts in place of their one pin (`scale=map`, `scale=new-york`). Labels stand where they cover nothing, with their works' pictures once close in, where those fit too. → `characters › the flat map shows the whole world, and New York close up with every Earth's works`, `world-plane.test.ts`
+- The Earths with places there run along the foot; picking one leaves only its places, picking it again brings back the rest. → `characters › picking an Earth leaves only its places`
 - **Space** shows every world the works visit; picking Earth comes back down. → `characters › the places view goes up to space, where Earth is one world, and back`
 - On a computer the busiest places drift in a strip along the top. → `characters › on a computer the places run along the top`
 
