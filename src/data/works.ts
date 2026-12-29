@@ -1043,6 +1043,10 @@ export const WORKS: WorkNode[] = [
       { id: "blade-trinity", kind: "reference" },
       { id: "elektra", kind: "reference" },
       { id: "fantastic-four-rise-of-the-silver-surfer", kind: "reference" },
+      // Cassandra Nova's crew is the first trilogy's villains: Pyro (the
+      // same actor), Juggernaut and Callisto from The Last Stand, and
+      // through it X2's Lady Deathstrike and X-Men's Sabretooth and Toad.
+      { id: "x-men-last-stand", kind: "reference" },
     ],
     chronologyOrder: 49,
     setYear: 2024,
